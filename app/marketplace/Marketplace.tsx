@@ -1,9 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ChipIcon } from '@/components/icons';
-import { SampleNote } from '@/components/Chrome';
+import { CantReach, Loading, SampleNote, Soon } from '@/components/Chrome';
+import { getOffers, offersPath, shortId, useApi, type ApiOffer, type ApiTrustClass, type OfferQuery } from '@/lib/api';
 import { MOCK } from '@/lib/config';
 import { SAMPLE_OFFERS, type Sku, type Offer } from '@/lib/sample';
 import { press } from '@/lib/ui';
@@ -23,19 +24,31 @@ export function Marketplace() {
   const set = (patch: Partial<typeof DEFAULTS>) => setF((x) => ({ ...x, ...patch }));
   const maxPrice = toPrice(f.pricePos);
 
-  const all: Offer[] = MOCK ? SAMPLE_OFFERS : [];
-  const regions = useMemo(() => Array.from(new Set(all.map((o) => o.region))).sort(), [all]);
+  // Live: the API filters by sku, exact GPU count, region, one trust class and max price (incl. fee).
+  const trust: ApiTrustClass | '' = f.aggregated && !f.bonded ? 'aggregated' : f.bonded && !f.aggregated ? 'bonded_attested' : '';
+  const q: OfferQuery = { sku: f.sku, gpus: f.gpus, trust_class: trust || undefined, region: f.region || undefined, max_usd_per_hour: maxPrice.toFixed(2), limit: 50 };
+  const live = useApi(MOCK || (!f.aggregated && !f.bonded) ? null : offersPath(q), () => getOffers(q), 250);
+  const [seenRegions, setSeenRegions] = useState<string[]>([]);
+  const liveRows: Offer[] = (live.data ?? []).filter((o) => o.trust_class !== 'confidential').map(fromApi);
+  useEffect(() => {
+    if (live.data?.length) setSeenRegions((r) => Array.from(new Set([...r, ...live.data!.map((o) => o.region)])).sort());
+  }, [live.data]);
+
+  const all: Offer[] = MOCK ? SAMPLE_OFFERS : liveRows;
+  const sampleRegions = useMemo(() => Array.from(new Set(SAMPLE_OFFERS.map((o) => o.region))).sort(), []);
+  const regions = MOCK ? sampleRegions : seenRegions;
   const shown = all
     .filter((o) => o.sku === f.sku)
     .filter((o) => (o.trust_class === 'aggregated' && f.aggregated) || (o.trust_class === 'bonded_attested' && f.bonded))
-    .filter((o) => Number(o.price_net_usdg_per_gpu_hour) <= maxPrice + 1e-9)
+    .filter((o) => !MOCK || Number(o.price_net_usdg_per_gpu_hour) <= maxPrice + 1e-9)
     .filter((o) => !f.region || o.region === f.region)
     .sort((a, b) => (f.sort === 'asc' ? 1 : -1) * (Number(a.price_net_usdg_per_gpu_hour) - Number(b.price_net_usdg_per_gpu_hour)));
   const firstOpen = shown.findIndex((o) => o.available);
 
   // The real API query for the same filters. GET /v1/offers takes one trust_class, so it is only
   // added when exactly one class is selected.
-  const trust = f.aggregated && !f.bonded ? 'aggregated' : f.bonded && !f.aggregated ? 'bonded_attested' : '';
+  const failed = !MOCK && live.error;
+  const loading = !MOCK && live.loading && !live.data;
   const query = [`GET /v1/offers?sku=${f.sku}&gpus=${f.gpus}`, trust && `&trust_class=${trust}`, f.region && `&region=${f.region}`, `&max_usd_per_hour=${maxPrice.toFixed(2)}`].filter(Boolean).join('\n');
 
   return (
@@ -140,6 +153,7 @@ export function Marketplace() {
             <div>
               <h1 className="h-page">Marketplace</h1>
               <p>{f.sku} offers that match your filters. Prices are the provider&apos;s net per GPU-hour.</p>
+              {!MOCK && <p className="fine">The max price filter includes Attesta&apos;s fee.</p>}
             </div>
             <label className="select sort select-native">
               <span className="k">Sort</span>
@@ -185,11 +199,17 @@ export function Marketplace() {
                     <span className={`pill${o.trust_class === 'aggregated' ? '' : ' pill-red'}`}>{o.trust_class}</span>
                   </div>
                   <div className="ver">
-                    <span className={`dot${o.verifiersOk && o.available ? '' : ' dim'}`}></span>
-                    {o.verifiers}
+                    {MOCK ? (
+                      <>
+                        <span className={`dot${o.verifiersOk && o.available ? '' : ' dim'}`}></span>
+                        {o.verifiers}
+                      </>
+                    ) : (
+                      <Soon />
+                    )}
                   </div>
                   {o.available ? (
-                    <Link className={`btn${hot ? ' btn-primary' : ''}`} href={`/book?offer=${o.id}&gpus=${f.gpus}`}>
+                    <Link className={`btn${hot ? ' btn-primary' : ''}`} href={bookHref(o)}>
                       Book
                     </Link>
                   ) : (
@@ -200,9 +220,11 @@ export function Marketplace() {
                 </div>
               );
             })}
-            {shown.length === 0 && (
+            {failed && <CantReach onRetry={live.reload} detail={live.error!.kind === 'http' ? live.error!.message : undefined} />}
+            {loading && <Loading text="Loading offers" />}
+            {!failed && !loading && shown.length === 0 && (
               <div className="raised offer empty">
-                <span>{MOCK ? 'No offers match these filters. Try a higher max price or another region.' : 'Live offers are connected in the next step.'}</span>
+                <span>{!f.aggregated && !f.bonded ? 'Turn on a trust class to see offers.' : `No ${f.sku} offers with ${f.gpus} GPU${f.gpus > 1 ? 's' : ''} match these filters right now. Try another GPU count, a higher max price or another region.`}</span>
               </div>
             )}
           </div>
@@ -217,7 +239,7 @@ export function Marketplace() {
               <b>$1,000</b> cap per job
             </span>
             <span className="count">
-              Showing {shown.length} of {all.length} offers
+              {MOCK ? `Showing ${shown.length} of ${all.length} offers` : failed || loading ? '' : `Showing ${shown.length} offer${shown.length === 1 ? '' : 's'}`}
             </span>
           </div>
         </main>
@@ -225,4 +247,29 @@ export function Marketplace() {
       <SampleNote />
     </div>
   );
+}
+
+// GET /v1/offers row -> table row. The API has no city or verifier count, so those stay empty
+// (the Verifiers column shows "Coming soon").
+function fromApi(o: ApiOffer): Offer {
+  return {
+    id: o.id,
+    sku: o.sku,
+    gpus: o.gpus,
+    trust_class: o.trust_class,
+    region: o.region,
+    price_net_usdg_per_gpu_hour: o.price_net_usdg_per_gpu_hour,
+    attesta_fee_bps: o.attesta_fee_bps,
+    label: o.sku,
+    subtitle: o.source === 'direct' ? `provider ${shortId(o.provider_id)}` : 'aggregated pool',
+    city: "",
+    verifiers: '',
+    verifiersOk: false,
+    available: true,
+  };
+}
+
+function bookHref(o: Offer) {
+  const p = new URLSearchParams({ offer: o.id, sku: o.sku, gpus: String(o.gpus), trust: o.trust_class, region: o.region });
+  return `/book?${p.toString()}`;
 }

@@ -548,3 +548,83 @@ button.wallet-chip {
     padding: 36px 24px 40px;
   }
 }
+
+/* ---------------------------------------------------------------- live data states */
+.api-state {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 22px;
+  margin: 14px 0;
+}
+.api-state .t {
+  font-weight: 600;
+  font-size: 16px;
+}
+.api-state .s {
+  font-size: 13px;
+  color: var(--cream-3);
+  margin-top: 2px;
+}
+.api-state .btn {
+  margin-left: auto;
+}
+.api-loading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 22px 26px;
+  font-size: 14px;
+  color: var(--cream-2);
+}
+.api-loading .dot {
+  animation: api-pulse 1.2s ease-in-out infinite;
+}
+@keyframes api-pulse {
+  50% {
+    opacity: 0.25;
+  }
+}
+.soon-tag {
+  height: 24px;
+  padding: 0 10px;
+  font-size: 10.5px;
+}
+.pg-market .main-head p.fine {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--cream-3);
+}
+.pg-book .fineprint.extra {
+  margin: -8px 0 16px;
+  text-align: right;
+}
+.pg-book .book-msg a,
+.pg-job .subline a {
+  color: var(--cream);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.soon-list {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+  font-size: 14.5px;
+  color: var(--cream-2);
+}
+.soon-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+@media (max-width: 640px) {
+  .api-state {
+    flex-wrap: wrap;
+  }
+  .api-state .btn {
+    margin-left: 0;
+  }
+}
