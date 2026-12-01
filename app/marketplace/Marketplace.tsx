@@ -1,0 +1,228 @@
+'use client';
+
+import Link from 'next/link';
+import { useMemo, useState } from 'react';
+import { ChipIcon } from '@/components/icons';
+import { SampleNote } from '@/components/Chrome';
+import { MOCK } from '@/lib/config';
+import { SAMPLE_OFFERS, type Sku, type Offer } from '@/lib/sample';
+import { press } from '@/lib/ui';
+
+// Price slider: 1.50 to 4.00. The design puts the default 2.60 at 62% of the track, so the
+// track is linear on each side of that point.
+const P_MIN = 1.5;
+const P_MID = 2.6;
+const P_MAX = 4;
+const MID_AT = 62;
+const toPrice = (p: number) => (p <= MID_AT ? P_MIN + (p / MID_AT) * (P_MID - P_MIN) : P_MID + ((p - MID_AT) / (100 - MID_AT)) * (P_MAX - P_MID));
+
+const DEFAULTS = { sku: 'H100' as Sku, aggregated: true, bonded: true, pricePos: MID_AT, gpus: 4, region: '', sort: 'asc' };
+
+export function Marketplace() {
+  const [f, setF] = useState(DEFAULTS);
+  const set = (patch: Partial<typeof DEFAULTS>) => setF((x) => ({ ...x, ...patch }));
+  const maxPrice = toPrice(f.pricePos);
+
+  const all: Offer[] = MOCK ? SAMPLE_OFFERS : [];
+  const regions = useMemo(() => Array.from(new Set(all.map((o) => o.region))).sort(), [all]);
+  const shown = all
+    .filter((o) => o.sku === f.sku)
+    .filter((o) => (o.trust_class === 'aggregated' && f.aggregated) || (o.trust_class === 'bonded_attested' && f.bonded))
+    .filter((o) => Number(o.price_net_usdg_per_gpu_hour) <= maxPrice + 1e-9)
+    .filter((o) => !f.region || o.region === f.region)
+    .sort((a, b) => (f.sort === 'asc' ? 1 : -1) * (Number(a.price_net_usdg_per_gpu_hour) - Number(b.price_net_usdg_per_gpu_hour)));
+  const firstOpen = shown.findIndex((o) => o.available);
+
+  // The real API query for the same filters. GET /v1/offers takes one trust_class, so it is only
+  // added when exactly one class is selected.
+  const trust = f.aggregated && !f.bonded ? 'aggregated' : f.bonded && !f.aggregated ? 'bonded_attested' : '';
+  const query = [`GET /v1/offers?sku=${f.sku}&gpus=${f.gpus}`, trust && `&trust_class=${trust}`, f.region && `&region=${f.region}`, `&max_usd_per_hour=${maxPrice.toFixed(2)}`].filter(Boolean).join('\n');
+
+  return (
+    <div className="pg-market">
+      <div className="glow-soft" aria-hidden="true"></div>
+      <div className="layout">
+        <aside>
+          <section className="card filters" aria-label="Filters">
+            <div className="filters-head">
+              <h2>Filters</h2>
+              <a href="#" onClick={(e) => (e.preventDefault(), setF(DEFAULTS))}>
+                Reset
+              </a>
+            </div>
+            <div className="group">
+              <span className="label">GPU</span>
+              <div className="seg">
+                <span className={f.sku === 'H100' ? 'on' : undefined} {...press(() => set({ sku: 'H100' }))}>
+                  H100 · 80 GB
+                </span>
+                <span className={f.sku === 'H200' ? 'on' : undefined} {...press(() => set({ sku: 'H200' }))}>
+                  H200 · 141 GB
+                </span>
+              </div>
+            </div>
+            <div className="group">
+              <span className="label">Trust class</span>
+              <div className="trust-row">
+                <div>
+                  <div className="t">aggregated</div>
+                  <div className="d">Pooled supply, 5% take</div>
+                </div>
+                <span className={`toggle${f.aggregated ? ' on' : ''}`} role="switch" aria-checked={f.aggregated} aria-label="aggregated" tabIndex={0} onClick={() => set({ aggregated: !f.aggregated })} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), set({ aggregated: !f.aggregated }))}></span>
+              </div>
+              <div className="trust-row">
+                <div>
+                  <div className="t">bonded_attested</div>
+                  <div className="d">Bonded direct provider, 3% take</div>
+                </div>
+                <span className={`toggle${f.bonded ? ' on' : ''}`} role="switch" aria-checked={f.bonded} aria-label="bonded_attested" tabIndex={0} onClick={() => set({ bonded: !f.bonded })} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), set({ bonded: !f.bonded }))}></span>
+              </div>
+              <div className="trust-row dim">
+                <div>
+                  <div className="t">confidential</div>
+                  <div className="d">Not open yet</div>
+                </div>
+                <span className="toggle dim" role="switch" aria-checked={false} aria-disabled="true" aria-label="confidential, not open yet"></span>
+              </div>
+            </div>
+            <div className="group">
+              <span className="label">Max price · USDG / GPU-hr</span>
+              <div className="slider range-wrap">
+                <span className="fill" style={{ width: `${f.pricePos}%` }}></span>
+                <span className="knob" style={{ left: `${f.pricePos}%` }}></span>
+                <input type="range" min={0} max={100} step={1} value={f.pricePos} aria-label="Max price in USDG per GPU-hour" aria-valuetext={`${maxPrice.toFixed(2)} USDG`} onChange={(e) => set({ pricePos: Number(e.target.value) })} />
+              </div>
+              <div className="ticks">
+                {Array.from({ length: 8 }, (_, i) => (
+                  <i key={i}></i>
+                ))}
+              </div>
+              <div className="price-scale">
+                <span>1.50</span>
+                <span>≤ {maxPrice.toFixed(2)}</span>
+                <span>4.00</span>
+              </div>
+            </div>
+            <div className="group">
+              <span className="label">GPUs per job</span>
+              <div className="gpus">
+                {[1, 2, 4, 8].map((g) => (
+                  <span key={g} className={f.gpus === g ? 'on' : undefined} {...press(() => set({ gpus: g }), `${g} GPUs`)}>
+                    {g}
+                  </span>
+                ))}
+              </div>
+            </div>
+            <div className="group">
+              <span className="label">Region</span>
+              <label className="select select-native">
+                <span>{f.region || 'Any region'}</span>
+                <span className="chev"></span>
+                <select value={f.region} onChange={(e) => set({ region: e.target.value })} aria-label="Region">
+                  <option value="">Any region</option>
+                  {regions.map((r) => (
+                    <option key={r} value={r}>
+                      {r}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          </section>
+          <section className="card api-card">
+            <span className="label">Same query over the API</span>
+            <div className="code">{query}</div>
+          </section>
+        </aside>
+
+        <main>
+          <div className="main-head">
+            <div>
+              <h1 className="h-page">Marketplace</h1>
+              <p>{f.sku} offers that match your filters. Prices are the provider&apos;s net per GPU-hour.</p>
+            </div>
+            <label className="select sort select-native">
+              <span className="k">Sort</span>
+              <span className="v">{f.sort === 'asc' ? 'Lowest price' : 'Highest price'}</span>
+              <span className="chev"></span>
+              <select value={f.sort} onChange={(e) => set({ sort: e.target.value })} aria-label="Sort">
+                <option value="asc">Lowest price</option>
+                <option value="desc">Highest price</option>
+              </select>
+            </label>
+          </div>
+          <div className="cols label">
+            <span>Offer</span>
+            <span>Price</span>
+            <span>Region</span>
+            <span>Trust class</span>
+            <span>Verifiers</span>
+            <span></span>
+          </div>
+          <div className="offers">
+            {shown.map((o, i) => {
+              const hot = i === firstOpen;
+              return (
+                <div key={o.id} className={`raised offer${hot ? ' hot' : ''}${o.available ? '' : ' off'}`}>
+                  <div className="who">
+                    <ChipIcon />
+                    <div>
+                      <div className="t">
+                        {o.label} × {o.gpus}
+                      </div>
+                      <span className="s">{o.subtitle}</span>
+                    </div>
+                  </div>
+                  <div className="price">
+                    {o.price_net_usdg_per_gpu_hour}
+                    <span className="unit">{i === 0 ? 'USDG / hr' : 'USDG'}</span>
+                  </div>
+                  <div className="region">
+                    {o.region}
+                    <small>{o.city}</small>
+                  </div>
+                  <div>
+                    <span className={`pill${o.trust_class === 'aggregated' ? '' : ' pill-red'}`}>{o.trust_class}</span>
+                  </div>
+                  <div className="ver">
+                    <span className={`dot${o.verifiersOk && o.available ? '' : ' dim'}`}></span>
+                    {o.verifiers}
+                  </div>
+                  {o.available ? (
+                    <Link className={`btn${hot ? ' btn-primary' : ''}`} href={`/book?offer=${o.id}&gpus=${f.gpus}`}>
+                      Book
+                    </Link>
+                  ) : (
+                    <span className="btn disabled" aria-disabled="true">
+                      Book
+                    </span>
+                  )}
+                </div>
+              );
+            })}
+            {shown.length === 0 && (
+              <div className="raised offer empty">
+                <span>{MOCK ? 'No offers match these filters. Try a higher max price or another region.' : 'Live offers are connected in the next step.'}</span>
+              </div>
+            )}
+          </div>
+          <div className="sunk rules">
+            <span>
+              <b>15-minute intervals</b> · pay as you go
+            </span>
+            <span>
+              <b>$10</b> minimum job
+            </span>
+            <span>
+              <b>$1,000</b> cap per job
+            </span>
+            <span className="count">
+              Showing {shown.length} of {all.length} offers
+            </span>
+          </div>
+        </main>
+      </div>
+      <SampleNote />
+    </div>
+  );
+}

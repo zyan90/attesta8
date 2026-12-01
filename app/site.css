@@ -1,0 +1,550 @@
+/* Site additions on top of the design: real form controls, footer, coming-soon and docs pages,
+   and the layouts for laptop (1440), tablet (768) and phone (375). Colours, shadows and type
+   all come from base.css. */
+
+/* ---------------------------------------------------------------- controls */
+button.wallet-chip,
+button.btn {
+  cursor: pointer;
+}
+button.wallet-chip {
+  color: var(--cream);
+}
+.range-wrap input[type='range'] {
+  position: absolute;
+  inset: -10px 0;
+  width: 100%;
+  height: calc(100% + 20px);
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.range-wrap:focus-within .knob {
+  box-shadow: var(--focus);
+}
+.select-native {
+  position: relative;
+  cursor: pointer;
+}
+.select-native select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.select-native:focus-within {
+  box-shadow: var(--focus);
+}
+[role='button'],
+[role='switch'] {
+  cursor: pointer;
+}
+[aria-disabled='true'] {
+  cursor: not-allowed;
+}
+.pg-book input.spend {
+  width: 140px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-weight: 600;
+  font-size: 19px;
+}
+.pg-book .field:focus-within {
+  box-shadow: 0 0 0 1.5px var(--red), var(--sh-sunk);
+}
+.pg-book .fineprint.warn {
+  color: #e8806f;
+}
+.pg-job .toast .x {
+  background: none;
+  border: 0;
+  padding: 4px;
+  cursor: pointer;
+}
+.pg-market .offer.empty {
+  display: flex;
+  justify-content: center;
+  font-size: 14px;
+  color: var(--cream-2);
+}
+
+/* each page fills the first screen, as in the design; the footer sits just below it */
+.pg-landing,
+.pg-market,
+.pg-book,
+.pg-job,
+.soon,
+.docs {
+  min-height: calc(100vh - 76px);
+}
+
+/* ---------------------------------------------------------------- footer */
+.site-footer {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 40px 56px 72px;
+  font-size: 13px;
+  color: var(--cream-3);
+}
+.site-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 26px;
+}
+.site-footer a:hover {
+  color: var(--cream);
+}
+.site-footer em {
+  font-style: normal;
+  color: var(--cream-4);
+}
+
+/* ---------------------------------------------------------------- coming soon */
+.soon {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 96px 24px 40px;
+}
+.soon-card {
+  max-width: 720px;
+  padding: 48px 48px 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+  text-align: center;
+}
+.soon .subline {
+  margin: 0;
+  font-size: 19px;
+}
+.soon-cta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 8px;
+}
+
+/* ---------------------------------------------------------------- docs */
+.docs {
+  position: relative;
+  z-index: 1;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 56px 24px 20px;
+  display: grid;
+  gap: 22px;
+}
+.docs .subline {
+  margin: 0;
+  font-size: 19px;
+}
+.docs-card {
+  padding: 24px 26px;
+}
+.docs .code {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--inset);
+  box-shadow: var(--sh-sunk);
+  font-family: var(--mono);
+  font-size: 13px;
+  color: #f0a594;
+  overflow-x: auto;
+}
+.docs-rows {
+  margin-top: 10px;
+}
+.docs-rows > div {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 250px) 1fr;
+  gap: 16px;
+  align-items: center;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  color: var(--cream-2);
+}
+.docs-rows > div:last-child {
+  border-bottom: 0;
+}
+.docs-rows .pill {
+  justify-content: center;
+  height: 26px;
+}
+.docs-rows code {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: #f0a594;
+  overflow-wrap: anywhere;
+}
+.docs .body-sm a {
+  color: var(--cream);
+}
+
+/* ---------------------------------------------------------------- laptop (under the 1600 design width) */
+.pg-job .grid {
+  grid-template-columns: minmax(0, 990fr) minmax(0, 470fr);
+}
+@media (max-width: 1599px) {
+  .pg-market .layout {
+    grid-template-columns: 300px minmax(0, 1fr);
+  }
+  .pg-market .cols,
+  .pg-market .offer {
+    grid-template-columns: minmax(0, 1.8fr) minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, 1.1fr) 104px;
+  }
+  .pg-market .offer .btn {
+    width: 104px;
+  }
+  .pg-market .filters .seg span {
+    padding: 0 18px;
+  }
+}
+
+/* ---------------------------------------------------------------- tablet */
+@media (max-width: 1180px) {
+  .site-header {
+    flex-wrap: wrap;
+    padding: 24px 24px 0;
+    row-gap: 16px;
+  }
+  .site-header .nav {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+    gap: 28px;
+  }
+  .site-footer {
+    flex-direction: column;
+    padding: 32px 24px 36px;
+    text-align: center;
+  }
+  .site-footer nav {
+    justify-content: center;
+  }
+  .corner-note,
+  .corner-note.left,
+  .corner-note.right {
+    position: relative;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    z-index: 1;
+    justify-content: center;
+    margin: 28px 24px 0;
+  }
+
+  /* landing */
+  .pg-landing .hero {
+    padding: 56px 24px 0;
+  }
+  .pg-landing .h-display {
+    font-size: 60px;
+  }
+  .pg-landing .hero .subline {
+    font-size: 19px;
+  }
+  .pg-landing .job-card {
+    width: auto;
+    max-width: 680px;
+    margin: 44px 24px 0;
+  }
+  @media (min-width: 728px) {
+    .pg-landing .job-card {
+      margin: 44px auto 0;
+    }
+  }
+
+  /* marketplace */
+  .pg-market .layout {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 28px 24px 20px;
+    gap: 24px;
+  }
+  .pg-market aside {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+  .pg-market .api-card {
+    margin-top: 0;
+  }
+  .pg-market .main-head {
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .pg-market .cols {
+    display: none;
+  }
+  .pg-market .offers {
+    margin-top: 20px;
+  }
+  .pg-market .offer {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: 14px 16px;
+    height: auto;
+    padding: 18px 20px;
+  }
+  .pg-market .offer .who {
+    grid-column: 1 / -1;
+  }
+  .pg-market .offer .btn {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+  .pg-market .offer .ver {
+    grid-column: 1 / -1;
+  }
+  .pg-market .rules {
+    flex-wrap: wrap;
+    height: auto;
+    padding: 14px 20px;
+    gap: 8px 22px;
+  }
+
+  /* book */
+  .pg-book .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .pg-book .later {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  /* live job */
+  .pg-job .wrap {
+    padding: 0 24px 20px;
+  }
+  .pg-job .job-top {
+    flex-wrap: wrap;
+    gap: 12px 16px;
+  }
+  .pg-job .job-top .acts {
+    margin-left: 0;
+    width: 100%;
+  }
+  .pg-job .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pg-job .pair {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .pg-job .toast-pos {
+    position: fixed;
+    top: auto;
+    right: 16px;
+    bottom: 16px;
+    width: min(420px, calc(100% - 32px));
+  }
+}
+
+/* ---------------------------------------------------------------- phone */
+@media (max-width: 640px) {
+  .site-header .brand {
+    font-size: 22px;
+  }
+  .site-header .brand svg {
+    width: 22px;
+    height: 26px;
+  }
+  .site-header .wallet-chip {
+    height: 38px;
+    padding: 0 16px;
+    font-size: 13.5px;
+  }
+  .site-header .nav {
+    gap: 20px;
+    font-size: 14.5px;
+  }
+  .h-page {
+    font-size: 34px;
+  }
+
+  /* landing */
+  .pg-landing .hero {
+    padding-top: 40px;
+  }
+  .pg-landing .h-display {
+    font-size: 42px;
+  }
+  .pg-landing .hero .subline {
+    font-size: 16.5px;
+    margin-top: 24px;
+  }
+  .pg-landing .hero .subline br {
+    display: none;
+  }
+  .pg-landing .cta {
+    flex-direction: column;
+    width: 100%;
+    gap: 12px;
+    margin-top: 32px;
+  }
+  .pg-landing .job-card {
+    margin: 36px 16px 0;
+    padding: 20px;
+  }
+  .pg-landing .job-tiles {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .pg-landing .job-tiles .tile:first-child {
+    grid-column: 1 / -1;
+  }
+  .pg-landing .job-foot {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+
+  /* marketplace */
+  .pg-market .layout {
+    padding: 20px 16px;
+  }
+  .pg-market aside {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pg-market .filters .seg {
+    display: flex;
+  }
+  .pg-market .filters .seg span {
+    flex: 1;
+    justify-content: center;
+    padding: 0 10px;
+    font-size: 14px;
+  }
+  .pg-market .sort {
+    width: 100%;
+  }
+  .pg-market .offer {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .pg-market .offer .price {
+    grid-column: 1 / -1;
+  }
+
+  /* book */
+  .pg-book .wrap {
+    max-width: calc(100% - 32px);
+  }
+  .pg-book .step:not(.on) {
+    font-size: 0;
+    gap: 0;
+    padding: 0 4px;
+  }
+  .pg-book .steps .bar {
+    width: 14px;
+  }
+  .pg-book .config,
+  .pg-book .cost {
+    padding: 22px 20px;
+  }
+  .pg-book .config-head {
+    flex-wrap: wrap;
+  }
+  .pg-book .config-head .pill {
+    margin-left: 0;
+  }
+  .pg-book .two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pg-book .lab .r {
+    text-align: right;
+  }
+  .pg-book .row {
+    gap: 12px;
+    font-size: 14px;
+  }
+  .pg-book .total b {
+    font-size: 30px;
+  }
+  .pg-book .wallet {
+    flex-wrap: wrap;
+  }
+  .pg-book .fund {
+    font-size: 15.5px;
+  }
+  .pg-book .fineprint br {
+    display: none;
+  }
+
+  /* live job */
+  .pg-job .wrap {
+    padding: 0 16px 20px;
+  }
+  .pg-job .job-top .h-page {
+    font-size: 26px;
+  }
+  .pg-job .job-top .acts .btn {
+    flex: 1;
+    padding: 0 12px;
+    font-size: 14px;
+  }
+  .pg-job .stream,
+  .pg-job .pair .card,
+  .pg-job .usage,
+  .pg-job .panel {
+    padding: 22px 18px;
+  }
+  .pg-job .stream-head {
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  .pg-job .big {
+    font-size: 38px;
+  }
+  .pg-job .metrics {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 12px;
+  }
+  .pg-job .metrics svg {
+    max-width: 100%;
+  }
+  .pg-job .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pg-job .usage-head {
+    flex-direction: column;
+    gap: 6px;
+  }
+  .pg-job .bars {
+    gap: 3px;
+    padding: 10px;
+  }
+  .pg-job .seat {
+    gap: 12px;
+    padding: 12px;
+  }
+  .pg-job .log {
+    padding: 4px 12px;
+  }
+  .pg-job .log div {
+    grid-template-columns: 62px 40px minmax(0, 1fr) auto;
+    gap: 6px;
+    font-size: 11.5px;
+  }
+
+  /* docs */
+  .docs-rows > div {
+    grid-template-columns: 70px minmax(0, 1fr);
+  }
+  .docs-rows > div > span:last-child {
+    grid-column: 2;
+  }
+  .soon-card {
+    padding: 36px 24px 40px;
+  }
+}
