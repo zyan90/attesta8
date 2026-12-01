@@ -856,3 +856,58 @@ button.wallet-chip {
 .docs .code {
   max-width: 100%;
 }
+
+/* ---------------------------------------------------------------- trust page */
+.trust-head {
+  display: block;
+  margin: 4px 0 14px;
+}
+.trust-classes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.trust-classes .card {
+  padding: 22px 24px 24px;
+  border-radius: 24px;
+  display: grid;
+  align-content: start;
+  gap: 10px;
+}
+.trust-classes .pill {
+  justify-self: start;
+}
+.trust-classes .k {
+  font-size: 12px;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: #e8806f;
+}
+.trust-classes p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--cream-2);
+}
+.trust-steps {
+  margin: 12px 0 0;
+  padding-left: 22px;
+  display: grid;
+  gap: 10px;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--cream-2);
+}
+.trust-steps li::marker {
+  color: #e8806f;
+  font-weight: 600;
+}
+.trust .docs-list a code {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 900px) {
+  .trust-classes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
