@@ -773,3 +773,79 @@ button.wallet-chip {
   letter-spacing: 0.2px;
   color: var(--cream-3);
 }
+
+/* ---------------------------------------------------------------- agent guide */
+.docs .code {
+  white-space: pre;
+  line-height: 1.6;
+}
+.docs-card p {
+  margin: 12px 0 0;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--cream-2);
+}
+.docs-card p b {
+  color: var(--cream);
+}
+.docs-card a {
+  color: var(--cream);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.docs-card p code,
+.docs-list code {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  color: #f0a594;
+  overflow-wrap: anywhere;
+}
+.docs-step .k {
+  font-size: 12px;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: #e8806f;
+}
+.docs-step h2 {
+  margin: 8px 0 0;
+  font-weight: 600;
+  font-size: 20px;
+}
+.docs-list {
+  margin: 12px 0 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 8px;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--cream-2);
+}
+.docs-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.docs-tools code {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--inset);
+  box-shadow: var(--sh-sunk);
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--cream-2);
+}
+.docs-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.docs-soon {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.warn-note {
+  color: #e8806f !important;
+}
