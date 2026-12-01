@@ -18,6 +18,7 @@ Copy `.env.example` to `.env.local` and fill in the values. Never commit `.env` 
 - `NEXT_PUBLIC_API_MOCK`: `true` shows sample data, labelled "Sample data"
 - `NEXT_PUBLIC_API_BASE`: the Attesta API address on Railway
 - `NEXT_PUBLIC_CHAIN`: `robinhood` or `robinhood-testnet`
+- `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID`: optional; turns on WalletConnect (phone wallets by QR code). Get one free at cloud.reown.com
 
 ## Run it
 
@@ -34,6 +35,6 @@ Before committing: `npm run typecheck && npm run build`.
 
 ## Wallets and funding
 
-The site connects browser wallets (MetaMask, Rabby, Coinbase Wallet extension, wallet in-app browsers) with wagmi and viem. Signing in signs Attesta's sign-in text; no transaction. Funding asks the API for Bull's unsigned transactions and your wallet sends them: a USDG approval and a Bull stream. The site refuses any other transaction, another chain or another sender.
+The site connects browser wallets (MetaMask, Rabby, Coinbase Wallet extension, wallet in-app browsers) and, when a project id is set, WalletConnect, with wagmi and viem. `zod` is pinned to 4.6.7 in `overrides` because WalletConnect's packages pull an older one with a known advisory. Signing in signs Attesta's sign-in text; no transaction. Funding asks the API for Bull's unsigned transactions and your wallet sends them: a USDG approval and a Bull stream. The site refuses any other transaction, another chain or another sender.
 
 When the API runs Bull in simulated mode (`/v1/health` says `bullMode: fake`), nothing is sent on chain: the API's simulator stands in, and the site says so. Bull is not on Robinhood Chain testnet, so real funding needs `NEXT_PUBLIC_CHAIN=robinhood` and an API with `BULL_MODE=http`.

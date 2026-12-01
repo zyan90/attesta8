@@ -19,12 +19,31 @@ export function WalletChip() {
   if (!s.connected) {
     return (
       <div className="wallet-wrap" ref={box}>
-        <button type="button" className="wallet-chip" onClick={() => s.connect().catch(() => setOpen(true))} disabled={!!s.busy}>
+        <button
+          type="button"
+          className="wallet-chip"
+          aria-expanded={open}
+          onClick={() => (s.canWalletConnect ? setOpen((o) => !o) : s.connect('browser').catch(() => setOpen(true)))}
+          disabled={!!s.busy}
+        >
           {s.busy ? 'Check your wallet…' : 'Connect wallet'}
         </button>
-        {open && s.error && (
-          <div className="card wallet-menu" role="dialog" aria-label="Wallet">
-            <p className="wm-error">{s.error}</p>
+        {open && (s.canWalletConnect || s.error) && (
+          <div className="card wallet-menu" role="dialog" aria-label="Connect a wallet">
+            {s.canWalletConnect && (
+              <>
+                <div className="label">Connect a wallet</div>
+                <button type="button" className="btn btn-sm btn-block wm-opt" disabled={!!s.busy} onClick={() => s.connect('browser').then(() => setOpen(false), () => {})}>
+                  Browser wallet
+                  <small>MetaMask, Rabby, Coinbase Wallet</small>
+                </button>
+                <button type="button" className="btn btn-sm btn-block wm-opt" disabled={!!s.busy} onClick={() => (setOpen(false), s.connect('walletconnect').catch(() => setOpen(true)))}>
+                  WalletConnect
+                  <small>Scan a QR code with your phone wallet</small>
+                </button>
+              </>
+            )}
+            {s.error && <p className="wm-error">{s.error}</p>}
           </div>
         )}
       </div>

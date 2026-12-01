@@ -759,3 +759,17 @@ button.wallet-chip {
   font-size: 10.5px;
   letter-spacing: 1px;
 }
+.wallet-menu .wm-opt {
+  height: auto;
+  padding: 12px 16px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  text-align: left;
+}
+.wallet-menu .wm-opt small {
+  font-weight: 400;
+  font-size: 12px;
+  letter-spacing: 0.2px;
+  color: var(--cream-3);
+}

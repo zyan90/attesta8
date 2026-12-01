@@ -5,7 +5,9 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { WagmiProvider, useConnection, useConnect, useConnectors, useDisconnect, useSignMessage, useSwitchChain } from 'wagmi';
-import { wagmiConfig } from './wagmi';
+import { WC_PROJECT_ID, wagmiConfig } from './wagmi';
+
+export type WalletKind = 'browser' | 'walletconnect';
 import { CHAIN } from './chain';
 import { ApiError, getChallenge, getHealth, login, type ApiHealth } from './api';
 import { MOCK } from './config';
@@ -38,7 +40,9 @@ interface Session {
   busy: string | null;
   error: string | null;
   hasWallet: boolean;
-  connect: () => Promise<void>;
+  /** WalletConnect is configured (NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID). */
+  canWalletConnect: boolean;
+  connect: (kind?: WalletKind) => Promise<void>;
   disconnect: () => void;
   switchChain: () => Promise<void>;
   signIn: () => Promise<string>;
@@ -90,14 +94,16 @@ function SessionProvider({ children }: { children: ReactNode }) {
   const apiKey = address ? keys[address.toLowerCase()] : undefined;
   const wrongChain = conn.isConnected && conn.chainId !== CHAIN.id;
 
-  const connect = useCallback(async () => {
+  const connect = useCallback(async (kind?: WalletKind) => {
     setError(null);
-    const c = connectors[0];
-    if (!c || !(window as { ethereum?: unknown }).ethereum) {
-      setError('No browser wallet found. Install MetaMask or Rabby, or open this page in your wallet app.');
+    const browser = !!(window as { ethereum?: unknown }).ethereum;
+    const want: WalletKind = kind ?? (browser || !WC_PROJECT_ID ? 'browser' : 'walletconnect');
+    const c = connectors.find((x) => (want === 'walletconnect' ? x.id === 'walletConnect' : x.type === 'injected'));
+    if (!c || (want === 'browser' && !browser)) {
+      setError(WC_PROJECT_ID ? 'No browser wallet found. Use WalletConnect to scan a QR code with your phone wallet, or install MetaMask or Rabby.' : 'No browser wallet found. Install MetaMask or Rabby, or open this page in your wallet app.');
       throw new Error('no wallet');
     }
-    setBusy('Approve the connection in your wallet');
+    setBusy(want === 'walletconnect' ? 'Scan the QR code with your phone wallet' : 'Approve the connection in your wallet');
     try {
       await connectAsync({ connector: c, chainId: CHAIN.id });
     } catch (e) {
@@ -181,6 +187,7 @@ function SessionProvider({ children }: { children: ReactNode }) {
       busy,
       error,
       hasWallet,
+      canWalletConnect: !!WC_PROJECT_ID,
       connect,
       disconnect,
       switchChain,
