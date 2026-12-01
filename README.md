@@ -18,7 +18,6 @@ Copy `.env.example` to `.env.local` and fill in the values. Never commit `.env` 
 - `NEXT_PUBLIC_API_MOCK`: `true` shows sample data, labelled "Sample data"
 - `NEXT_PUBLIC_API_BASE`: the Attesta API address on Railway
 - `NEXT_PUBLIC_CHAIN`: `robinhood` or `robinhood-testnet`
-- `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID`: reserved for WalletConnect (phone wallets); not used yet, the site supports browser wallets
 
 ## Run it
 
