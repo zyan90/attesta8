@@ -1,9 +1,9 @@
 'use client';
 
-import Link from 'next/link';
 import { useState } from 'react';
 import { Mark, ShieldIcon } from '@/components/icons';
-import { SampleNote, Soon } from '@/components/Chrome';
+import { SampleNote } from '@/components/Chrome';
+import { LiveJob } from './LiveJob';
 import { MOCK } from '@/lib/config';
 import { SAMPLE_JOB } from '@/lib/sample';
 
@@ -11,37 +11,7 @@ export function Job({ id }: { id: string }) {
   const [toast, setToast] = useState(true);
   const j = SAMPLE_JOB;
 
-  if (!MOCK) {
-    return (
-      <div className="pg-job">
-        <div className="glow-soft" aria-hidden="true"></div>
-        <div className="wrap">
-          <div className="job-top">
-            <h1 className="h-page">Job {id.length > 16 ? `${id.slice(0, 10)}…${id.slice(-4)}` : id}</h1>
-          </div>
-          <section className="card stream" style={{ marginTop: 24 }}>
-            <p className="subline" style={{ margin: 0 }}>
-              Connect the wallet that booked this job to see it. Jobs are private to their buyer. <Link href="/marketplace">Back to the marketplace</Link>
-            </p>
-          </section>
-          <section className="card stream" style={{ marginTop: 24 }}>
-            <span className="label">Not in the API yet</span>
-            <ul className="soon-list">
-              <li>
-                GPU util, GPU-hours and VRAM per GPU <Soon />
-              </li>
-              <li>
-                Metered usage per minute <Soon />
-              </li>
-              <li>
-                Verifier seats and the attestation log <Soon />
-              </li>
-            </ul>
-          </section>
-        </div>
-      </div>
-    );
-  }
+  if (!MOCK) return <LiveJob id={id} />;
 
   return (
     <div className="pg-job">

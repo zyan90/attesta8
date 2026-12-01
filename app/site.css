@@ -628,3 +628,134 @@ button.wallet-chip {
     margin-left: 0;
   }
 }
+
+/* ---------------------------------------------------------------- wallet and funding */
+.wallet-wrap {
+  position: relative;
+}
+.wallet-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 10px);
+  z-index: 20;
+  width: 320px;
+  padding: 18px 18px 16px;
+  border-radius: 22px;
+  display: grid;
+  gap: 12px;
+}
+.wm-addr {
+  font-size: 12px;
+  color: var(--cream-2);
+  overflow-wrap: anywhere;
+}
+.wm-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 14px;
+}
+.wm-note,
+.wm-error {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--cream-2);
+}
+.wm-error {
+  color: #e8806f;
+}
+.btn:disabled {
+  opacity: 0.45;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+.pg-book .fineprint.sim,
+.pg-job .fineprint.sim {
+  color: #f0c8bd;
+}
+.confirm {
+  margin-top: 16px;
+  padding: 18px 20px;
+  border-radius: 20px;
+  display: grid;
+  gap: 10px;
+}
+.confirm .c-sum {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--cream-2);
+}
+.confirm .c-total {
+  display: flex;
+  justify-content: space-between;
+  font-size: 15px;
+}
+.confirm .c-cap {
+  margin: 0;
+  font-size: 12px;
+  color: var(--cream-3);
+}
+.confirm .c-deny {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+  color: #e8806f;
+}
+.confirm .c-btns {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.confirm .c-btns .btn {
+  height: 42px;
+  padding: 0 20px;
+  font-size: 14.5px;
+}
+.pg-book input.spend:disabled {
+  color: var(--cream-3);
+}
+.job-actions {
+  margin-top: 20px;
+  padding: 18px 24px;
+  display: grid;
+  gap: 10px;
+}
+.job-actions .api-loading {
+  padding: 4px 0;
+}
+.job-actions .fineprint {
+  margin: 0;
+  text-align: left;
+  font-size: 12.5px;
+}
+.ja-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  color: var(--cream-2);
+}
+.pg-job .log div {
+  grid-template-columns: 84px 70px 1fr auto;
+}
+@media (max-width: 640px) {
+  .wallet-menu {
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    top: 80px;
+    width: auto;
+  }
+}
+.wallet-menu .pill {
+  height: 26px;
+  padding: 0 10px;
+  font-size: 10.5px;
+  letter-spacing: 1px;
+}

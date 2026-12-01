@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Mark } from './icons';
+import { WalletChip } from './WalletChip';
 import { MOCK } from '@/lib/config';
 import { SAMPLE_WALLET } from '@/lib/sample';
 
@@ -30,16 +31,18 @@ export function Header() {
           </Link>
         ))}
       </nav>
-      {/* Wallet connection arrives in Part 4. Sample mode shows the design's sample wallet on inner pages. */}
-      {MOCK && inside ? (
-        <span className="wallet-chip">
-          <span className="dot"></span>
-          {SAMPLE_WALLET.short}
-        </span>
+      {/* Sample mode shows the design's sample wallet on inner pages; live mode connects a real wallet. */}
+      {MOCK ? (
+        inside ? (
+          <span className="wallet-chip">
+            <span className="dot"></span>
+            {SAMPLE_WALLET.short}
+          </span>
+        ) : (
+          <span className="wallet-chip">Connect wallet</span>
+        )
       ) : (
-        <button type="button" className="wallet-chip">
-          Connect wallet
-        </button>
+        <WalletChip />
       )}
     </header>
   );

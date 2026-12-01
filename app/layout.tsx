@@ -4,6 +4,7 @@ import './pages.css';
 import './site.css';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Chrome';
+import { Providers } from '@/lib/session';
 
 export const metadata: Metadata = {
   title: 'Attesta: verified GPU compute for agents',
@@ -21,9 +22,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body>
-        <Header />
-        {children}
-        <Footer />
+        <Providers>
+          <Header />
+          {children}
+          <Footer />
+        </Providers>
       </body>
     </html>
   );

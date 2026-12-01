@@ -1,0 +1,210 @@
+'use client';
+
+// Wallet + Attesta sign-in. The wallet signs Attesta's sign-in text (no transaction, no gas); the API
+// answers with an API key that is kept for this browser tab only (sessionStorage).
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { WagmiProvider, useConnection, useConnect, useConnectors, useDisconnect, useSignMessage, useSwitchChain } from 'wagmi';
+import { wagmiConfig } from './wagmi';
+import { CHAIN } from './chain';
+import { ApiError, getChallenge, getHealth, login, type ApiHealth } from './api';
+import { MOCK } from './config';
+
+const STORE = 'attesta.session.v1';
+
+function readKeys(): Record<string, string> {
+  try {
+    return JSON.parse(sessionStorage.getItem(STORE) ?? '{}');
+  } catch {
+    return {};
+  }
+}
+function writeKeys(v: Record<string, string>) {
+  try {
+    sessionStorage.setItem(STORE, JSON.stringify(v));
+  } catch {
+    /* private mode: the key lives in memory only */
+  }
+}
+
+interface Session {
+  address?: `0x${string}`;
+  connected: boolean;
+  wrongChain: boolean;
+  apiKey?: string;
+  health?: ApiHealth;
+  /** true when the API simulates Bull: nothing is sent on chain. */
+  simulated: boolean;
+  busy: string | null;
+  error: string | null;
+  hasWallet: boolean;
+  connect: () => Promise<void>;
+  disconnect: () => void;
+  switchChain: () => Promise<void>;
+  signIn: () => Promise<string>;
+  /** Connect, switch chain and sign in as needed; returns the API key. */
+  ensureSignedIn: () => Promise<string>;
+  clearError: () => void;
+}
+
+const Ctx = createContext<Session | null>(null);
+const queryClient = new QueryClient();
+
+export function Providers({ children }: { children: ReactNode }) {
+  return (
+    <WagmiProvider config={wagmiConfig}>
+      <QueryClientProvider client={queryClient}>
+        <SessionProvider>{children}</SessionProvider>
+      </QueryClientProvider>
+    </WagmiProvider>
+  );
+}
+
+const friendly = (e: unknown) => {
+  if (e instanceof ApiError) return e.message;
+  const m = (e as { shortMessage?: string; message?: string })?.shortMessage ?? (e as Error)?.message ?? 'Something went wrong';
+  if (/rejected|denied|cancel/i.test(m)) return 'You cancelled the request in your wallet.';
+  return m;
+};
+
+function SessionProvider({ children }: { children: ReactNode }) {
+  const conn = useConnection();
+  const connectors = useConnectors();
+  const { mutateAsync: connectAsync } = useConnect();
+  const { mutate: disconnectWallet } = useDisconnect();
+  const { mutateAsync: signMessageAsync } = useSignMessage();
+  const { mutateAsync: switchChainAsync } = useSwitchChain();
+  const [keys, setKeys] = useState<Record<string, string>>({});
+  const [health, setHealth] = useState<ApiHealth>();
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [hasWallet, setHasWallet] = useState(false);
+
+  useEffect(() => {
+    setKeys(readKeys());
+    setHasWallet(typeof window !== 'undefined' && !!(window as { ethereum?: unknown }).ethereum);
+    if (!MOCK) getHealth().then(setHealth, () => {});
+  }, []);
+
+  const address = conn.address;
+  const apiKey = address ? keys[address.toLowerCase()] : undefined;
+  const wrongChain = conn.isConnected && conn.chainId !== CHAIN.id;
+
+  const connect = useCallback(async () => {
+    setError(null);
+    const c = connectors[0];
+    if (!c || !(window as { ethereum?: unknown }).ethereum) {
+      setError('No browser wallet found. Install MetaMask or Rabby, or open this page in your wallet app.');
+      throw new Error('no wallet');
+    }
+    setBusy('Approve the connection in your wallet');
+    try {
+      await connectAsync({ connector: c, chainId: CHAIN.id });
+    } catch (e) {
+      setError(friendly(e));
+      throw e;
+    } finally {
+      setBusy(null);
+    }
+  }, [connectors, connectAsync]);
+
+  const switchChain = useCallback(async () => {
+    setError(null);
+    setBusy(`Switch to ${CHAIN.name} in your wallet`);
+    try {
+      await switchChainAsync({ chainId: CHAIN.id });
+    } catch (e) {
+      setError(friendly(e));
+      throw e;
+    } finally {
+      setBusy(null);
+    }
+  }, [switchChainAsync]);
+
+  const signInFor = useCallback(
+    async (wallet: `0x${string}`) => {
+      setError(null);
+      setBusy('Sign the Attesta sign-in message in your wallet');
+      try {
+        const ch = await getChallenge(wallet);
+        const signature = await signMessageAsync({ account: wallet, message: ch.message });
+        const r = await login(ch.nonce, signature);
+        const next = { ...readKeys(), [wallet.toLowerCase()]: r.api_key };
+        writeKeys(next);
+        setKeys(next);
+        return r.api_key;
+      } catch (e) {
+        setError(friendly(e));
+        throw e;
+      } finally {
+        setBusy(null);
+      }
+    },
+    [signMessageAsync],
+  );
+
+  const signIn = useCallback(async () => {
+    if (!address) throw new Error('not connected');
+    return signInFor(address);
+  }, [address, signInFor]);
+
+  const ensureSignedIn = useCallback(async () => {
+    let wallet = address;
+    if (!wallet) {
+      await connect();
+      wallet = wagmiConfig.state.connections.get(wagmiConfig.state.current ?? '')?.accounts[0];
+      if (!wallet) throw new Error('not connected');
+    }
+    const existing = readKeys()[wallet.toLowerCase()];
+    if (existing) return existing;
+    return signInFor(wallet);
+  }, [address, connect, signInFor]);
+
+  const disconnect = useCallback(() => {
+    if (address) {
+      const next = { ...readKeys() };
+      delete next[address.toLowerCase()];
+      writeKeys(next);
+      setKeys(next);
+    }
+    disconnectWallet();
+  }, [address, disconnectWallet]);
+
+  const value = useMemo<Session>(
+    () => ({
+      address,
+      connected: conn.isConnected,
+      wrongChain,
+      apiKey,
+      health,
+      simulated: health?.bullMode === 'fake',
+      busy,
+      error,
+      hasWallet,
+      connect,
+      disconnect,
+      switchChain,
+      signIn,
+      ensureSignedIn,
+      clearError: () => setError(null),
+    }),
+    [address, conn.isConnected, wrongChain, apiKey, health, busy, error, hasWallet, connect, disconnect, switchChain, signIn, ensureSignedIn],
+  );
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}
+
+export function useSession() {
+  const s = useContext(Ctx);
+  if (!s) throw new Error('useSession outside Providers');
+  return s;
+}
+
+/** Drop a stored key the API no longer accepts (401). */
+export function forgetKey(address?: string) {
+  if (!address) return;
+  const next = { ...readKeys() };
+  delete next[address.toLowerCase()];
+  writeKeys(next);
+}
+
+export const shortAddr = (a?: string) => (a ? `${a.slice(0, 5)}…${a.slice(-3)}` : '');

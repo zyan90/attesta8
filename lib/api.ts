@@ -64,7 +64,7 @@ export class ApiError extends Error {
 
 const TIMEOUT_MS = 12_000;
 
-async function request<T>(method: 'GET' | 'POST', path: string, body?: unknown): Promise<T> {
+async function request<T>(method: 'GET' | 'POST', path: string, body?: unknown, opts: { key?: string; idem?: boolean } = {}): Promise<T> {
   if (!API_BASE) throw new ApiError('unreachable', 'NEXT_PUBLIC_API_BASE is not set');
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), TIMEOUT_MS);
@@ -72,7 +72,12 @@ async function request<T>(method: 'GET' | 'POST', path: string, body?: unknown):
   try {
     res = await fetch(API_BASE + path, {
       method,
-      headers: body === undefined ? { accept: 'application/json' } : { accept: 'application/json', 'content-type': 'application/json' },
+      headers: {
+        accept: 'application/json',
+        ...(body === undefined ? {} : { 'content-type': 'application/json' }),
+        ...(opts.key ? { authorization: `Bearer ${opts.key}` } : {}),
+        ...(opts.idem ? { 'idempotency-key': newIdemKey() } : {}),
+      },
       body: body === undefined ? undefined : JSON.stringify(body),
       signal: ctl.signal,
       cache: 'no-store',
@@ -89,7 +94,8 @@ async function request<T>(method: 'GET' | 'POST', path: string, body?: unknown):
     /* empty or non-JSON body */
   }
   if (!res.ok) {
-    if (res.status >= 500) throw new ApiError('unreachable', "Can't reach Attesta right now", res.status);
+    // a 5xx with an Attesta error body (e.g. 503 indexer_lagging) is a real answer; anything else is "down"
+    if (res.status >= 500 && !json?.error?.code) throw new ApiError('unreachable', "Can't reach Attesta right now", res.status);
     throw new ApiError('http', json?.error?.message ?? `Request failed (${res.status})`, res.status, json?.error?.code ?? '');
   }
   return json as T;
@@ -127,6 +133,82 @@ export interface QuoteRequest {
 }
 
 export const createQuote = (q: QuoteRequest) => request<ApiQuote>('POST', '/v1/quotes', q);
+
+const newIdemKey = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`);
+
+// ---------------------------------------------------------------- public: health
+export interface ApiHealth {
+  status: string;
+  bullMode: 'fake' | 'http';
+  chainId: number;
+}
+export const getHealth = () => request<ApiHealth>('GET', '/v1/health');
+
+// ---------------------------------------------------------------- sign in with a wallet
+export const getChallenge = (wallet: string) => request<{ nonce: string; message: string }>('POST', '/v1/auth/challenge', { wallet, role: 'buyer' });
+export const login = (nonce: string, signature: string) => request<{ api_key: string; wallet: string }>('POST', '/v1/auth/login', { nonce, signature, label: 'website' });
+
+// ---------------------------------------------------------------- signed in: spend, jobs
+export interface ApiPreview {
+  preview_id: string;
+  action: string;
+  allowed: boolean;
+  denials: string[];
+  summary: string;
+  line_items: ApiQuote['line_items'] | null;
+  max_exposure_usdg: string;
+  expires_at: string;
+}
+export interface BullStep {
+  name: string;
+  transaction: { chainId: number; from: string; to: string; value: string | number; data: string };
+}
+export interface JobAction {
+  kind: 'fund' | 'cancel';
+  stream_key: string;
+  stream_id?: string;
+  amount_usdg?: string;
+  bull_fee_usd?: string;
+  deadline?: string;
+  steps?: BullStep[];
+  transaction?: { chainId?: number; to: string; data: string; value?: string | number; from?: string };
+  why: string;
+}
+export interface ApiJob {
+  id: string;
+  state: string;
+  sku: Sku;
+  gpus: number;
+  trust_class: ApiTrustClass;
+  region: string;
+  provider_id: string;
+  buyer: string;
+  interval_seconds: number;
+  planned_intervals: number;
+  verified_intervals: number;
+  current_interval: { index: number; state: string; start: string | null; end: string | null; net_usdg: string; metered: boolean } | null;
+  authorized_usdg: string;
+  credits_usdg: string;
+  streams: { key: string; kind: 'provider' | 'fee'; status: string; stream_id: string | null; amount_usdg: string; payee: string }[];
+  next_actions: JobAction[];
+  close_reason: string | null;
+  receipt_url: string | null;
+  created_at: string | null;
+}
+
+export const preview = (key: string, body: { action: 'launch' | 'extend' | 'close'; quote_id?: string; job_id?: string; extra_hours?: number }) =>
+  request<ApiPreview>('POST', '/v1/spend/preview', body, { key, idem: true });
+export const launchJob = (key: string, preview_id: string, quote_id: string) => request<ApiJob>('POST', '/v1/jobs', { preview_id, quote_id }, { key, idem: true });
+export const getJob = (key: string, id: string) => request<ApiJob>('GET', `/v1/jobs/${encodeURIComponent(id)}`, undefined, { key });
+export const confirmFunded = (key: string, id: string, stream_key: string, stream_id: string, tx_hashes: string[]) =>
+  request<ApiJob>('POST', `/v1/jobs/${encodeURIComponent(id)}/funded`, { stream_key, stream_id, tx_hashes }, { key, idem: true });
+export const extendJob = (key: string, id: string, preview_id: string, extra_hours: number) =>
+  request<ApiJob>('POST', `/v1/jobs/${encodeURIComponent(id)}/extend`, { preview_id, extra_hours }, { key, idem: true });
+export const closeJob = (key: string, id: string, preview_id: string) => request<ApiJob>('POST', `/v1/jobs/${encodeURIComponent(id)}/close`, { preview_id }, { key, idem: true });
+
+// ---------------------------------------------------------------- simulated Bull (only when the API runs BULL_MODE=fake)
+export const devSendStream = (steps: BullStep[]) => request<{ stream_id: string; tx_hashes: string[] }>('POST', '/dev/wallet/send-stream', { steps });
+export const devCancelStream = (stream_id: string, from: string) => request<{ ok: boolean }>('POST', '/dev/wallet/cancel-stream', { stream_id, from });
 
 /** Run an API call when `key` changes, after `delayMs`. Old answers are ignored. */
 export function useApi<T>(key: string | null, fn: () => Promise<T>, delayMs = 0) {

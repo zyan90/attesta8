@@ -1,12 +1,16 @@
 'use client';
 
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import { ChipIcon, WalletIcon } from '@/components/icons';
-import { CantReach, SampleNote } from '@/components/Chrome';
+import { ConfirmSpend } from '@/components/ConfirmSpend';
+import { CantReach, SampleNote, Soon } from '@/components/Chrome';
 import { MOCK } from '@/lib/config';
-import { createQuote, getOffers, shortId, useApi, type ApiTrustClass, type QuoteRequest } from '@/lib/api';
+import { ApiError, createQuote, getOffers, launchJob, preview, shortId, useApi, type ApiPreview, type ApiTrustClass, type QuoteRequest } from '@/lib/api';
+import { CHAIN } from '@/lib/chain';
+import { fundPending } from '@/lib/fund';
+import { forgetKey, shortAddr, useSession } from '@/lib/session';
 import { SAMPLE_BOOK_OFFER, SAMPLE_OFFERS, SAMPLE_WALLET, type Sku } from '@/lib/sample';
 import { money, press } from '@/lib/ui';
 
@@ -118,6 +122,41 @@ function LiveBook() {
   }, []);
   const quote = useApi(offer ? `quote:${offerId}:${intervals}:${tick}` : null, () => createQuote(quoteReq), 350);
 
+  // Funding: sign in -> fresh quote -> spend preview (you confirm) -> launch -> wallet funds the Bull streams.
+  const session = useSession();
+  const router = useRouter();
+  const [flow, setFlow] = useState<{ stage: 'idle' | 'preview' | 'working'; pv?: ApiPreview; quoteId?: string; key?: string; note?: string; error?: string }>({ stage: 'idle' });
+  const fail = (e: unknown) => {
+    if (e instanceof ApiError && e.status === 401) forgetKey(session.address);
+    const m = e instanceof ApiError ? (e.status === 401 ? 'Your sign-in expired. Press Fund escrow to sign in again.' : e.message) : ((e as { shortMessage?: string })?.shortMessage ?? (e as Error)?.message ?? 'Something went wrong');
+    setFlow({ stage: 'idle', error: /rejected|denied/i.test(m) ? 'You cancelled the request in your wallet. Nothing was sent.' : m });
+  };
+  const startFund = async () => {
+    try {
+      setFlow({ stage: 'working', note: 'Connecting your wallet' });
+      const key = await session.ensureSignedIn();
+      setFlow({ stage: 'working', note: 'Getting a fresh quote' });
+      const fresh = await createQuote(quoteReq);
+      setFlow({ stage: 'working', note: 'Checking your spend limits' });
+      const pv = await preview(key, { action: 'launch', quote_id: fresh.quote_id });
+      setFlow({ stage: 'preview', pv, quoteId: fresh.quote_id, key });
+    } catch (e) {
+      fail(e);
+    }
+  };
+  const confirmFund = async () => {
+    const { pv, quoteId, key } = flow;
+    if (!pv || !quoteId || !key) return;
+    try {
+      setFlow({ stage: 'working', note: 'Opening the job' });
+      const job = await launchJob(key, pv.preview_id, quoteId);
+      const funded = await fundPending(key, job, session.simulated, (note) => setFlow({ stage: 'working', note }));
+      router.push(`/jobs/${encodeURIComponent(funded.id)}`);
+    } catch (e) {
+      fail(e);
+    }
+  };
+
   if (!offerId) {
     return (
       <Message>
@@ -176,18 +215,47 @@ function LiveBook() {
       intervals={intervals}
       setIntervals={setIntervals}
       wallet={
-        <>
-          <div>
-            <div className="t">No wallet connected</div>
-            <div className="s">Robinhood Chain · USDG</div>
-          </div>
-          <span className="pill pill-dim">
-            <span className="dot dim"></span>Not connected
-          </span>
-        </>
+        session.connected ? (
+          <>
+            <div>
+              <div className="t">{shortAddr(session.address)}</div>
+              <div className="s">{session.wrongChain ? `Switch to ${CHAIN.name}` : `${CHAIN.name} · USDG`}</div>
+            </div>
+            <span className={`pill${session.wrongChain ? ' pill-red' : ''}`}>
+              <span className={`dot${session.wrongChain ? ' red' : ''}`}></span>
+              {session.wrongChain ? 'Wrong network' : session.apiKey ? 'Signed in' : 'Connected'}
+            </span>
+          </>
+        ) : (
+          <>
+            <div>
+              <div className="t">No wallet connected</div>
+              <div className="s">{CHAIN.name} · USDG</div>
+            </div>
+            <span className="pill pill-dim">
+              <span className="dot dim"></span>Not connected
+            </span>
+          </>
+        )
       }
       fundHref={null}
-      fundBlockedText="Connect your wallet to fund this job."
+      onFund={flow.stage === 'idle' ? startFund : undefined}
+      fundLabel={flow.stage === 'working' ? `${flow.note ?? 'Working'}…` : undefined}
+      panel={
+        <>
+          {session.simulated && (
+            <p className="fineprint sim" role="note">
+              Test mode: the Attesta API simulates Bull. Your wallet signs you in, but nothing is sent on chain and no money moves.
+            </p>
+          )}
+          {flow.error && (
+            <p className="fineprint warn" role="alert">
+              {flow.error}
+            </p>
+          )}
+          {flow.stage === 'preview' && flow.pv && <ConfirmSpend pv={flow.pv} simulated={session.simulated} onConfirm={confirmFund} onCancel={() => setFlow({ stage: 'idle' })} />}
+        </>
+      }
     />
   );
 }
@@ -216,13 +284,19 @@ function Screen(props: {
   wallet: ReactNode;
   fundHref: string | null;
   fundBlockedText?: string;
+  /** Live mode: the Fund button runs this instead of following a link. */
+  onFund?: () => void;
+  /** Replaces the Fund button text while funding is in progress. */
+  fundLabel?: string;
+  /** Extra content under the Fund button (test-mode note, errors, spend confirmation). */
+  panel?: ReactNode;
 }) {
   const { view: v, gpus, intervals } = props;
   const [maxSpend, setMaxSpend] = useState('25.00');
   const pos = (intervals / MAX_INTERVALS) * 100;
   const overCap = v.totalNum !== null && v.totalNum > JOB_CAP;
   const underMin = v.totalNum !== null && v.totalNum < JOB_MIN;
-  const blocked = overCap || underMin || v.totalNum === null || !props.fundHref;
+  const blocked = overCap || underMin || v.totalNum === null || (!props.fundHref && !props.onFund);
   const blockText = overCap
     ? 'This job is over the $1,000 cap. Use fewer GPUs or a shorter duration.'
     : underMin
@@ -324,14 +398,14 @@ function Screen(props: {
             <div style={{ marginTop: 26 }}>
               <div className="lab">
                 <span className="label">Max spend</span>
-                <span className="r">stops the job when reached</span>
+                {MOCK ? <span className="r">stops the job when reached</span> : <Soon />}
               </div>
               <label className="field">
                 <span>
                   <span className="muted" style={{ marginRight: 10 }}>
                     $
                   </span>
-                  <input className="spend" inputMode="decimal" value={maxSpend} aria-label="Max spend in USDG" onChange={(e) => setMaxSpend(e.target.value.replace(/[^0-9.]/g, ''))} />
+                  <input className="spend" inputMode="decimal" value={maxSpend} disabled={!MOCK} aria-label="Max spend in USDG" onChange={(e) => setMaxSpend(e.target.value.replace(/[^0-9.]/g, ''))} />
                 </span>
                 <span className="suffix">USDG</span>
               </label>
@@ -377,15 +451,20 @@ function Screen(props: {
               <WalletIcon />
               {props.wallet}
             </div>
-            {blocked ? (
-              <span className="btn btn-primary btn-block fund disabled" aria-disabled="true">
-                Fund escrow · {v.total} USDG
+            {blocked || props.fundLabel ? (
+              <span className="btn btn-primary btn-block fund disabled" aria-disabled="true" role="status">
+                {props.fundLabel ?? `Fund escrow · ${v.total} USDG`}
               </span>
+            ) : props.onFund ? (
+              <button type="button" className="btn btn-primary btn-block fund" onClick={props.onFund}>
+                Fund escrow · {v.total} USDG
+              </button>
             ) : (
               <Link className="btn btn-primary btn-block fund" href={props.fundHref!}>
                 Fund escrow · {v.total} USDG
               </Link>
             )}
+            {props.panel}
             {blockText ? (
               <p className="fineprint warn" role="alert">
                 {blockText}
