@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Attesta: Job 0x4f2a…c91</title>
+    <link rel="stylesheet" href="base.css" />
+    <style>
+      .wrap {
+        position: relative;
+        z-index: 1;
+        padding: 0 56px 60px;
+      }
+      .job-top {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        margin-top: 12px;
+      }
+      .job-top .h-page {
+        font-size: 32px;
+        margin: 0;
+      }
+      .job-top .meta {
+        font-size: 14px;
+        color: var(--cream-2);
+        margin-left: 4px;
+      }
+      .job-top .acts {
+        margin-left: auto;
+        display: flex;
+        gap: 16px;
+      }
+      .job-top .acts .btn {
+        height: 42px;
+        padding: 0 22px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 990px 1fr;
+        gap: 28px;
+        margin-top: 24px;
+      }
+      .left {
+        display: grid;
+        gap: 28px;
+        align-content: start;
+      }
+      .stream {
+        padding: 26px 30px 28px;
+      }
+      .stream-head {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+      }
+      .big {
+        font-weight: 600;
+        font-size: 46px;
+        line-height: 1;
+        margin-top: 12px;
+      }
+      .big small {
+        font-weight: 300;
+        font-size: 18px;
+        color: var(--cream-2);
+        margin-left: 8px;
+      }
+      .ibar {
+        margin-top: 26px;
+      }
+      .ilabels {
+        display: grid;
+        grid-template-columns: repeat(8, 1fr);
+        gap: 8px;
+        text-align: center;
+        font-size: 10.5px;
+        color: var(--cream-4);
+        margin-top: 8px;
+      }
+      .ilabels .now {
+        color: var(--cream);
+      }
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+        margin-top: 22px;
+      }
+      .metrics .tile {
+        padding: 16px 18px 18px;
+        height: 112px;
+        background: #0d0909;
+      }
+      .metrics .v {
+        font-weight: 600;
+        font-size: 22px;
+        margin-top: 6px;
+      }
+      .metrics .v small {
+        font-weight: 400;
+        font-size: 12px;
+        color: var(--cream-3);
+        margin-left: 4px;
+      }
+      .metrics svg {
+        display: block;
+        margin-top: 8px;
+      }
+      .metrics .hint {
+        font-size: 11px;
+        color: var(--cream-3);
+        letter-spacing: 0.6px;
+        margin-top: 14px;
+      }
+      .pair {
+        display: grid;
+        grid-template-columns: 480px 1fr;
+        gap: 28px;
+      }
+      .pair .card {
+        padding: 24px 30px 26px;
+      }
+      .pause {
+        display: flex;
+        gap: 22px;
+        align-items: center;
+        margin-top: 14px;
+      }
+      .pause .t {
+        font-weight: 600;
+        font-size: 16px;
+      }
+      .pause p {
+        margin: 2px 0 0;
+        font-size: 12.5px;
+        line-height: 1.6;
+        color: var(--cream-2);
+      }
+      .settled .v {
+        font-weight: 600;
+        font-size: 32px;
+        margin-top: 10px;
+      }
+      .settled .v small {
+        font-weight: 300;
+        font-size: 18px;
+        color: var(--cream-2);
+        margin-left: 8px;
+      }
+      .settled p {
+        margin: 8px 0 0;
+        font-size: 12.5px;
+        color: var(--cream-2);
+        letter-spacing: 0.3px;
+      }
+      .usage {
+        padding: 22px 30px 22px;
+      }
+      .usage-head {
+        display: flex;
+        justify-content: space-between;
+        font-size: 12px;
+        color: var(--cream-2);
+      }
+      .bars {
+        display: flex;
+        align-items: flex-end;
+        gap: 10px;
+        height: 96px;
+        padding: 10px 14px;
+        margin-top: 14px;
+        border-radius: 18px;
+        background: var(--inset);
+        box-shadow: var(--sh-sunk);
+      }
+      .bars i {
+        flex: 1;
+        border-radius: 3px 3px 0 0;
+        background: linear-gradient(180deg, #4a4241, #1c1615);
+      }
+      .bars i.r {
+        background: linear-gradient(180deg, #d7372a, #6e1a14);
+      }
+      .panel {
+        padding: 26px 30px 30px;
+      }
+      .panel-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .seats {
+        display: grid;
+        gap: 14px;
+        margin-top: 16px;
+      }
+      .seat {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        padding: 14px 16px;
+        border-radius: 16px;
+        background: #0d0909;
+        box-shadow: var(--sh-sunk);
+      }
+      .seat .ico {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: var(--panel-2);
+        border: var(--b1) solid var(--line);
+      }
+      .seat .ico svg {
+        width: 14px;
+        height: 14px;
+      }
+      .seat .t {
+        font-weight: 600;
+        font-size: 14.5px;
+      }
+      .seat .s {
+        font-size: 11.5px;
+        color: var(--cream-3);
+      }
+      .seat .st {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 12.5px;
+        color: var(--cream-2);
+      }
+      .thresh {
+        display: flex;
+        justify-content: space-between;
+        font-size: 13.5px;
+        margin-top: 18px;
+      }
+      .log {
+        margin-top: 14px;
+        padding: 4px 18px;
+        border-radius: 16px;
+        background: #0d0909;
+        box-shadow: var(--sh-sunk);
+      }
+      .log div {
+        display: grid;
+        grid-template-columns: 84px 60px 1fr auto;
+        padding: 11px 0;
+        font-size: 12.5px;
+        border-bottom: 1px solid var(--line);
+      }
+      .log div:last-child {
+        border-bottom: 0;
+      }
+      .log .ts {
+        color: var(--cream-2);
+      }
+      .log .tx {
+        color: #e8806f;
+      }
+      .toast-pos {
+        position: absolute;
+        right: 56px;
+        top: 870px;
+        width: 420px;
+        z-index: 3;
+      }
+      .toast .t {
+        font-weight: 600;
+        font-size: 15px;
+      }
+      .toast .s {
+        font-size: 11.5px;
+        color: var(--cream-2);
+      }
+      .toast .x {
+        margin-left: auto;
+        color: var(--cream-3);
+        font-size: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="glow-soft" aria-hidden="true"></div>
+    <header class="site-header" style="position: relative; z-index: 2">
+      <a class="brand" href="01-landing.html">
+        <svg viewBox="0 0 26 30" aria-hidden="true"><path d="M13 1.5c.9 0 1.6.5 2.1 1.3l10.2 22.3c.7 1.6-.4 3.4-2.2 3.4H2.9c-1.8 0-2.9-1.8-2.2-3.4L10.9 2.8c.5-.8 1.2-1.3 2.1-1.3z" fill="#F4EEE3" /><circle cx="13" cy="17.2" r="3.4" fill="#0C0909" /></svg>
+        Attesta
+      </a>
+      <nav class="nav">
+        <a href="02-marketplace.html">Marketplace</a>
+        <a href="#">My jobs</a>
+        <a href="#">Trust</a>
+        <a href="#">Docs</a>
+      </nav>
+      <a class="wallet-chip" href="#"><span class="dot"></span>0x71c…3a9</a>
+    </header>
+
+    <div class="wrap">
+      <div class="job-top">
+        <h1 class="h-page">Job 0x4f2a…c91</h1>
+        <span class="pill pill-red pill-live">Live</span>
+        <span class="meta">H100 SXM × 4 · EU-West · aggregated · started 13:51 WAT</span>
+        <div class="acts">
+          <a class="btn" href="#">Extend</a>
+          <a class="btn" href="#">Stop and refund rest</a>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="left">
+          <section class="card stream">
+            <div class="stream-head">
+              <div>
+                <div class="label">Stream progress</div>
+                <div class="big num">6.93<small>of 18.48 USDG streamed</small></div>
+              </div>
+              <span class="pill" style="margin-bottom: 4px">Next settle in 07:42</span>
+            </div>
+            <div class="ibar"><i class="done"></i><i class="done"></i><i class="now"></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="ilabels"><span>1</span><span>2</span><span class="now">3 · now</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span></div>
+            <div class="metrics">
+              <div class="tile">
+                <div class="label">GPU util</div>
+                <div class="v">94<small>%</small></div>
+                <svg width="120" height="20" viewBox="0 0 120 20" fill="none" stroke="#F4EEE3" stroke-opacity=".8" stroke-width="1"><path d="M0 16l8-4 8 2 10-5 8 3 10-5 8 2 10-3 8 3 10-4 10 2 10-3 10 3" /></svg>
+              </div>
+              <div class="tile">
+                <div class="label">GPU-hours</div>
+                <div class="v">2.48<small>/ 8.00</small></div>
+                <svg width="120" height="20" viewBox="0 0 120 20" fill="none" stroke="#F4EEE3" stroke-opacity=".8" stroke-width="1"><path d="M0 18L120 3" /></svg>
+              </div>
+              <div class="tile">
+                <div class="label">VRAM / GPU</div>
+                <div class="v">71<small>/ 80 GB</small></div>
+                <svg width="120" height="20" viewBox="0 0 120 20" fill="none" stroke="#F4EEE3" stroke-opacity=".8" stroke-width="1"><path d="M0 16c6-4 12-6 22-6s30 1 50 0 30 0 48 0" /></svg>
+              </div>
+              <div class="tile">
+                <div class="label">Exposure</div>
+                <div class="v">2.31<small>USDG</small></div>
+                <div class="hint">one interval at most</div>
+              </div>
+            </div>
+          </section>
+
+          <div class="pair">
+            <section class="card">
+              <div class="label">Pause state</div>
+              <div class="pause">
+                <span class="toggle on"></span>
+                <div>
+                  <div class="t">Running</div>
+                  <p>Pauses on its own within 15 s if a check fails or the panel drops below 2 of 3.</p>
+                </div>
+              </div>
+            </section>
+            <section class="card settled">
+              <div class="label">Settled to provider</div>
+              <div class="v num">4.40<small>USDG · 2 intervals</small></div>
+              <p>Attesta fee 0.22 · paid by Bull stream, never held</p>
+            </section>
+          </div>
+
+          <section class="card usage">
+            <div class="usage-head"><span class="label">Metered usage · GPU util per minute · interval 3 in red</span><span>from provider meter, checked by panel</span></div>
+            <div class="bars">
+              <i style="height: 24%"></i><i style="height: 54%"></i><i style="height: 82%"></i><i style="height: 84%"></i><i style="height: 86%"></i><i style="height: 84%"></i><i style="height: 88%"></i><i style="height: 84%"></i><i style="height: 82%"></i><i style="height: 86%"></i>
+              <i style="height: 88%"></i><i style="height: 84%"></i><i style="height: 86%"></i><i style="height: 84%"></i><i style="height: 82%"></i><i style="height: 84%"></i><i style="height: 86%"></i><i style="height: 80%"></i><i style="height: 84%"></i><i style="height: 86%"></i>
+              <i style="height: 84%"></i><i style="height: 82%"></i><i style="height: 84%"></i><i class="r" style="height: 86%"></i><i class="r" style="height: 84%"></i><i class="r" style="height: 82%"></i><i class="r" style="height: 88%"></i><i class="r" style="height: 86%"></i><i class="r" style="height: 84%"></i><i class="r" style="height: 82%"></i>
+            </div>
+          </section>
+        </div>
+
+        <aside class="card panel">
+          <div class="panel-head"><span class="label">Verifier panel</span><span class="pill" style="height: 26px; font-size: 10.5px">2-of-3</span></div>
+          <div class="seats">
+            <div class="seat">
+              <span class="ico"><svg viewBox="0 0 26 30"><path d="M13 1.5c.9 0 1.6.5 2.1 1.3l10.2 22.3c.7 1.6-.4 3.4-2.2 3.4H2.9c-1.8 0-2.9-1.8-2.2-3.4L10.9 2.8c.5-.8 1.2-1.3 2.1-1.3z" fill="#F4EEE3" /><circle cx="13" cy="17.2" r="3.4" fill="#0C0909" /></svg></span>
+              <div><div class="t">Seat 0 · Attesta</div><div class="s">0xa11…7e0</div></div>
+              <span class="st">Attested <span class="check-cream"></span></span>
+            </div>
+            <div class="seat">
+              <span class="ico"><svg viewBox="0 0 16 16" fill="none" stroke="#F4EEE3" stroke-width="1.3"><path d="M8 1.5l5 2v4c0 3.2-2.2 5.6-5 7-2.8-1.4-5-3.8-5-7v-4z" /></svg></span>
+              <div><div class="t">Seat 1 · Independent</div><div class="s">0x9c1…d42</div></div>
+              <span class="st">Attested <span class="check-cream"></span></span>
+            </div>
+            <div class="seat">
+              <span class="ico"><svg viewBox="0 0 16 16" fill="none" stroke="#F4EEE3" stroke-width="1.3"><path d="M8 1.5l5 2v4c0 3.2-2.2 5.6-5 7-2.8-1.4-5-3.8-5-7v-4z" /></svg></span>
+              <div><div class="t">Seat 2 · Independent</div><div class="s">0x2b7…a03</div></div>
+              <span class="st">Voting <span class="ring-dashed"></span></span>
+            </div>
+          </div>
+          <div class="thresh"><span>Threshold met for interval 3</span><span>2 of 3</span></div>
+          <div class="label" style="margin-top: 30px">Attestation log</div>
+          <div class="log">
+            <div><span class="ts">14:21:04</span><span>Int 3</span><span>Seat 1 attested</span><span class="tx">0x8e4…11b</span></div>
+            <div><span class="ts">14:21:02</span><span>Int 3</span><span>Seat 0 attested</span><span class="tx">0x3d0…9fa</span></div>
+            <div><span class="ts">14:21:00</span><span>Int 2</span><span>Interval settled</span><span class="tx">0xc71…e05</span></div>
+            <div><span class="ts">14:06:03</span><span>Int 2</span><span>Quorum 3 of 3</span><span class="tx">0x5a2…b30</span></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <div class="toast toast-pos">
+      <span class="check-red"></span>
+      <div><div class="t">Interval 2 settled</div><div class="s">2.20 USDG to provider · tx 0xc71…e05</div></div>
+      <span class="x">×</span>
+    </div>
+    <div class="corner-note left"><span class="dot ring" style="width: 8px; height: 8px; margin-right: 6px"></span>Sample data · times in WAT</div>
+  </body>
+</html>
