@@ -849,3 +849,10 @@ button.wallet-chip {
 .warn-note {
   color: #e8806f !important;
 }
+/* wide code blocks scroll inside their card instead of widening the page */
+.docs {
+  grid-template-columns: minmax(0, 1fr);
+}
+.docs .code {
+  max-width: 100%;
+}
