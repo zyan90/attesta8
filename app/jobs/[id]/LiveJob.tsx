@@ -7,7 +7,7 @@ import { ConfirmSpend } from '@/components/ConfirmSpend';
 import { API_BASE } from '@/lib/config';
 import { ApiError, closeJob, extendJob, getJob, preview, useApi, type ApiJob, type ApiPreview } from '@/lib/api';
 import { cancelPending, fundPending } from '@/lib/fund';
-import { forgetKey, useSession } from '@/lib/session';
+import { useSession } from '@/lib/session';
 
 const POLL_MS = 15_000;
 const LIVE = new Set(['funded', 'provisioning', 'attesting', 'running', 'streaming', 'slice_verified', 'degraded']);
@@ -39,13 +39,26 @@ export function LiveJob({ id }: { id: string }) {
   }, []);
   const job = useApi(s.apiKey ? `job:${id}:${s.apiKey}:${tick}` : null, () => getJob(s.apiKey!, id));
   const [act, setAct] = useState<{ stage: 'idle' | 'confirm' | 'working'; kind?: 'extend' | 'close'; pv?: ApiPreview; note?: string; error?: string }>({ stage: 'idle' });
+  // funding that did not finish on the booking page (the job exists; Fund now continues it)
+  useEffect(() => {
+    try {
+      const k = `attesta.fundError.${id}`;
+      const m = sessionStorage.getItem(k);
+      if (m !== null) {
+        sessionStorage.removeItem(k);
+        setAct({ stage: 'idle', error: `Funding did not finish: ${(m || 'unknown error').replace(/[.\s]*$/, '.')} Press Fund now to continue.` });
+      }
+    } catch {
+      /* storage blocked */
+    }
+  }, [id]);
   const [fresh, setFresh] = useState<ApiJob>();
   // the answer of our own last action, until the next poll replaces it
   const j = fresh ?? job.data;
   useEffect(() => setFresh(undefined), [job.data]);
 
   const fail = (e: unknown) => {
-    if (e instanceof ApiError && e.status === 401) forgetKey(s.address);
+    if (e instanceof ApiError && e.status === 401) s.forgetSignIn();
     const m = e instanceof ApiError ? e.message : ((e as { shortMessage?: string })?.shortMessage ?? (e as Error)?.message ?? 'Something went wrong');
     setAct({ stage: 'idle', error: /rejected|denied/i.test(m) ? 'You cancelled the request in your wallet. Nothing was sent.' : m });
   };
@@ -66,8 +79,8 @@ export function LiveJob({ id }: { id: string }) {
       const key = await s.ensureSignedIn();
       setAct({ stage: 'working', note: kind === 'extend' ? 'Adding an hour' : 'Stopping the job' });
       let v = kind === 'extend' ? await extendJob(key, id, pv.preview_id, 1) : await closeJob(key, id, pv.preview_id);
-      if (kind === 'extend') v = await fundPending(key, v, s.simulated, (note) => setAct({ stage: 'working', note }));
-      else await cancelPending(v, s.simulated, (note) => setAct({ stage: 'working', note }));
+      if (kind === 'extend') v = await fundPending(key, v, (note) => setAct({ stage: 'working', note }));
+      else await cancelPending(v, (note) => setAct({ stage: 'working', note }));
       setFresh(v);
       setAct({ stage: 'idle' });
       job.reload();
@@ -79,7 +92,7 @@ export function LiveJob({ id }: { id: string }) {
     if (!j) return;
     try {
       const key = await s.ensureSignedIn();
-      const v = await fundPending(key, j, s.simulated, (note) => setAct({ stage: 'working', note }));
+      const v = await fundPending(key, j, (note) => setAct({ stage: 'working', note }));
       setFresh(v);
       setAct({ stage: 'idle' });
       job.reload();
@@ -90,7 +103,7 @@ export function LiveJob({ id }: { id: string }) {
   const recover = async () => {
     if (!j) return;
     try {
-      await cancelPending(j, s.simulated, (note) => setAct({ stage: 'working', note }));
+      await cancelPending(j, (note) => setAct({ stage: 'working', note }));
       setAct({ stage: 'idle' });
       job.reload();
     } catch (e) {
@@ -150,7 +163,7 @@ export function LiveJob({ id }: { id: string }) {
         ) : job.error.status === 401 ? (
           <section className="card stream" style={{ marginTop: 24 }}>
             <p className="subline" style={{ margin: 0 }}>Your sign-in expired.</p>
-            <button type="button" className="btn btn-primary" style={{ marginTop: 20 }} onClick={() => (forgetKey(s.address), s.signIn().catch(() => {}))}>
+            <button type="button" className="btn btn-primary" style={{ marginTop: 20 }} onClick={() => (s.forgetSignIn(), s.signIn().catch(() => {}))}>
               Sign in again
             </button>
           </section>

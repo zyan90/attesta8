@@ -10,7 +10,7 @@ import { MOCK } from '@/lib/config';
 import { ApiError, createQuote, getOffers, launchJob, preview, shortId, useApi, type ApiPreview, type ApiTrustClass, type QuoteRequest } from '@/lib/api';
 import { CHAIN } from '@/lib/chain';
 import { fundPending } from '@/lib/fund';
-import { forgetKey, shortAddr, useSession } from '@/lib/session';
+import { shortAddr, useSession } from '@/lib/session';
 import { SAMPLE_BOOK_OFFER, SAMPLE_OFFERS, SAMPLE_WALLET, type Sku } from '@/lib/sample';
 import { money, press } from '@/lib/ui';
 
@@ -127,7 +127,7 @@ function LiveBook() {
   const router = useRouter();
   const [flow, setFlow] = useState<{ stage: 'idle' | 'preview' | 'working'; pv?: ApiPreview; quoteId?: string; key?: string; note?: string; error?: string }>({ stage: 'idle' });
   const fail = (e: unknown) => {
-    if (e instanceof ApiError && e.status === 401) forgetKey(session.address);
+    if (e instanceof ApiError && e.status === 401) session.forgetSignIn();
     const m = e instanceof ApiError ? (e.status === 401 ? 'Your sign-in expired. Press Fund escrow to sign in again.' : e.message) : ((e as { shortMessage?: string })?.shortMessage ?? (e as Error)?.message ?? 'Something went wrong');
     setFlow({ stage: 'idle', error: /rejected|denied/i.test(m) ? 'You cancelled the request in your wallet. Nothing was sent.' : m });
   };
@@ -150,8 +150,19 @@ function LiveBook() {
     try {
       setFlow({ stage: 'working', note: 'Opening the job' });
       const job = await launchJob(key, pv.preview_id, quoteId);
-      const funded = await fundPending(key, job, session.simulated, (note) => setFlow({ stage: 'working', note }));
-      router.push(`/jobs/${encodeURIComponent(funded.id)}`);
+      try {
+        const funded = await fundPending(key, job, (note) => setFlow({ stage: 'working', note }));
+        router.push(`/jobs/${encodeURIComponent(funded.id)}`);
+      } catch (e) {
+        // the job exists now: finish funding from its page instead of opening a second job
+        const m = e instanceof Error ? e.message : '';
+        try {
+          sessionStorage.setItem(`attesta.fundError.${job.id}`, /rejected|denied/i.test(m) ? 'You cancelled the request in your wallet. Nothing was sent.' : m);
+        } catch {
+          /* the job page still shows Fund now */
+        }
+        router.push(`/jobs/${encodeURIComponent(job.id)}`);
+      }
     } catch (e) {
       fail(e);
     }

@@ -49,6 +49,8 @@ interface Session {
   /** Connect, switch chain and sign in as needed; returns the API key. */
   ensureSignedIn: () => Promise<string>;
   clearError: () => void;
+  /** Drop this wallet's API key after the API refused it (401); the next action signs in again. */
+  forgetSignIn: () => void;
 }
 
 const Ctx = createContext<Session | null>(null);
@@ -105,7 +107,7 @@ function SessionProvider({ children }: { children: ReactNode }) {
     }
     setBusy(want === 'walletconnect' ? 'Scan the QR code with your phone wallet' : 'Approve the connection in your wallet');
     try {
-      await connectAsync({ connector: c, chainId: CHAIN.id });
+      await connectAsync({ connector: c });
     } catch (e) {
       setError(friendly(e));
       throw e;
@@ -166,6 +168,14 @@ function SessionProvider({ children }: { children: ReactNode }) {
     return signInFor(wallet);
   }, [address, connect, signInFor]);
 
+  const forgetSignIn = useCallback(() => {
+    if (!address) return;
+    const next = { ...readKeys() };
+    delete next[address.toLowerCase()];
+    writeKeys(next);
+    setKeys(next);
+  }, [address]);
+
   const disconnect = useCallback(() => {
     if (address) {
       const next = { ...readKeys() };
@@ -194,8 +204,9 @@ function SessionProvider({ children }: { children: ReactNode }) {
       signIn,
       ensureSignedIn,
       clearError: () => setError(null),
+      forgetSignIn,
     }),
-    [address, conn.isConnected, wrongChain, apiKey, health, busy, error, hasWallet, connect, disconnect, switchChain, signIn, ensureSignedIn],
+    [address, conn.isConnected, wrongChain, apiKey, health, busy, error, hasWallet, connect, disconnect, switchChain, signIn, ensureSignedIn, forgetSignIn],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
@@ -204,14 +215,6 @@ export function useSession() {
   const s = useContext(Ctx);
   if (!s) throw new Error('useSession outside Providers');
   return s;
-}
-
-/** Drop a stored key the API no longer accepts (401). */
-export function forgetKey(address?: string) {
-  if (!address) return;
-  const next = { ...readKeys() };
-  delete next[address.toLowerCase()];
-  writeKeys(next);
 }
 
 export const shortAddr = (a?: string) => (a ? `${a.slice(0, 5)}…${a.slice(-3)}` : '');
