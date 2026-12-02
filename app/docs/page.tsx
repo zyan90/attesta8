@@ -7,8 +7,9 @@ import { PaymentStatus } from './PaymentStatus';
 
 export const metadata: Metadata = { title: 'Attesta: Agent guide' };
 
-// Everything here is checked against zyan90/attesta: src/api/server.ts (routes), src/mcp/server.ts
-// (MCP tools), sdk/python (Python SDK) and src/config.ts (contracts, cap).
+// Everything here is checked against zyan90/attesta: src/api/server.ts (routes, limits, errors),
+// src/mcp/server.ts (MCP tools), src/domain/policy.ts (policy defaults), src/domain/pricing.ts,
+// src/engine/market.ts (expiry, credits), sdk/python (Python SDK) and src/config.ts (contracts, fees, cap).
 const BASE = API_BASE || 'https://<attesta api>';
 
 const PUBLIC = [
@@ -18,6 +19,7 @@ const PUBLIC = [
   ['POST', '/v1/quotes', 'A 60-second quote for a job'],
   ['GET', '/v1/providers/:id', 'One provider'],
   ['GET', '/v1/receipts/:id', 'A job receipt, public'],
+  ['GET', '/v1/credits/:wallet', 'Credits banked to a wallet after a failed provision or a failed interval'],
   ['POST', '/v1/auth/challenge', 'Get the sign-in message for your wallet'],
   ['POST', '/v1/auth/login', 'Send the signature, get an API key'],
 ];
@@ -32,9 +34,26 @@ const SIGNED_IN = [
   ['POST', '/v1/jobs/:id/close', 'Stop and get unvested USDG back'],
   ['GET', '/v1/policy', 'Your spend policy'],
   ['PUT', '/v1/policy', 'Change your spend policy'],
-  ['GET', '/v1/credits/:wallet', 'Credits from failovers or early stops'],
 ];
-const MCP_TOOLS = ['list_skus', 'search_offers', 'create_quote', 'preview_spend', 'reserve_job', 'launch_job', 'submit_payment', 'get_job', 'list_jobs', 'close_job', 'extend_job', 'get_receipt', 'get_policy', 'set_policy', 'list_credits'];
+
+// [tool, arguments, what it does] from src/mcp/server.ts.
+const MCP_TOOLS = [
+  ['list_skus', '', 'GPU products (H100 and H200). No key needed'],
+  ['search_offers', 'optional sku, gpus (1-8), region, trust_class, max_usd_per_hour, limit', 'Available offers. No key needed'],
+  ['create_quote', 'sku, gpus, trust_class, exactly one of hours or cap_usdg; optional region, offer_id', 'A quote that lasts 60 seconds. No key needed'],
+  ['preview_spend', 'action: reserve | launch | extend | close; quote_id or job_id; optional extra_hours', 'Exact cost and policy check. Required before reserve, launch, extend or close'],
+  ['reserve_job', 'preview_id, quote_id, confirm: true', 'Holds the GPUs for 5 minutes'],
+  ['launch_job', 'preview_id, quote_id, confirm: true; optional image, command', 'Starts the job; returns unsigned Bull transactions'],
+  ['submit_payment', 'job_id, stream_key, stream_id; optional tx_hashes', 'Reports a stream your wallet sent'],
+  ['get_job', 'job_id', 'Job status, current interval and next_actions'],
+  ['list_jobs', '', 'Your jobs'],
+  ['close_job', 'preview_id, job_id, confirm: true; optional reason', 'Stops the job; returns cancel transactions'],
+  ['extend_job', 'preview_id, job_id, extra_hours, confirm: true', 'Adds hours under the same caps'],
+  ['get_receipt', 'job_id', 'Public receipt. No key needed'],
+  ['get_policy', '', 'Your spend policy'],
+  ['set_policy', 'optional hourly_cap_usdg, session_cap_usdg, daily_cap_usdg, max_hours_per_job, allow_trust_classes', 'Tightens caps only; loosening needs a fresh wallet signature on PUT /v1/policy (reauth)'],
+  ['list_credits', '', 'Credits banked to your wallet after a failed provision or a failed interval'],
+];
 
 function Rows({ rows }: { rows: string[][] }) {
   return (
@@ -106,7 +125,7 @@ Authorization: Bearer atk_...`}</div>
 
       <Step n={2} title="Find GPUs and get a quote">
         <p>
-          <code>gpus</code> matches machines of exactly that size. <code>max_usd_per_hour</code> includes Attesta&apos;s fee. A quote holds its price for 60 seconds.
+          <code>gpus</code> matches machines of exactly that size. <code>max_usd_per_hour</code> includes Attesta&apos;s fee. A quote holds its price for 60 seconds. Give it either <code>hours</code> or a budget in <code>cap_usdg</code> (whole intervals that fit inside it), not both.
         </p>
         <div className="code">{`GET ${BASE}/v1/offers?sku=H100&gpus=1&max_usd_per_hour=2.60
 
@@ -125,6 +144,9 @@ POST ${BASE}/v1/quotes
 POST ${BASE}/v1/jobs               (Authorization, Idempotency-Key)
 {"preview_id": "pv_...", "quote_id": "qt_...", "workload": {"image": "pytorch/pytorch:latest"}}
 → {"id": "job_...", "next_actions": [{"kind": "fund", "stream_key": "fee", "steps": [...]}, ...]}`}</div>
+        <p>
+          Need time before launching? Preview with <code>&quot;action&quot;: &quot;reserve&quot;</code>, then <code>POST /v1/jobs/reserve</code> with that <code>preview_id</code> and <code>quote_id</code>: the GPUs are held for you for 5 minutes, and the quote stays valid while they are held.
+        </p>
       </Step>
 
       <Step n={4} title="Fund the Bull streams from the agent's wallet">
@@ -155,10 +177,19 @@ POST ${BASE}/v1/jobs               (Authorization, Idempotency-Key)
   fund   actions: the next 15-minute interval; send and report as in step 4
   cancel actions: after a stop, send them to recover unvested USDG
 
+Need more time? Extend a running job under the same caps:
+POST ${BASE}/v1/spend/preview  {"action": "extend", "job_id": "job_...", "extra_hours": 1}
+POST ${BASE}/v1/jobs/job_.../extend  {"preview_id": "pv_...", "extra_hours": 1}
+
+Done? Stop it:
 POST ${BASE}/v1/spend/preview  {"action": "close", "job_id": "job_..."}
 POST ${BASE}/v1/jobs/job_.../close  {"preview_id": "pv_..."}
 
-GET ${BASE}/v1/receipts/job_...      → public receipt: streams, attestation, meters, panel votes`}</div>
+GET ${BASE}/v1/receipts/job_...      → public receipt: streams, attestation, meters, panel votes
+GET ${BASE}/v1/credits/0xYourAgentWallet  → credits banked after a failed provision or a failed interval`}</div>
+        <p>
+          Credits are also listed by the MCP tool <code>list_credits</code>.
+        </p>
       </Step>
 
       <section className="card docs-card">
@@ -166,11 +197,47 @@ GET ${BASE}/v1/receipts/job_...      → public receipt: streams, attestation, m
         <p>
           Attesta is also an MCP server: streamable HTTP at <code>{BASE}/mcp</code> (POST, stateless, JSON responses). Sign in over REST first and send <code>Authorization: Bearer atk_...</code>. Writes need a confirmed <code>preview_spend</code>.
         </p>
-        <div className="docs-tools">
-          {MCP_TOOLS.map((t) => (
-            <code key={t}>{t}</code>
+      </section>
+
+      <section className="card docs-card">
+        <span className="label">MCP setup</span>
+        <p>
+          Sign in over REST first (step 1) to get an <code>atk_...</code> key, then connect your agent&apos;s app. The server is streamable HTTP, POST only, stateless, with JSON responses.
+        </p>
+        <p>
+          <b>Claude Code</b>
+        </p>
+        <div className="code">{`claude mcp add --transport http attesta "${BASE}/mcp" --header "Authorization: Bearer $ATTESTA_API_KEY"`}</div>
+        <p>
+          <b>Cursor, VS Code</b> and other apps that use an <code>mcpServers</code> settings file:
+        </p>
+        <div className="code">{`{
+  "mcpServers": {
+    "attesta": {
+      "url": "${BASE}/mcp",
+      "headers": { "Authorization": "Bearer YOUR_API_KEY" }
+    }
+  }
+}`}</div>
+        <p>
+          <code>list_skus</code>, <code>search_offers</code>, <code>create_quote</code> and <code>get_receipt</code> work without a key. Every other tool needs <code>Authorization: Bearer atk_...</code>.
+        </p>
+      </section>
+
+      <section className="card docs-card">
+        <span className="label">MCP tools</span>
+        <div className="docs-rows mcp-rows">
+          {MCP_TOOLS.map(([name, args, what]) => (
+            <div key={name}>
+              <code>{name}</code>
+              <span className="args">{args || 'no arguments'}</span>
+              <span>{what}</span>
+            </div>
           ))}
         </div>
+        <p>
+          <code>reserve_job</code>, <code>launch_job</code>, <code>extend_job</code> and <code>close_job</code> need <code>confirm: true</code> as well as a confirmed <code>preview_spend</code>. No tool sends a blockchain transaction; the agent&apos;s wallet does.
+        </p>
       </section>
 
       <section className="card docs-card">
@@ -205,6 +272,51 @@ with Client("${BASE}") as c:
       </section>
 
       <section className="card docs-card">
+        <span className="label">Fees and trust classes</span>
+        <ul className="docs-list">
+          <li>
+            <code>bonded_attested</code>: a direct host with a bond. Attesta takes 3%.
+          </li>
+          <li>
+            <code>aggregated</code>: pooled, audited Akash supply. Attesta takes 5%.
+          </li>
+          <li>
+            <code>confidential</code>: not open yet.
+          </li>
+        </ul>
+        <p>
+          Offers and quotes use <code>trust_class</code>. <code>max_usd_per_hour</code> already includes Attesta&apos;s fee. Bull&apos;s stream fee (0.5%, min $0.05, max $250 per stream) is paid in ETH on top. Jobs are capped at $1,000; the minimum job is $10. How the classes protect you: <Link href="/trust">Trust</Link>.
+        </p>
+      </section>
+
+      <section className="card docs-card">
+        <span className="label">Spend policy</span>
+        <p>Every wallet has a spend policy, checked by each preview. A new wallet starts with:</p>
+        <ul className="docs-list">
+          <li>Hourly cap 100 USDG; session and daily caps 1,000 USDG</li>
+          <li>At most 24 hours per job and 10 confirmed spend actions per hour</li>
+          <li>H100 and H200 allowed; all three trust classes allowed</li>
+        </ul>
+        <p>
+          Read it with <code>GET /v1/policy</code> or <code>get_policy</code>; change it with <code>PUT /v1/policy</code> or <code>set_policy</code>. Tightening is instant. Loosening needs a fresh wallet signature: a new <code>/v1/auth/challenge</code>, signed, sent as <code>reauth: {'{'} nonce, signature {'}'}</code> on <code>PUT /v1/policy</code>, so <code>set_policy</code> over MCP can only tighten. The $1,000 job cap cannot be raised.
+        </p>
+      </section>
+
+      <section className="card docs-card">
+        <span className="label">Limits and errors</span>
+        <ul className="docs-list">
+          <li>
+            Free calls (offers, quotes and sign-in, and MCP <code>search_offers</code> and <code>create_quote</code>) are limited to 60 requests a minute per client. Over that, the API answers 429 with code <code>rate_limited</code>.
+          </li>
+          <li>A sign-in challenge is valid for 10 minutes. A spend preview is valid for 10 minutes or until its quote expires, whichever is sooner.</li>
+          <li>
+            Errors are JSON: <code>{'{ "error": { "code": "...", "message": "..." } }'}</code>. Codes you will meet: <code>unauthorized</code>, <code>quote_expired</code>, <code>preview_expired</code>, <code>policy_denied</code>, <code>idempotency_key_required</code>, <code>rate_limited</code>.
+          </li>
+          <li>Keep the API key safe, like a password. Attesta stores only a hash of it, so it cannot show it to you again: sign in again for a new one.</li>
+        </ul>
+      </section>
+
+      <section className="card docs-card">
         <div className="docs-soon">
           <span className="label">x402 pay-per-call (no account)</span>
           <Soon />
@@ -221,7 +333,7 @@ with Client("${BASE}") as c:
         <Rows rows={SIGNED_IN} />
       </section>
       <p className="body-sm">
-        People can book from the website too. <Link href="/marketplace">Browse GPUs</Link>
+        People can book from the website too. <Link href="/marketplace">Browse GPUs</Link> · How Attesta keeps you safe: <Link href="/trust">Trust</Link>
       </p>
     </main>
   );

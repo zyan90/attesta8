@@ -911,3 +911,21 @@ button.wallet-chip {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ---------------------------------------------------------------- MCP tools table (same rows as the endpoint lists) */
+.docs-rows.mcp-rows > div {
+  grid-template-columns: minmax(0, 130px) minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: start;
+}
+.mcp-rows .args {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--cream-3);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 640px) {
+  .docs-rows.mcp-rows > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+}
