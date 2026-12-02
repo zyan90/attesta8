@@ -928,7 +928,8 @@ button.wallet-chip {
     grid-template-columns: minmax(0, 1fr);
     gap: 4px;
   }
-  .docs-rows.mcp-rows > div > * {
+  .docs-rows.mcp-rows > div > *,
+  .docs-rows.mcp-rows > div > span:last-child {
     grid-column: 1;
   }
 }
