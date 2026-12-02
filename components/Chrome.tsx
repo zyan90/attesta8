@@ -57,9 +57,6 @@ export function Footer() {
         <Link href="/docs">Docs</Link>
         <a href={PLACEHOLDER_LINKS.github}>GitHub</a>
         <a href={PLACEHOLDER_LINKS.x}>X</a>
-        <a href={`mailto:${PLACEHOLDER_LINKS.email}`} title="Placeholder: the contact email is not set yet">
-          {PLACEHOLDER_LINKS.email} <em>(placeholder)</em>
-        </a>
       </nav>
     </footer>
   );
