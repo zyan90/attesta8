@@ -17,7 +17,8 @@ const P_MAX = 4;
 const MID_AT = 62;
 const toPrice = (p: number) => (p <= MID_AT ? P_MIN + (p / MID_AT) * (P_MID - P_MIN) : P_MID + ((p - MID_AT) / (100 - MID_AT)) * (P_MAX - P_MID));
 
-const DEFAULTS = { sku: 'H100' as Sku, aggregated: true, bonded: true, pricePos: MID_AT, gpus: 4, region: '', sort: 'asc' };
+// Defaults (also what Reset restores): 1 GPU, max price at the top of the slider (4.00), any region.
+const DEFAULTS = { sku: 'H100' as Sku, aggregated: true, bonded: true, pricePos: 100, gpus: 1, region: '', sort: 'asc' };
 
 export function Marketplace() {
   const [f, setF] = useState(DEFAULTS);
