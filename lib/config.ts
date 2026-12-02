@@ -2,9 +2,9 @@
 export const MOCK = process.env.NEXT_PUBLIC_API_MOCK === 'true';
 export const API_BASE = (process.env.NEXT_PUBLIC_API_BASE ?? '').replace(/\/+$/, '');
 
-// Footer links are placeholders until the real accounts exist.
+// Footer links. The contact email is still a placeholder.
 export const PLACEHOLDER_LINKS = {
-  github: '#',
-  x: '#',
+  github: 'https://github.com/zyan90/attesta8',
+  x: 'https://x.com/attesta_',
   email: 'hello@example.com',
 };

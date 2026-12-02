@@ -8,8 +8,9 @@ The website for Attesta, built with Next.js and deployed on Vercel. The API live
 - `/marketplace` GPU offers with filters
 - `/book` configure and fund a job
 - `/jobs/[id]` a running job
-- `/docs` API endpoints
-- `/providers`, `/trust` coming soon
+- `/docs` agent guide: sign-in, quotes, funding, MCP, SDKs and the API endpoints
+- `/trust` trust classes, the verifier panel, failure handling and public receipts
+- `/providers` coming soon
 
 ## Settings
 
