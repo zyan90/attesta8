@@ -933,3 +933,28 @@ button.wallet-chip {
     grid-column: 1;
   }
 }
+
+/* ---------------------------------------------------------------- terms / privacy (draft) */
+.legal-draft {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border: 1px solid var(--red, #d7372a);
+  border-radius: 10px;
+  background: rgba(215, 55, 42, 0.12);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.legal-draft .dot {
+  margin-top: 6px;
+  flex: none;
+}
+.legal-updated,
+.legal-foot {
+  color: var(--text-dim, #b8aea4);
+  font-size: 13px;
+}
+.legal h2.label {
+  margin: 0 0 8px;
+}
