@@ -46,16 +46,17 @@ export function LiveJob({ id }: { id: string }) {
       const m = sessionStorage.getItem(k);
       if (m !== null) {
         sessionStorage.removeItem(k);
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- reads a message left in sessionStorage (browser only, after hydration)
         setAct({ stage: 'idle', error: `Funding did not finish: ${(m || 'unknown error').replace(/[.\s]*$/, '.')} Press Fund now to continue.` });
       }
     } catch {
       /* storage blocked */
     }
   }, [id]);
-  const [fresh, setFresh] = useState<ApiJob>();
   // the answer of our own last action, until the next poll replaces it
-  const j = fresh ?? job.data;
-  useEffect(() => setFresh(undefined), [job.data]);
+  const [own, setOwn] = useState<{ after: ApiJob | undefined; job: ApiJob }>();
+  const j = own && own.after === job.data ? own.job : job.data;
+  const setFresh = (v: ApiJob) => setOwn({ after: job.data, job: v });
 
   const fail = (e: unknown) => {
     if (e instanceof ApiError && e.status === 401) s.forgetSignIn();

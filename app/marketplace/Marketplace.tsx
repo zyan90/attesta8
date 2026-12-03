@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ChipIcon } from '@/components/icons';
 import { CantReach, Loading, SampleNote, Soon } from '@/components/Chrome';
 import { getOffers, offersPath, shortId, useApi, type ApiOffer, type ApiTrustClass, type OfferQuery } from '@/lib/api';
@@ -30,10 +30,13 @@ export function Marketplace() {
   const q: OfferQuery = { sku: f.sku, gpus: f.gpus, trust_class: trust || undefined, region: f.region || undefined, max_usd_per_hour: maxPrice.toFixed(2), limit: 50 };
   const live = useApi(MOCK || (!f.aggregated && !f.bonded) ? null : offersPath(q), () => getOffers(q), 250);
   const [seenRegions, setSeenRegions] = useState<string[]>([]);
+  const [regionsFrom, setRegionsFrom] = useState(live.data);
   const liveRows: Offer[] = (live.data ?? []).filter((o) => o.trust_class !== 'confidential').map(fromApi);
-  useEffect(() => {
+  // remember every region seen so far (adjusting state while rendering, as React recommends over an effect)
+  if (live.data !== regionsFrom) {
+    setRegionsFrom(live.data);
     if (live.data?.length) setSeenRegions((r) => Array.from(new Set([...r, ...live.data!.map((o) => o.region)])).sort());
-  }, [live.data]);
+  }
 
   const all: Offer[] = MOCK ? SAMPLE_OFFERS : liveRows;
   const sampleRegions = useMemo(() => Array.from(new Set(SAMPLE_OFFERS.map((o) => o.region))).sort(), []);

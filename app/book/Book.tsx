@@ -463,9 +463,9 @@ function Screen(props: {
               {props.wallet}
             </div>
             {blocked || props.fundLabel ? (
-              <span className="btn btn-primary btn-block fund disabled" aria-disabled="true" role="status">
+              <button type="button" className="btn btn-primary btn-block fund disabled" disabled aria-live="polite">
                 {props.fundLabel ?? `Fund escrow · ${v.total} USDG`}
-              </span>
+              </button>
             ) : props.onFund ? (
               <button type="button" className="btn btn-primary btn-block fund" onClick={props.onFund}>
                 Fund escrow · {v.total} USDG

@@ -87,6 +87,7 @@ function SessionProvider({ children }: { children: ReactNode }) {
   const [hasWallet, setHasWallet] = useState(false);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage and window.ethereum only exist in the browser, after hydration
     setKeys(readKeys());
     setHasWallet(typeof window !== 'undefined' && !!(window as { ethereum?: unknown }).ethereum);
     if (!MOCK) getHealth().then(setHealth, () => {});

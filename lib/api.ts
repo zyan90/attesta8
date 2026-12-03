@@ -87,7 +87,7 @@ async function request<T>(method: 'GET' | 'POST', path: string, body?: unknown, 
   } finally {
     clearTimeout(timer);
   }
-  let json: any = null;
+  let json: { error?: { code?: string; message?: string } } | null = null;
   try {
     json = await res.json();
   } catch {
@@ -212,30 +212,32 @@ export const devCancelStream = (stream_id: string, from: string) => request<{ ok
 
 /** Run an API call when `key` changes, after `delayMs`. Old answers are ignored. */
 export function useApi<T>(key: string | null, fn: () => Promise<T>, delayMs = 0) {
-  const [state, setState] = useState<{ data?: T; error?: ApiError; loading: boolean }>({ loading: key !== null });
+  // the last answer, tagged with the request it answers; loading = the current request has no answer yet
+  const [res, setRes] = useState<{ tag?: string; data?: T; error?: ApiError }>({});
   const [nonce, setNonce] = useState(0);
-  const run = useRef(0);
+  const latest = useRef<string | null>(null);
   const fnRef = useRef(fn);
-  fnRef.current = fn;
+  useEffect(() => {
+    fnRef.current = fn;
+  });
+  const tag = key === null ? null : `${nonce}#${key}`;
 
   useEffect(() => {
-    if (key === null) {
-      setState({ loading: false });
-      return;
-    }
-    const id = ++run.current;
-    setState((s) => ({ data: s.data, loading: true }));
+    latest.current = tag;
+    if (tag === null) return;
     const t = setTimeout(() => {
       fnRef
         .current()
-        .then((data) => id === run.current && setState({ data, loading: false }))
-        .catch((e) => id === run.current && setState({ error: e instanceof ApiError ? e : new ApiError('unreachable', "Can't reach Attesta right now"), loading: false }));
+        .then((data) => latest.current === tag && setRes({ tag, data }))
+        .catch((e) => latest.current === tag && setRes((r) => ({ tag, data: r.data, error: e instanceof ApiError ? e : new ApiError('unreachable', "Can't reach Attesta right now") })));
     }, delayMs);
     return () => clearTimeout(t);
-  }, [key, nonce, delayMs]);
+  }, [tag, delayMs]);
 
   const reload = useCallback(() => setNonce((n) => n + 1), []);
-  return { ...state, reload };
+  if (tag === null) return { data: undefined, error: undefined, loading: false, reload };
+  // while a new request runs, the previous data stays on screen (as before) and its error is cleared
+  return { data: res.error && res.tag === tag ? undefined : res.data, error: res.tag === tag ? res.error : undefined, loading: res.tag !== tag, reload };
 }
 
 /** Short form of a long id, e.g. prv_9krkqSJb…943mg. */
