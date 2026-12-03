@@ -1,6 +1,8 @@
-// Robinhood Chain settings, copied from the Attesta API (zyan90/attesta src/config.ts NETWORKS and
-// LOCKED.bull). Do not change these addresses here; change them in the API first.
+// Robinhood Chain settings. Contract addresses are read at runtime from the API's GET /v1/config
+// (lib/publicConfig.ts); the copies here, from zyan90/attesta src/config.ts LOCKED.bull, are the build-time
+// fallback and cross-check. Change them in the API first, then here.
 import { defineChain, type Address } from 'viem';
+import { chainNameFromEnv } from './chainEnv';
 
 export const robinhood = defineChain({
   id: 4663,
@@ -19,13 +21,29 @@ export const robinhoodTestnet = defineChain({
   testnet: true,
 });
 
-/** NEXT_PUBLIC_CHAIN: `robinhood` (mainnet) or `robinhood-testnet`. Anything else falls back to testnet. */
-export const CHAIN = process.env.NEXT_PUBLIC_CHAIN === 'robinhood' ? robinhood : robinhoodTestnet;
+/**
+ * NEXT_PUBLIC_CHAIN: `robinhood` (mainnet) or `robinhood-testnet`. Unset means mainnet in production
+ * builds (and a Vercel production build fails without it, see next.config.ts), testnet in development.
+ * The variable is read literally so Next inlines it into the browser bundle.
+ */
+export const CHAIN_NAME = chainNameFromEnv({ NEXT_PUBLIC_CHAIN: process.env.NEXT_PUBLIC_CHAIN, NODE_ENV: process.env.NODE_ENV });
+export const CHAIN = CHAIN_NAME === 'robinhood' ? robinhood : robinhoodTestnet;
 
-/** Contracts the wallet may send Bull transactions to (mainnet only: Bull and USDG are not on the testnet). */
-export const CONTRACTS = {
-  usdg: '0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168' as Address,
-  bullStreams: '0x80ad26c36aAcfC4b846B8B81AA2C7Acc762f9e39' as Address,
+export interface Contracts {
+  usdg: Address;
+  bullStreams: Address;
+  createStreamSelector: string;
+  approveSelector: string;
+}
+
+/**
+ * Contracts built into this site: the fallback when GET /v1/config cannot be reached, and the cross-check
+ * when it can (lib/publicConfig.ts refuses payments if the two disagree). Mainnet only: Bull and USDG are
+ * not on the testnet.
+ */
+export const BUILD_CONTRACTS: Contracts = {
+  usdg: '0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168',
+  bullStreams: '0x80ad26c36aAcfC4b846B8B81AA2C7Acc762f9e39',
   createStreamSelector: '0x7257808e',
   approveSelector: '0x095ea7b3',
 };

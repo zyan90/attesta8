@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { CONTRACTS, robinhood } from '@/lib/chain';
+import { BUILD_CONTRACTS as CONTRACTS, robinhood } from '@/lib/chain';
 import { PaymentStatus } from '../docs/PaymentStatus';
 
 export const metadata: Metadata = { title: 'Attesta: Trust' };

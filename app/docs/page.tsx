@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { API_BASE } from '@/lib/config';
-import { CONTRACTS } from '@/lib/chain';
+import { BUILD_CONTRACTS as CONTRACTS } from '@/lib/chain';
 import { Soon } from '@/components/Chrome';
 import { PaymentStatus } from './PaymentStatus';
 
