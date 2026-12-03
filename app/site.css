@@ -1062,4 +1062,8 @@ button.wallet-chip {
 }
 .sample-label {
   justify-self: start;
+  max-width: 100%;
+  white-space: normal;
+  height: auto;
+  line-height: 1.4;
 }

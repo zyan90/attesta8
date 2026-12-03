@@ -320,6 +320,7 @@ function Screen(props: {
     <div className="pg-book">
       <div className="glow-soft" aria-hidden="true"></div>
       <div className="wrap">
+        <h1 className="sr-only">Book GPUs: {v.title}</h1>
         <div className="stepper">
           <div className="steps">
             <span className="step on">
