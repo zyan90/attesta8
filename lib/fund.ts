@@ -22,7 +22,7 @@ export type Progress = (text: string) => void;
 const USDG_DECIMALS = 6;
 
 /** Ask the API, right now, whether Bull is simulated. Throws (nothing is sent) if it cannot tell. */
-async function paymentMode(): Promise<'simulated' | 'real'> {
+export async function paymentMode(): Promise<'simulated' | 'real'> {
   let h;
   try {
     h = await getHealth();

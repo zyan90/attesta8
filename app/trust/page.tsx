@@ -19,9 +19,9 @@ const CLASSES = [
   },
   {
     name: 'bonded_attested',
-    take: '3% take',
+    take: '3% take when hardware attested, 5% otherwise',
     pill: 'pill pill-red',
-    text: 'A direct GPU host that posts a Bull bond: 500 USDG for single-GPU machines, 2,000 USDG for multi-GPU machines. Its agent proves the GPUs and their software measurement before each job, and heartbeats while it runs. A host without a valid bond is not listed.',
+    text: 'A direct GPU host that posts a Bull bond: 500 USDG for single-GPU machines, 2,000 USDG for multi-GPU machines. Its agent proves the GPUs and their software measurement before each job, and heartbeats while it runs. Hosts whose GPUs pass NVIDIA attestation, checked by Attesta with NVIDIA, show as bonded + attested at a 3% take; bonded hosts without that check pay 5%. A host without a valid bond is not listed.',
   },
   {
     name: 'confidential',

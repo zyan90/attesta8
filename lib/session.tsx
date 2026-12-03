@@ -48,6 +48,10 @@ interface Session {
   signIn: () => Promise<string>;
   /** Connect, switch chain and sign in as needed; returns the API key. */
   ensureSignedIn: () => Promise<string>;
+  /** The provider-role API key of the connected wallet, if signed in as a provider. */
+  providerKey?: string;
+  /** Connect, switch chain and sign in as a provider as needed; returns the provider API key. */
+  ensureProviderSignedIn: () => Promise<string>;
   clearError: () => void;
   /** Drop this wallet's API key after the API refused it (401); the next action signs in again. */
   forgetSignIn: () => void;
@@ -95,6 +99,8 @@ function SessionProvider({ children }: { children: ReactNode }) {
 
   const address = conn.address;
   const apiKey = address ? keys[address.toLowerCase()] : undefined;
+  // a provider sign-in is a separate API key (role "provider"), stored next to the buyer key
+  const providerKey = address ? keys[`provider:${address.toLowerCase()}`] : undefined;
   const wrongChain = conn.isConnected && conn.chainId !== CHAIN.id;
 
   const connect = useCallback(async (kind?: WalletKind) => {
@@ -131,14 +137,15 @@ function SessionProvider({ children }: { children: ReactNode }) {
   }, [switchChainAsync]);
 
   const signInFor = useCallback(
-    async (wallet: `0x${string}`) => {
+    async (wallet: `0x${string}`, role: 'buyer' | 'provider' = 'buyer') => {
       setError(null);
-      setBusy('Sign the Attesta sign-in message in your wallet');
+      setBusy(role === 'provider' ? 'Sign the Attesta provider sign-in message in your wallet' : 'Sign the Attesta sign-in message in your wallet');
       try {
-        const ch = await getChallenge(wallet);
+        const ch = await getChallenge(wallet, role);
         const signature = await signMessageAsync({ account: wallet, message: ch.message });
         const r = await login(ch.nonce, signature);
-        const next = { ...readKeys(), [wallet.toLowerCase()]: r.api_key };
+        const slot = role === 'provider' ? `provider:${wallet.toLowerCase()}` : wallet.toLowerCase();
+        const next = { ...readKeys(), [slot]: r.api_key };
         writeKeys(next);
         setKeys(next);
         return r.api_key;
@@ -169,6 +176,18 @@ function SessionProvider({ children }: { children: ReactNode }) {
     return signInFor(wallet);
   }, [address, connect, signInFor]);
 
+  const ensureProviderSignedIn = useCallback(async () => {
+    let wallet = address;
+    if (!wallet) {
+      await connect();
+      wallet = wagmiConfig.state.connections.get(wagmiConfig.state.current ?? '')?.accounts[0];
+      if (!wallet) throw new Error('not connected');
+    }
+    const existing = readKeys()[`provider:${wallet.toLowerCase()}`];
+    if (existing) return existing;
+    return signInFor(wallet, 'provider');
+  }, [address, connect, signInFor]);
+
   const forgetSignIn = useCallback(() => {
     if (!address) return;
     const next = { ...readKeys() };
@@ -181,6 +200,7 @@ function SessionProvider({ children }: { children: ReactNode }) {
     if (address) {
       const next = { ...readKeys() };
       delete next[address.toLowerCase()];
+      delete next[`provider:${address.toLowerCase()}`];
       writeKeys(next);
       setKeys(next);
     }
@@ -204,10 +224,12 @@ function SessionProvider({ children }: { children: ReactNode }) {
       switchChain,
       signIn,
       ensureSignedIn,
+      providerKey,
+      ensureProviderSignedIn,
       clearError: () => setError(null),
       forgetSignIn,
     }),
-    [address, conn.isConnected, wrongChain, apiKey, health, busy, error, hasWallet, connect, disconnect, switchChain, signIn, ensureSignedIn, forgetSignIn],
+    [address, conn.isConnected, wrongChain, apiKey, providerKey, health, busy, error, hasWallet, connect, disconnect, switchChain, signIn, ensureSignedIn, ensureProviderSignedIn, forgetSignIn],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

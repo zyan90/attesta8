@@ -32,6 +32,8 @@ export const CHAIN = CHAIN_NAME === 'robinhood' ? robinhood : robinhoodTestnet;
 export interface Contracts {
   usdg: Address;
   bullStreams: Address;
+  /** Bull Agreements: provider performance bonds */
+  bullAgreements: Address;
   createStreamSelector: string;
   approveSelector: string;
 }
@@ -44,6 +46,7 @@ export interface Contracts {
 export const BUILD_CONTRACTS: Contracts = {
   usdg: '0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168',
   bullStreams: '0x80ad26c36aAcfC4b846B8B81AA2C7Acc762f9e39',
+  bullAgreements: '0x68EA365B103f98392B1e5Be9f38d4AD47B5178Ed',
   createStreamSelector: '0x7257808e',
   approveSelector: '0x095ea7b3',
 };
@@ -62,6 +65,23 @@ export const STREAM_CREATED_ABI = [
       { name: 'amount', type: 'uint256', indexed: false },
       { name: 'start', type: 'uint64', indexed: false },
       { name: 'end', type: 'uint64', indexed: false },
+    ],
+  },
+] as const;
+
+/** Bull Agreements event, as proven in zyan90/attesta indexer/abis/bull.ts. The agreement id is `id`. */
+export const AGREEMENT_CREATED_ABI = [
+  {
+    type: 'event',
+    name: 'AgreementCreated',
+    inputs: [
+      { name: 'id', type: 'uint256', indexed: true },
+      { name: 'payer', type: 'address', indexed: true },
+      { name: 'payee', type: 'address', indexed: true },
+      { name: 'asset', type: 'address', indexed: false },
+      { name: 'amount', type: 'uint256', indexed: false },
+      { name: 'expiry', type: 'uint64', indexed: false },
+      { name: 'termsHash', type: 'bytes32', indexed: false },
     ],
   },
 ] as const;

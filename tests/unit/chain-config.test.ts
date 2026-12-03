@@ -27,7 +27,7 @@ const api = (over: Partial<PublicConfig> = {}): PublicConfig => ({
   chain_id: 4663,
   testnet: false,
   usdg: { address: BUILD_CONTRACTS.usdg.toLowerCase(), decimals: 6 },
-  bull: { mode: 'http', stream: BUILD_CONTRACTS.bullStreams.toLowerCase(), selectors: { approve: '0x095ea7b3', create_stream: '0x7257808e' } },
+  bull: { mode: 'http', stream: BUILD_CONTRACTS.bullStreams.toLowerCase(), agreement: BUILD_CONTRACTS.bullAgreements, selectors: { approve: '0x095ea7b3', create_stream: '0x7257808e' } },
   job: { max_usdg: '1000', min_usdg: '1', interval_seconds: 900, max_gpus: 8 },
   take_bps: { default: 500, hardware_attested_direct: 300 },
   bond_floor_usdg: { single: '500', multi: '2000', confidential: '5000' },
@@ -47,7 +47,7 @@ describe('contracts from /v1/config', () => {
   it('refuses payments when the API reports other contracts or another chain', () => {
     const other = '0x1111111111111111111111111111111111111111';
     expect(resolveContracts(api({ usdg: { address: other, decimals: 6 } }), BUILD_CONTRACTS, 4663).mismatch).toMatch(/USDG .* differs/);
-    expect(resolveContracts(api({ bull: { mode: 'http', stream: other, selectors: { approve: '0x095ea7b3', create_stream: '0x7257808e' } } }), BUILD_CONTRACTS, 4663).mismatch).toMatch(/Bull Streams .* differs/);
+    expect(resolveContracts(api({ bull: { mode: 'http', stream: other, agreement: BUILD_CONTRACTS.bullAgreements, selectors: { approve: '0x095ea7b3', create_stream: '0x7257808e' } } }), BUILD_CONTRACTS, 4663).mismatch).toMatch(/Bull Streams .* differs/);
     expect(resolveContracts(api({ chain_id: 46630 }), BUILD_CONTRACTS, 4663).mismatch).toMatch(/chain 46630/);
     expect(resolveContracts(api({ usdg: { address: 'nope', decimals: 6 } }), BUILD_CONTRACTS, 4663).mismatch).toMatch(/malformed/);
   });

@@ -145,7 +145,7 @@ export interface ApiHealth {
 export const getHealth = () => request<ApiHealth>('GET', '/v1/health');
 
 // ---------------------------------------------------------------- sign in with a wallet
-export const getChallenge = (wallet: string) => request<{ nonce: string; message: string }>('POST', '/v1/auth/challenge', { wallet, role: 'buyer' });
+export const getChallenge = (wallet: string, role: 'buyer' | 'provider' = 'buyer') => request<{ nonce: string; message: string }>('POST', '/v1/auth/challenge', { wallet, role });
 export const login = (nonce: string, signature: string) => request<{ api_key: string; wallet: string }>('POST', '/v1/auth/login', { nonce, signature, label: 'website' });
 
 // ---------------------------------------------------------------- signed in: spend, jobs
@@ -239,6 +239,62 @@ export function useApi<T>(key: string | null, fn: () => Promise<T>, delayMs = 0)
   // while a new request runs, the previous data stays on screen (as before) and its error is cleared
   return { data: res.error && res.tag === tag ? undefined : res.data, error: res.tag === tag ? res.error : undefined, loading: res.tag !== tag, reload };
 }
+
+// ---------------------------------------------------------------- providers (direct GPU hosts)
+export type ProviderStatus = 'pending' | 'bonded' | 'bonded_attested';
+
+/** GET /v1/providers/:id (zyan90/attesta Market.publicProvider). */
+export interface ApiProvider {
+  id: string;
+  source: string;
+  trust_class: ApiTrustClass;
+  region: string;
+  listed: boolean;
+  delist_reason: string | null;
+  skus: Sku[];
+  bond_usdg: string;
+  bond_agreement_id: string | null;
+  status: ProviderStatus;
+  nodes: { node_id: string; sku: Sku; gpus: number; hardware_attested: boolean; last_attested_at: string | null }[];
+  last_attested_at: string | null;
+  last_heartbeat_at: string | null;
+}
+
+export interface ProviderNodeInput {
+  node_id: string;
+  sku: Sku;
+  gpus: number;
+  gpu_uuids: string[];
+  price_net_usdg_per_gpu_hour: string;
+  measurement: string;
+}
+
+export interface RegisterProviderRequest {
+  payout_wallet: string;
+  agent_key: string;
+  trust_class: 'bonded_attested';
+  region: string;
+  nodes: ProviderNodeInput[];
+}
+
+/** One Bull bond transaction (POST /api/v1/templates performance_bond steps, passed through by Attesta). */
+export interface BondStep {
+  name?: string;
+  ref?: string;
+  transaction?: { chainId?: number | string; from?: string; to: string; data: string; value?: string | number };
+}
+
+export interface RegisterProviderResponse {
+  provider: ApiProvider;
+  bond_required_usdg: string;
+  bond_transactions: BondStep[];
+}
+
+export const registerProvider = (key: string, body: RegisterProviderRequest) => request<RegisterProviderResponse>('POST', '/v1/providers/register', body, { key, idem: true });
+export const confirmBond = (key: string, agreement_id: string) => request<ApiProvider>('POST', '/v1/providers/me/bond', { agreement_id }, { key, idem: true });
+export const submitAttestation = (key: string, report: unknown, signature: string) => request<unknown>('POST', '/v1/providers/me/attestation', { report, signature }, { key });
+export const getProvider = (id: string) => request<ApiProvider>('GET', `/v1/providers/${encodeURIComponent(id)}`);
+export const devSendBond = (ref: string) => request<{ agreement_id: string }>('POST', '/dev/wallet/send-bond', { ref });
 
 /** Short form of a long id, e.g. prv_9krkqSJb…943mg. */
 export const shortId = (s: string) => (s.length > 14 ? `${s.slice(0, 8)}…${s.slice(-4)}` : s);

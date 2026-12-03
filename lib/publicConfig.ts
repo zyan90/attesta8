@@ -17,7 +17,7 @@ export interface PublicConfig {
   chain_id: number;
   testnet: boolean;
   usdg: { address: string; decimals: number };
-  bull: { mode: string; stream: string; selectors: { approve: string; create_stream: string } };
+  bull: { mode: string; stream: string; agreement: string; selectors: { approve: string; create_stream: string } };
   job: { max_usdg: string; min_usdg: string; interval_seconds: number; max_gpus: number };
   take_bps: { default: number; hardware_attested_direct: number };
   bond_floor_usdg: { single: string; multi: string; confidential: string };
@@ -37,17 +37,18 @@ export function resolveContracts(cfg: PublicConfig | null, build: Contracts = BU
   if (!cfg) return { contracts: build, source: 'build', mismatch: null };
   const problems: string[] = [];
   if (cfg.chain_id !== chainId) problems.push(`the API runs on chain ${cfg.chain_id}, this site on ${chainId}`);
-  if (!isAddress(cfg.usdg?.address ?? '') || !isAddress(cfg.bull?.stream ?? '')) problems.push('the API sent malformed contract addresses');
+  if (!isAddress(cfg.usdg?.address ?? '') || !isAddress(cfg.bull?.stream ?? '') || !isAddress(cfg.bull?.agreement ?? '')) problems.push('the API sent malformed contract addresses');
   else {
     if (!isAddressEqual(cfg.usdg.address as Address, build.usdg)) problems.push(`USDG ${cfg.usdg.address} differs from this build's ${build.usdg}`);
     if (!isAddressEqual(cfg.bull.stream as Address, build.bullStreams)) problems.push(`Bull Streams ${cfg.bull.stream} differs from this build's ${build.bullStreams}`);
+    if (!isAddressEqual(cfg.bull.agreement as Address, build.bullAgreements)) problems.push(`Bull Agreements ${cfg.bull.agreement} differs from this build's ${build.bullAgreements}`);
   }
   const sel = cfg.bull?.selectors;
   if (!sel || !SELECTOR.test(sel.approve) || !SELECTOR.test(sel.create_stream)) problems.push('the API sent malformed selectors');
   else if (sel.approve.toLowerCase() !== build.approveSelector || sel.create_stream.toLowerCase() !== build.createStreamSelector) problems.push("the API's Bull selectors differ from this build's");
   if (problems.length) return { contracts: build, source: 'build', mismatch: `${problems.join('; ')}. Payments are paused until this site is rebuilt with the API's values.` };
   return {
-    contracts: { usdg: cfg.usdg.address as Address, bullStreams: cfg.bull.stream as Address, approveSelector: sel.approve.toLowerCase(), createStreamSelector: sel.create_stream.toLowerCase() },
+    contracts: { usdg: cfg.usdg.address as Address, bullStreams: cfg.bull.stream as Address, bullAgreements: cfg.bull.agreement as Address, approveSelector: sel.approve.toLowerCase(), createStreamSelector: sel.create_stream.toLowerCase() },
     source: 'api',
     mismatch: null,
   };
