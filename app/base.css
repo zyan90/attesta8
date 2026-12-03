@@ -1,7 +1,6 @@
 /* Attesta UI kit v0.1: soft surfaces, dark matte.
    Raised for things you can press. Debossed for things you fill in. Red only for the primary action and alerts.
    Recreated from the reference screenshots in design/reference (2026-12-01). */
-@import url('https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;600&display=swap');
 
 :root {
   /* colour tokens */
@@ -17,6 +16,16 @@
   --red-2: #e2503f;
   --red-soft: rgba(215, 55, 42, 0.55);
   --glow-ramp: linear-gradient(90deg, #2a0b09 0%, #b8281e 45%, #e5503f 75%, #f4b8a8 100%);
+  /* block-gradient ramp, darkest to lightest; text on it is --cream (#F4EEE3) */
+  --ramp-0: #0c0909;
+  --ramp-1: #280c0a;
+  --ramp-2: #781c16;
+  --ramp-3: #d7372a;
+  --ramp-4: #ec7862;
+  --ramp-5: #f6d6c8;
+  /* cards: #151010 with a 1px #783C34 hairline */
+  --card: #151010;
+  --hairline: #783c34;
 
   /* borders */
   --b1: 1px;
@@ -47,9 +56,20 @@
   /* focus ring: always visible, 1.5px red, 4px offset */
   --focus: 0 0 0 4px var(--bg), 0 0 0 5.5px var(--red);
 
-  /* type */
-  --font: 'Josefin Sans', system-ui, sans-serif;
-  --mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  /* type: --font-display / --font-body / --font-mono come from next/font in app/layout.tsx */
+  --font-display: 'Inter Tight', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace;
+  --font: var(--font-body);
+  --mono: var(--font-mono);
+  /* type scale (tighter than before) */
+  --t-display: clamp(40px, 6.4vw, 72px);
+  --t-page: clamp(30px, 4.2vw, 40px);
+  --t-card: 20px;
+  --t-lead: 18px;
+  --t-body: 15px;
+  --t-small: 13px;
+  --t-label: 11px;
 }
 
 * {
@@ -60,10 +80,10 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--cream);
-  font-family: var(--font);
+  font-family: var(--font-body);
   font-weight: 400;
-  font-size: 15px;
-  line-height: 1.45;
+  font-size: var(--t-body);
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
 /* faint dot grid behind every page */
@@ -89,45 +109,71 @@ select {
 }
 
 /* ---------------------------------------------------------------- type */
+h1,
+h2,
+h3,
+.h-display,
+.h-page,
+.h-card,
+.brand {
+  font-family: var(--font-display);
+}
 .h-display {
   font-weight: 600;
-  font-size: 84px;
+  font-size: var(--t-display);
   line-height: 1.02;
-  letter-spacing: -0.5px;
+  letter-spacing: -0.02em;
   margin: 0;
 }
 .h-page {
   font-weight: 600;
-  font-size: 44px;
-  line-height: 1.1;
+  font-size: var(--t-page);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
   margin: 0;
 }
 .h-card {
   font-weight: 600;
-  font-size: 23px;
+  font-size: var(--t-card);
+  letter-spacing: -0.01em;
   margin: 0;
 }
 .subline {
-  font-weight: 300;
-  font-size: 23px;
-  line-height: 1.45;
+  font-weight: 400;
+  font-size: var(--t-lead);
+  line-height: 1.5;
   color: var(--cream-2);
 }
 .body-sm {
-  font-size: 13px;
+  font-size: var(--t-small);
   color: var(--cream-3);
 }
 .label {
-  font-size: 11.5px;
-  letter-spacing: 1.6px;
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: var(--t-label);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--cream-3);
 }
-.num {
+/* numbers, prices, addresses, hashes, GPU-hours and code: mono with tabular figures */
+.num,
+.mono,
+code,
+kbd,
+samp,
+pre {
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
-.mono {
-  font-family: var(--mono);
+.num {
+  letter-spacing: 0;
+}
+/* emphasis uses the loaded 600 weight, never a synthesized bold */
+b,
+strong,
+th {
+  font-weight: 600;
 }
 .muted {
   color: var(--cream-3);
@@ -141,14 +187,14 @@ select {
 
 /* ---------------------------------------------------------------- surfaces */
 .card {
-  background: var(--panel);
-  border: var(--b1) solid var(--line);
+  background: var(--card);
+  border: var(--b1) solid var(--hairline);
   border-radius: var(--r-lg);
   box-shadow: var(--sh-float);
 }
 .raised {
-  background: var(--panel-2);
-  border: var(--b1) solid var(--line);
+  background: var(--card);
+  border: var(--b1) solid var(--hairline);
   border-radius: var(--r-md);
   box-shadow: var(--sh-raised);
 }
@@ -175,9 +221,9 @@ select {
   display: flex;
   align-items: center;
   gap: 14px;
-  font-weight: 400;
-  font-size: 27px;
-  letter-spacing: 0.5px;
+  font-weight: 600;
+  font-size: 24px;
+  letter-spacing: -0.02em;
 }
 .brand svg {
   width: 26px;
@@ -186,8 +232,10 @@ select {
 .nav {
   display: flex;
   gap: 34px;
-  font-size: 15.5px;
-  letter-spacing: 0.4px;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 15px;
+  letter-spacing: 0;
   color: var(--cream-2);
 }
 .nav a:hover,
@@ -204,9 +252,10 @@ select {
   background: var(--panel);
   border: var(--b1) solid var(--line);
   box-shadow: var(--sh-raised);
+  font-family: var(--font-display);
   font-size: 15px;
-  font-weight: 600;
-  letter-spacing: 0.5px;
+  font-weight: 500;
+  letter-spacing: 0;
 }
 .dot {
   width: 7px;
@@ -239,9 +288,10 @@ select {
   border: var(--b1) solid var(--line);
   background: var(--panel-2);
   color: var(--cream);
-  font-size: 16px;
-  font-weight: 600;
-  letter-spacing: 0.6px;
+  font-family: var(--font-display);
+  font-size: 15.5px;
+  font-weight: 500;
+  letter-spacing: 0;
   box-shadow: var(--sh-raised);
   cursor: pointer;
   white-space: nowrap;
@@ -321,7 +371,7 @@ select {
   background: var(--red);
 }
 .pill-dim {
-  color: var(--cream-4);
+  color: var(--cream-3);
   border-color: var(--line);
 }
 .pill-eyebrow {
@@ -643,11 +693,76 @@ select {
   pointer-events: none;
   z-index: 0;
 }
+/* quieter block gradient for inner pages: three dark hard-edged bands, cut into 32px blocks */
 .glow-soft {
   position: fixed;
   inset: auto 0 0 0;
-  height: 40vh;
-  background: radial-gradient(ellipse at 50% 120%, rgba(120, 24, 18, 0.35), rgba(12, 9, 9, 0) 70%);
+  height: 30vh;
+  background:
+    repeating-linear-gradient(90deg, rgba(12, 9, 9, 0.55) 0 1px, transparent 1px 32px),
+    repeating-linear-gradient(180deg, rgba(12, 9, 9, 0.55) 0 1px, transparent 1px 32px),
+    linear-gradient(180deg, transparent 0 34%, rgba(40, 12, 10, 0.7) 34% 56%, rgba(40, 12, 10, 1) 56% 78%, rgba(120, 28, 22, 0.42) 78% 100%);
+  background-position: 0 100%;
   pointer-events: none;
   z-index: 0;
+}
+
+/* ---------------------------------------------------------------- hero block gradient (components/BlockField.tsx) */
+.blockfield {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: min(58vh, 640px);
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+  --block: clamp(24px, 2.8vw, 40px);
+}
+.blockfield-grid {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--block));
+  grid-auto-rows: var(--block);
+}
+.blockfield-grid i {
+  display: block;
+}
+.blk-0 { background: var(--ramp-0); }
+.blk-1 { background: var(--ramp-1); }
+.blk-2 { background: var(--ramp-2); }
+.blk-3 { background: var(--ramp-3); }
+.blk-4 { background: var(--ramp-4); }
+.blk-5 { background: var(--ramp-5); }
+.blockfield-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.16;
+  mix-blend-mode: overlay;
+  /* grain only over the coloured lower part: over the darkest blocks it would read as a grey band */
+  -webkit-mask-image: linear-gradient(180deg, transparent 0 45%, #000 70%);
+  mask-image: linear-gradient(180deg, transparent 0 45%, #000 70%);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.blockfield-shimmer {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 0 40%, rgba(246, 214, 200, 0.1) 50%, transparent 60% 100%);
+  transform: translateX(-100%);
+  animation: blockfield-shimmer 9s ease-in-out infinite;
+  will-change: transform;
+}
+@keyframes blockfield-shimmer {
+  0% { transform: translateX(-100%); }
+  55%,
+  100% { transform: translateX(100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .blockfield-shimmer {
+    display: none;
+    animation: none;
+  }
 }

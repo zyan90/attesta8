@@ -103,7 +103,7 @@ button.wallet-chip {
 }
 .site-footer em {
   font-style: normal;
-  color: var(--cream-4);
+  color: var(--cream-3);
 }
 
 /* ---------------------------------------------------------------- coming soon */
@@ -252,7 +252,7 @@ button.wallet-chip {
     padding: 56px 24px 0;
   }
   .pg-landing .h-display {
-    font-size: 60px;
+    font-size: 56px;
   }
   .pg-landing .hero .subline {
     font-size: 19px;
@@ -1066,4 +1066,9 @@ button.wallet-chip {
   white-space: normal;
   height: auto;
   line-height: 1.4;
+}
+
+/* holds the booking screen height while it renders in the browser (no layout shift) */
+.book-fallback {
+  min-height: 100vh;
 }

@@ -167,7 +167,7 @@
 }
 .pg-market .trust-row.dim .t,
 .pg-market .trust-row.dim .d {
-  color: var(--cream-4);
+  color: var(--cream-3);
 }
 .pg-market .price-scale {
   display: flex;
@@ -220,7 +220,7 @@
 }
 .pg-market .main-head p {
   margin: 8px 0 0;
-  font-weight: 300;
+  font-weight: 400;
   font-size: 16px;
   color: var(--cream-2);
 }
@@ -547,13 +547,15 @@
   justify-content: space-between;
 }
 .pg-job .big {
-  font-weight: 600;
-  font-size: 46px;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  font-size: 40px;
   line-height: 1;
   margin-top: 12px;
 }
 .pg-job .big small {
-  font-weight: 300;
+  font-weight: 400;
   font-size: 18px;
   color: var(--cream-2);
   margin-left: 8px;
@@ -567,7 +569,7 @@
   gap: 8px;
   text-align: center;
   font-size: 10.5px;
-  color: var(--cream-4);
+  color: var(--cream-3);
   margin-top: 8px;
 }
 .pg-job .ilabels .now {
@@ -635,7 +637,7 @@
   margin-top: 10px;
 }
 .pg-job .settled .v small {
-  font-weight: 300;
+  font-weight: 400;
   font-size: 18px;
   color: var(--cream-2);
   margin-left: 8px;
