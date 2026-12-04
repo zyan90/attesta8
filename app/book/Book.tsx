@@ -12,6 +12,7 @@ import { CHAIN } from '@/lib/chain';
 import { fundPending } from '@/lib/fund';
 import { shortAddr, useSession } from '@/lib/session';
 import { SAMPLE_BOOK_OFFER, SAMPLE_OFFERS, SAMPLE_WALLET, type Sku } from '@/lib/sample';
+import { skuLabel, skuVram, useSkus } from '@/lib/skus';
 import { money, press } from '@/lib/ui';
 
 const MAX_INTERVALS = 96; // 24 h of 15-minute intervals
@@ -51,6 +52,7 @@ export function Book() {
 function SampleBook() {
   const q = useSearchParams();
   const offer = SAMPLE_OFFERS.find((o) => o.id === q.get('offer')) ?? SAMPLE_BOOK_OFFER;
+  const { skus } = useSkus();
   const [gpus, setGpus] = useState(() => Math.min(offer.gpus, Math.max(1, Number(q.get('gpus')) || 4)));
   const [intervals, setIntervals] = useState(8);
   const price = Number(offer.price_net_usdg_per_gpu_hour);
@@ -62,7 +64,7 @@ function SampleBook() {
     title: `${offer.label} · ${offer.region}`,
     subtitle: `${offer.subtitle} · ${offer.price_net_usdg_per_gpu_hour} USDG per GPU-hour · verifiers ${offer.verifiers}`,
     trust: offer.trust_class,
-    vram: offer.sku === 'H200' ? '141 GB' : '80 GB',
+    vram: skuVram(offer.sku, skus),
     gpusNote: `up to ${offer.gpus}`,
     canChangeGpus: true,
     computeLabel: `Compute · ${gpus} GPU × ${hours.toFixed(2)} h × ${offer.price_net_usdg_per_gpu_hour}`,
@@ -102,15 +104,18 @@ function SampleBook() {
 function LiveBook() {
   const q = useSearchParams();
   const offerId = q.get('offer') ?? '';
-  const sku = (q.get('sku') === 'H200' ? 'H200' : 'H100') as Sku;
-  const gpus = Math.max(1, Math.min(8, Number(q.get('gpus')) || 1));
+  // only a GPU the API sells (GET /v1/skus); anything else falls back to the first one, as before
+  const { skus, loaded: skusLoaded } = useSkus();
+  const skuInfo = skus.find((s) => s.id === q.get('sku')) ?? skus[0]!;
+  const sku = skuInfo.id as Sku;
+  const gpus = Math.max(1, Math.min(skuInfo.gpus_max, Number(q.get('gpus')) || 1));
   const trust = (q.get('trust') ?? 'aggregated') as ApiTrustClass;
   const region = q.get('region') ?? '';
   const [intervals, setIntervals] = useState(8);
 
   // The offer itself (price, fee, provider) from GET /v1/offers.
   const offerQ = { sku, gpus, trust_class: trust, region: region || undefined, limit: 100 };
-  const offers = useApi(offerId ? `offer:${offerId}` : null, () => getOffers(offerQ));
+  const offers = useApi(offerId && skusLoaded ? `offer:${offerId}` : null, () => getOffers(offerQ));
   const offer = offers.data?.find((o) => o.id === offerId);
 
   // The price for this duration from POST /v1/quotes. Quotes expire after 60 s, so it refreshes.
@@ -185,7 +190,7 @@ function LiveBook() {
       </div>
     );
   }
-  if (offers.loading && !offers.data) return <Message>Loading the offer…</Message>;
+  if (!skusLoaded || (offers.loading && !offers.data)) return <Message>Loading the offer…</Message>;
   if (!offer) {
     return (
       <Message>
@@ -201,10 +206,10 @@ function LiveBook() {
     problem = quote.error.kind === 'unreachable' ? <CantReach onRetry={quote.reload} /> : <p className="fineprint warn" role="alert">{quote.error.message}</p>;
   }
   const view: View = {
-    title: `${offer.sku} · ${offer.region}`,
+    title: `${skuLabel(offer.sku)} · ${offer.region}`,
     subtitle: `${offer.source === 'direct' ? `provider ${shortId(offer.provider_id)}` : 'aggregated pool'} · ${offer.price_net_usdg_per_gpu_hour} USDG per GPU-hour`,
     trust: offer.trust_class,
-    vram: offer.sku === 'H200' ? '141 GB' : '80 GB',
+    vram: skuVram(offer.sku, skus),
     gpusNote: `${offer.gpus} on this machine`,
     canChangeGpus: false,
     computeLabel: `Compute · ${offer.gpus} GPU × ${(intervals / 4).toFixed(2)} h × ${offer.price_net_usdg_per_gpu_hour}`,

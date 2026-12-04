@@ -8,6 +8,7 @@ import { getOffers, offersPath, shortId, useApi, type ApiOffer, type ApiTrustCla
 import { MOCK } from '@/lib/config';
 import { usePublicConfig } from '@/lib/publicConfig';
 import { SAMPLE_OFFERS, type Sku, type Offer } from '@/lib/sample';
+import { skuLabel, skuVram, useSkus } from '@/lib/skus';
 import { press } from '@/lib/ui';
 
 // Price slider: 1.50 to 4.00. The design puts the default 2.60 at 62% of the track, so the
@@ -25,6 +26,13 @@ export function Marketplace() {
   const [f, setF] = useState(DEFAULTS);
   const set = (patch: Partial<typeof DEFAULTS>) => setF((x) => ({ ...x, ...patch }));
   const maxPrice = toPrice(f.pricePos);
+  // GPUs on sale from GET /v1/skus (H100 and H200 when the API can't be reached or in sample mode)
+  const { skus } = useSkus();
+  const skuInfo = skus.find((s) => s.id === f.sku);
+  const gpuChoices = [1, 2, 4, 8].filter((g) => g <= (skuInfo?.gpus_max ?? 8));
+  useEffect(() => {
+    if (!skus.some((s) => s.id === f.sku)) setF((x) => ({ ...x, sku: skus[0]!.id as Sku }));
+  }, [skus, f.sku]);
 
   // Only the tiers the API has open (GET /v1/config) are shown; for the launch that is aggregated alone.
   const { tierOpen } = usePublicConfig();
@@ -73,12 +81,11 @@ export function Marketplace() {
             <div className="group">
               <span className="label">GPU</span>
               <div className="seg">
-                <span className={f.sku === 'H100' ? 'on' : undefined} {...press(() => set({ sku: 'H100' }))}>
-                  H100 · 80 GB
-                </span>
-                <span className={f.sku === 'H200' ? 'on' : undefined} {...press(() => set({ sku: 'H200' }))}>
-                  H200 · 141 GB
-                </span>
+                {skus.map((s) => (
+                  <span key={s.id} className={f.sku === s.id ? 'on' : undefined} {...press(() => set({ sku: s.id as Sku, gpus: Math.min(f.gpus, s.gpus_max) }))}>
+                    {skuLabel(s.id)} · {skuVram(s.id, skus)}
+                  </span>
+                ))}
               </div>
             </div>
             <div className="group">
@@ -129,7 +136,7 @@ export function Marketplace() {
             <div className="group">
               <span className="label">GPUs per job</span>
               <div className="gpus">
-                {[1, 2, 4, 8].map((g) => (
+                {gpuChoices.map((g) => (
                   <span key={g} className={f.gpus === g ? 'on' : undefined} {...press(() => set({ gpus: g }), `${g} GPUs`)}>
                     {g}
                   </span>
@@ -162,7 +169,7 @@ export function Marketplace() {
           <div className="main-head">
             <div>
               <h1 className="h-page">Marketplace</h1>
-              <p>{f.sku} offers that match your filters. Prices are the provider&apos;s net per GPU-hour.</p>
+              <p>{skuLabel(f.sku)} offers that match your filters. Prices are the provider&apos;s net per GPU-hour.</p>
               {!MOCK && <p className="fine">The max price filter includes Attesta&apos;s fee.</p>}
             </div>
             <label className="select sort select-native">
@@ -234,7 +241,7 @@ export function Marketplace() {
             {loading && <Loading text="Loading offers" />}
             {!failed && !loading && shown.length === 0 && (
               <div className="raised offer empty">
-                <span>{!f.aggregated && !bondedOn ? 'Turn on a trust class to see offers.' : `No ${f.sku} offers with ${f.gpus} GPU${f.gpus > 1 ? 's' : ''} match these filters right now. Try another GPU count, a higher max price or another region.`}</span>
+                <span>{!f.aggregated && !bondedOn ? 'Turn on a trust class to see offers.' : `No ${skuLabel(f.sku)} offers with ${f.gpus} GPU${f.gpus > 1 ? 's' : ''} match these filters right now. Try another GPU count, a higher max price or another region.`}</span>
               </div>
             )}
           </div>
@@ -270,7 +277,7 @@ function fromApi(o: ApiOffer): Offer {
     region: o.region,
     price_net_usdg_per_gpu_hour: o.price_net_usdg_per_gpu_hour,
     attesta_fee_bps: o.attesta_fee_bps,
-    label: o.sku,
+    label: skuLabel(o.sku),
     subtitle: o.source === 'direct' ? `provider ${shortId(o.provider_id)}` : 'aggregated pool',
     city: "",
     verifiers: '',

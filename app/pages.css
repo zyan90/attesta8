@@ -151,6 +151,14 @@
   height: 42px;
   white-space: nowrap;
 }
+/* more GPUs than fit on one line (from GET /v1/skus): wrap inside the card */
+.pg-market .filters .seg {
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+.pg-market .filters .seg:has(> span:nth-child(3)) {
+  border-radius: 26px;
+}
 .pg-market .trust-row {
   display: flex;
   align-items: center;
