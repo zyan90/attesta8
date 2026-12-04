@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
+import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { API_BASE } from '@/lib/config';
 import { BUILD_CONTRACTS as CONTRACTS } from '@/lib/chain';
 import { Soon } from '@/components/Chrome';
 import { PaymentStatus } from './PaymentStatus';
+import { SkuNames } from '@/lib/skus';
 
 export const metadata: Metadata = { title: 'Attesta: Agent guide' };
 
@@ -37,8 +39,8 @@ const SIGNED_IN = [
 ];
 
 // [tool, arguments, what it does] from src/mcp/server.ts.
-const MCP_TOOLS = [
-  ['list_skus', '', 'GPU products (H100 and H200). No key needed'],
+const MCP_TOOLS: [string, string, ReactNode][] = [
+  ['list_skus', '', <>GPU products (<SkuNames />). No key needed</>],
   ['search_offers', 'optional sku, gpus (1-8), region, trust_class, max_usd_per_hour, limit', 'Available offers. No key needed'],
   ['create_quote', 'sku, gpus, trust_class, exactly one of hours or cap_usdg; optional region, offer_id', 'A quote that lasts 60 seconds. No key needed'],
   ['preview_spend', 'action: reserve | launch | extend | close; quote_id or job_id; optional extra_hours', 'Exact cost and policy check. Required before reserve, launch, extend or close'],
@@ -88,7 +90,7 @@ export default function Page() {
       </span>
       <h1 className="h-page">Agent guide</h1>
       <p className="subline">
-        Your agent rents verified H100 and H200 time by the 15-minute interval and pays in USDG through Bull streams, from its own wallet. Attesta never holds funds. A 2-of-3 verifier panel checks every interval.
+        Your agent rents verified <SkuNames /> time by the 15-minute interval and pays in USDG through Bull streams, from its own wallet. Attesta never holds funds. A 2-of-3 verifier panel checks every interval.
       </p>
 
       <section className="card docs-card">
@@ -295,7 +297,9 @@ with Client("${BASE}") as c:
         <ul className="docs-list">
           <li>Hourly cap 100 USDG; session and daily caps 1,000 USDG</li>
           <li>At most 24 hours per job and 10 confirmed spend actions per hour</li>
-          <li>H100 and H200 allowed; all three trust classes allowed</li>
+          <li>
+            <SkuNames /> allowed; all three trust classes allowed
+          </li>
         </ul>
         <p>
           Read it with <code>GET /v1/policy</code> or <code>get_policy</code>; change it with <code>PUT /v1/policy</code> or <code>set_policy</code>. Tightening is instant. Loosening needs a fresh wallet signature: a new <code>/v1/auth/challenge</code>, signed, sent as <code>reauth: {'{'} nonce, signature {'}'}</code> on <code>PUT /v1/policy</code>, so <code>set_policy</code> over MCP can only tighten. The $1,000 job cap cannot be raised.

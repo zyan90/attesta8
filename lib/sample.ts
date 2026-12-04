@@ -3,7 +3,8 @@
 // `label`, `subtitle`, `city`, `verifiers` and `available` are display extras that the API does not return.
 
 export type TrustClass = 'aggregated' | 'bonded_attested' | 'confidential';
-export type Sku = 'H100' | 'H200';
+/** H100 and H200, or any other id GET /v1/skus returns (e.g. the RTX4090 test GPU). */
+export type Sku = 'H100' | 'H200' | (string & {});
 
 export interface Offer {
   id: string;

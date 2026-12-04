@@ -4,6 +4,7 @@ import { BlockField } from '@/components/BlockField';
 import { SampleNote } from '@/components/Chrome';
 import { MOCK } from '@/lib/config';
 import { SAMPLE_JOB } from '@/lib/sample';
+import { SkuNames } from '@/lib/skus';
 
 export default function Landing() {
   const j = SAMPLE_JOB;
@@ -11,7 +12,9 @@ export default function Landing() {
     <div className="pg-landing">
       <BlockField />
       <main className="hero">
-        <span className="pill pill-eyebrow">H100 · H200 on Robinhood Chain</span>
+        <span className="pill pill-eyebrow">
+          <SkuNames sep=" · " /> on Robinhood Chain
+        </span>
         <h1 className="h-display">
           Verified GPU compute
           <br />
