@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { CONTRACTS, robinhood } from '@/lib/chain';
+import { BUILD_CONTRACTS as CONTRACTS, robinhood } from '@/lib/chain';
 import { PaymentStatus } from '../docs/PaymentStatus';
 
 export const metadata: Metadata = { title: 'Attesta: Trust' };
@@ -19,8 +19,8 @@ const CLASSES = [
   },
   {
     name: 'bonded_attested',
-    take: '3% take',
-    pill: 'pill pill-red',
+    take: 'Not open yet',
+    pill: 'pill pill-dim',
     text: 'A direct GPU host that posts a Bull bond: 500 USDG for single-GPU machines, 2,000 USDG for multi-GPU machines. Its agent proves the GPUs and their software measurement before each job, and heartbeats while it runs. A host without a valid bond is not listed.',
   },
   {

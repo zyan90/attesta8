@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { API_BASE } from '@/lib/config';
-import { CONTRACTS } from '@/lib/chain';
+import { BUILD_CONTRACTS as CONTRACTS } from '@/lib/chain';
 import { Soon } from '@/components/Chrome';
 import { PaymentStatus } from './PaymentStatus';
 
@@ -130,7 +130,7 @@ Authorization: Bearer atk_...`}</div>
         <div className="code">{`GET ${BASE}/v1/offers?sku=H100&gpus=1&max_usd_per_hour=2.60
 
 POST ${BASE}/v1/quotes
-{"sku": "H100", "gpus": 1, "trust_class": "bonded_attested", "hours": 2}
+{"sku": "H100", "gpus": 1, "trust_class": "aggregated", "hours": 2}
 → {"quote_id": "qt_...", "line_items": {"totalUsdg": "...", "bullStreams": 9, ...},
    "max_exposure_usdg": "...", "expires_at": "..."}`}</div>
       </Step>
@@ -256,7 +256,7 @@ wallet = Wallet(os.environ["AGENT_PRIVATE_KEY"])   # the key never leaves this p
 with Client("${BASE}") as c:
     c.sign_in(wallet)
     offers = c.offers.search(sku="H100", gpus=1)
-    quote = c.quotes.create(sku="H100", gpus=1, trust_class="bonded_attested", hours=2)
+    quote = c.quotes.create(sku="H100", gpus=1, trust_class="aggregated", hours=2)
     preview = c.spend.preview(action="launch", quote_id=quote.quote_id)
     job = c.jobs.launch(preview_id=preview.preview_id, quote_id=quote.quote_id, image="pytorch/pytorch:latest")
     # job.next_actions: sign and send each Bull transaction with your wallet, then
@@ -275,10 +275,10 @@ with Client("${BASE}") as c:
         <span className="label">Fees and trust classes</span>
         <ul className="docs-list">
           <li>
-            <code>bonded_attested</code>: a direct host with a bond. Attesta takes 3%.
+            <code>aggregated</code>: pooled, audited Akash supply. Attesta takes 5%. This is the tier open now.
           </li>
           <li>
-            <code>aggregated</code>: pooled, audited Akash supply. Attesta takes 5%.
+            <code>bonded_attested</code>: direct hosts with a bond. Not open yet.
           </li>
           <li>
             <code>confidential</code>: not open yet.
