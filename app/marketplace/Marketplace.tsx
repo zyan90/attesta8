@@ -41,7 +41,7 @@ export function Marketplace() {
     if (live.data?.length) setSeenRegions((r) => Array.from(new Set([...r, ...live.data!.map((o) => o.region)])).sort());
   }, [live.data]);
 
-  const all: Offer[] = MOCK ? SAMPLE_OFFERS : liveRows;
+  const all: Offer[] = MOCK ? SAMPLE_OFFERS.filter((o) => tierOpen(o.trust_class)) : liveRows;
   const sampleRegions = useMemo(() => Array.from(new Set(SAMPLE_OFFERS.map((o) => o.region))).sort(), []);
   const regions = MOCK ? sampleRegions : seenRegions;
   const shown = all
