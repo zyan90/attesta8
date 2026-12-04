@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ChipIcon } from '@/components/icons';
+import { BlockField } from '@/components/BlockField';
 import { SampleNote } from '@/components/Chrome';
 import { MOCK } from '@/lib/config';
 import { SAMPLE_JOB } from '@/lib/sample';
@@ -8,7 +9,7 @@ export default function Landing() {
   const j = SAMPLE_JOB;
   return (
     <div className="pg-landing">
-      <div className="glow" aria-hidden="true"></div>
+      <BlockField />
       <main className="hero">
         <span className="pill pill-eyebrow">H100 · H200 on Robinhood Chain</span>
         <h1 className="h-display">

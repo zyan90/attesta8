@@ -8,12 +8,13 @@
 //    answer is missing, nothing is sent. When the API simulates Bull (bullMode "fake") its
 //    transactions still name the real mainnet contracts, so they are never sent from a wallet.
 //  - Every transaction is checked (chain, sender, contract, selector, spender, token, exact amount)
-//    before the wallet is asked to sign.
+//    before the wallet is asked to sign, against contracts the API's /v1/config and this build agree on.
 //  - A stream created on chain is remembered in this browser until Attesta confirms it, so a retry
 //    confirms that same stream instead of paying for a second one.
 import { getConnection, sendTransaction, switchChain, waitForTransactionReceipt } from '@wagmi/core';
 import { decodeEventLog, isAddressEqual, parseUnits, type Address, type Hex } from 'viem';
-import { CHAIN, CONTRACTS, STREAM_CREATED_ABI } from './chain';
+import { CHAIN, STREAM_CREATED_ABI, type Contracts } from './chain';
+import { paymentContracts } from './publicConfig';
 import { wagmiConfig } from './wagmi';
 import { ApiError, confirmFunded, devCancelStream, devSendStream, getHealth, type ApiJob, type BullStep, type JobAction } from './api';
 
@@ -41,7 +42,7 @@ const wordAddr = (data: string, i: number) => `0x${word(data, i).slice(24)}` as 
 const wordInt = (data: string, i: number) => BigInt(`0x${word(data, i) || '0'}`);
 
 /** Refuse anything that is not exactly the approve / createStream Attesta prepared for this amount. */
-function checkStep(step: BullStep, me: Address, amountUsdg: string) {
+export function checkStep(step: BullStep, me: Address, amountUsdg: string, CONTRACTS: Contracts) {
   const t = step.transaction;
   const no = (why: string) => new Error(`${why} Nothing was sent.`);
   const amountRaw = parseUnits(amountUsdg, USDG_DECIMALS);
@@ -114,7 +115,8 @@ async function confirmWithRetry(key: string, jobId: string, a: JobAction, stream
 async function sendStepsWithWallet(steps: BullStep[], amountUsdg: string, progress: Progress) {
   const me = getConnection(wagmiConfig).address;
   if (!me) throw new Error('Connect your wallet first.');
-  steps.forEach((s) => checkStep(s, me, amountUsdg));
+  const CONTRACTS = await paymentContracts();
+  steps.forEach((s) => checkStep(s, me, amountUsdg, CONTRACTS));
   if (getConnection(wagmiConfig).chainId !== CHAIN.id) await switchChain(wagmiConfig, { chainId: CHAIN.id });
 
   const hashes: Hex[] = [];
@@ -187,6 +189,7 @@ export async function cancelPending(job: ApiJob, progress: Progress) {
     const me = getConnection(wagmiConfig).address;
     const t = a.transaction;
     if (!me || !t) throw new Error('Connect your wallet first.');
+    const CONTRACTS = await paymentContracts();
     if (!isAddressEqual(t.to as Address, CONTRACTS.bullStreams)) throw new Error('Unexpected cancel transaction. Nothing was sent.');
     if (t.chainId !== undefined && Number(t.chainId) !== CHAIN.id) throw new Error('This cancel transaction is for another chain. Nothing was sent.');
     if (BigInt(t.value || 0) !== 0n) throw new Error('This cancel transaction carries ETH. Nothing was sent.');

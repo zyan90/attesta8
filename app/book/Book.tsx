@@ -104,7 +104,7 @@ function LiveBook() {
   const offerId = q.get('offer') ?? '';
   const sku = (q.get('sku') === 'H200' ? 'H200' : 'H100') as Sku;
   const gpus = Math.max(1, Math.min(8, Number(q.get('gpus')) || 1));
-  const trust = (q.get('trust') ?? 'bonded_attested') as ApiTrustClass;
+  const trust = (q.get('trust') ?? 'aggregated') as ApiTrustClass;
   const region = q.get('region') ?? '';
   const [intervals, setIntervals] = useState(8);
 

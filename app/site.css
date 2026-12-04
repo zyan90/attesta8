@@ -103,7 +103,7 @@ button.wallet-chip {
 }
 .site-footer em {
   font-style: normal;
-  color: var(--cream-4);
+  color: var(--cream-3);
 }
 
 /* ---------------------------------------------------------------- coming soon */
@@ -252,7 +252,7 @@ button.wallet-chip {
     padding: 56px 24px 0;
   }
   .pg-landing .h-display {
-    font-size: 60px;
+    font-size: 56px;
   }
   .pg-landing .hero .subline {
     font-size: 19px;
@@ -932,4 +932,34 @@ button.wallet-chip {
   .docs-rows.mcp-rows > div > span:last-child {
     grid-column: 1;
   }
+}
+
+/* ---------------------------------------------------------------- terms / privacy (draft) */
+.legal-draft {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border: 1px solid var(--red, #d7372a);
+  border-radius: 10px;
+  background: rgba(215, 55, 42, 0.12);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.legal-draft .dot {
+  margin-top: 6px;
+  flex: none;
+}
+.legal-updated,
+.legal-foot {
+  color: var(--text-dim, #b8aea4);
+  font-size: 13px;
+}
+.legal h2.label {
+  margin: 0 0 8px;
+}
+
+/* holds the booking screen height while it renders in the browser (no layout shift) */
+.book-fallback {
+  min-height: 100vh;
 }

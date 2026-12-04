@@ -9,7 +9,6 @@ import { SAMPLE_WALLET } from '@/lib/sample';
 
 const NAV = [
   { href: '/marketplace', label: 'Marketplace' },
-  { href: '/providers', label: 'Providers' },
   { href: '/trust', label: 'Trust' },
   { href: '/docs', label: 'Docs' },
 ];

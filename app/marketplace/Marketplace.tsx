@@ -6,6 +6,7 @@ import { ChipIcon } from '@/components/icons';
 import { CantReach, Loading, SampleNote, Soon } from '@/components/Chrome';
 import { getOffers, offersPath, shortId, useApi, type ApiOffer, type ApiTrustClass, type OfferQuery } from '@/lib/api';
 import { MOCK } from '@/lib/config';
+import { usePublicConfig } from '@/lib/publicConfig';
 import { SAMPLE_OFFERS, type Sku, type Offer } from '@/lib/sample';
 import { press } from '@/lib/ui';
 
@@ -25,22 +26,27 @@ export function Marketplace() {
   const set = (patch: Partial<typeof DEFAULTS>) => setF((x) => ({ ...x, ...patch }));
   const maxPrice = toPrice(f.pricePos);
 
+  // Only the tiers the API has open (GET /v1/config) are shown; for the launch that is aggregated alone.
+  const { tierOpen } = usePublicConfig();
+  const bondedOpen = tierOpen('bonded_attested');
+  const confidentialOpen = tierOpen('confidential');
+  const bondedOn = f.bonded && bondedOpen;
   // Live: the API filters by sku, exact GPU count, region, one trust class and max price (incl. fee).
-  const trust: ApiTrustClass | '' = f.aggregated && !f.bonded ? 'aggregated' : f.bonded && !f.aggregated ? 'bonded_attested' : '';
+  const trust: ApiTrustClass | '' = f.aggregated && !bondedOn ? 'aggregated' : bondedOn && !f.aggregated ? 'bonded_attested' : '';
   const q: OfferQuery = { sku: f.sku, gpus: f.gpus, trust_class: trust || undefined, region: f.region || undefined, max_usd_per_hour: maxPrice.toFixed(2), limit: 50 };
-  const live = useApi(MOCK || (!f.aggregated && !f.bonded) ? null : offersPath(q), () => getOffers(q), 250);
+  const live = useApi(MOCK || (!f.aggregated && !bondedOn) ? null : offersPath(q), () => getOffers(q), 250);
   const [seenRegions, setSeenRegions] = useState<string[]>([]);
-  const liveRows: Offer[] = (live.data ?? []).filter((o) => o.trust_class !== 'confidential').map(fromApi);
+  const liveRows: Offer[] = (live.data ?? []).filter((o) => tierOpen(o.trust_class)).map(fromApi);
   useEffect(() => {
     if (live.data?.length) setSeenRegions((r) => Array.from(new Set([...r, ...live.data!.map((o) => o.region)])).sort());
   }, [live.data]);
 
-  const all: Offer[] = MOCK ? SAMPLE_OFFERS : liveRows;
+  const all: Offer[] = MOCK ? SAMPLE_OFFERS.filter((o) => tierOpen(o.trust_class)) : liveRows;
   const sampleRegions = useMemo(() => Array.from(new Set(SAMPLE_OFFERS.map((o) => o.region))).sort(), []);
   const regions = MOCK ? sampleRegions : seenRegions;
   const shown = all
     .filter((o) => o.sku === f.sku)
-    .filter((o) => (o.trust_class === 'aggregated' && f.aggregated) || (o.trust_class === 'bonded_attested' && f.bonded))
+    .filter((o) => (o.trust_class === 'aggregated' && f.aggregated) || (o.trust_class === 'bonded_attested' && bondedOn))
     .filter((o) => !MOCK || Number(o.price_net_usdg_per_gpu_hour) <= maxPrice + 1e-9)
     .filter((o) => !f.region || o.region === f.region)
     .sort((a, b) => (f.sort === 'asc' ? 1 : -1) * (Number(a.price_net_usdg_per_gpu_hour) - Number(b.price_net_usdg_per_gpu_hour)));
@@ -84,6 +90,7 @@ export function Marketplace() {
                 </div>
                 <span className={`toggle${f.aggregated ? ' on' : ''}`} role="switch" aria-checked={f.aggregated} aria-label="aggregated" tabIndex={0} onClick={() => set({ aggregated: !f.aggregated })} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), set({ aggregated: !f.aggregated }))}></span>
               </div>
+              {bondedOpen && (
               <div className="trust-row">
                 <div>
                   <div className="t">bonded_attested</div>
@@ -91,13 +98,15 @@ export function Marketplace() {
                 </div>
                 <span className={`toggle${f.bonded ? ' on' : ''}`} role="switch" aria-checked={f.bonded} aria-label="bonded_attested" tabIndex={0} onClick={() => set({ bonded: !f.bonded })} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), set({ bonded: !f.bonded }))}></span>
               </div>
-              <div className="trust-row dim">
+              )}
+              {confidentialOpen && (
+              <div className="trust-row">
                 <div>
                   <div className="t">confidential</div>
-                  <div className="d">Not open yet</div>
+                  <div className="d">Confidential computing</div>
                 </div>
-                <span className="toggle dim" role="switch" aria-checked={false} aria-disabled="true" aria-label="confidential, not open yet"></span>
               </div>
+              )}
             </div>
             <div className="group">
               <span className="label">Max price · USDG / GPU-hr</span>
@@ -225,7 +234,7 @@ export function Marketplace() {
             {loading && <Loading text="Loading offers" />}
             {!failed && !loading && shown.length === 0 && (
               <div className="raised offer empty">
-                <span>{!f.aggregated && !f.bonded ? 'Turn on a trust class to see offers.' : `No ${f.sku} offers with ${f.gpus} GPU${f.gpus > 1 ? 's' : ''} match these filters right now. Try another GPU count, a higher max price or another region.`}</span>
+                <span>{!f.aggregated && !bondedOn ? 'Turn on a trust class to see offers.' : `No ${f.sku} offers with ${f.gpus} GPU${f.gpus > 1 ? 's' : ''} match these filters right now. Try another GPU count, a higher max price or another region.`}</span>
               </div>
             )}
           </div>
