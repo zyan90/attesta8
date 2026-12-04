@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { MOCK, PLACEHOLDER_LINKS } from '@/lib/config';
+import { MOCK, SOCIAL_LINKS } from '@/lib/config';
 import { Mark } from './icons';
 
 /** Bottom-corner note, e.g. "Sample data". Only rendered when sample data is on. */
@@ -55,8 +55,11 @@ export function Footer() {
       </span>
       <nav aria-label="Footer">
         <Link href="/docs">Docs</Link>
-        <a href={PLACEHOLDER_LINKS.github}>GitHub</a>
-        <a href={PLACEHOLDER_LINKS.x}>X</a>
+        <Link href="/trust">Trust</Link>
+        <Link href="/terms">Terms</Link>
+        <Link href="/privacy">Privacy</Link>
+        <a href={SOCIAL_LINKS.github}>GitHub</a>
+        <a href={SOCIAL_LINKS.x}>X</a>
       </nav>
     </footer>
   );
