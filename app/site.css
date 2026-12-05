@@ -105,6 +105,25 @@ button.wallet-chip {
   font-style: normal;
   color: var(--cream-3);
 }
+.footer-ca {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 12px;
+  padding: 6px 6px 6px 16px;
+  border-radius: 999px;
+  background: rgba(12, 10, 10, 0.72); /* stays legible over the pixel art behind the footer */
+}
+.footer-ca-label {
+  font-family: var(--mono);
+  letter-spacing: 0.08em;
+}
+.footer-ca-addr {
+  font-family: var(--mono);
+  color: var(--cream);
+  word-break: break-all;
+}
 
 /* ---------------------------------------------------------------- coming soon */
 .soon {
@@ -234,6 +253,13 @@ button.wallet-chip {
   }
   .site-footer nav {
     justify-content: center;
+  }
+  .footer-ca {
+    padding: 12px 14px;
+    border-radius: 16px;
+  }
+  .footer-ca-addr {
+    font-size: 11px;
   }
   .corner-note,
   .corner-note.left,
