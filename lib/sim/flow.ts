@@ -278,13 +278,14 @@ export async function* runSimulation(engine: SimEngine, input: SimInput): AsyncG
 
       if (breakIt === 'duplicate') {
         // the same createStream again: Stuntman refuses to open the same Bull stream twice
-        at('createStream', a.stream_key);
-        yield { type: 'step', step: 'createStream', status: 'running', streamKey: a.stream_key, detail: 'sending the same stream again' };
+        const again = `${a.stream_key} again`;
+        at('createStream', again);
+        yield { type: 'step', step: 'createStream', status: 'running', streamKey: again, detail: 'sending the same stream again' };
         await send(create);
         throw new SimError('the engine accepted a repeated stream');
       }
     }
-    checks.push(`attesta confirmed ${funded.length} streams from their StreamCreated events`);
+    checks.push(`attesta confirmed ${funded.length} streams from their stream created events`);
 
     // ---- extend by 15 minutes (the new fee stream is not funded in practice)
     at('extend');
