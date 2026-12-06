@@ -21,8 +21,7 @@ const PUBLIC = [
   ['POST', '/v1/quotes', 'A 60-second quote for a job'],
   ['GET', '/v1/providers/:id', 'One provider'],
   ['GET', '/v1/receipts/:id', 'A job receipt, public'],
-  ['GET', '/v1/credits/:wallet', 'Credits banked to a wallet after a failed provision or a failed interval'],
-  ['POST', '/v1/auth/challenge', 'Get the sign-in message for your wallet'],
+  ['POST', '/v1/auth/challenge', 'Get a message to sign: to sign in, or to approve loosening your spend policy'],
   ['POST', '/v1/auth/login', 'Send the signature, get an API key'],
 ];
 const SIGNED_IN = [
@@ -36,6 +35,7 @@ const SIGNED_IN = [
   ['POST', '/v1/jobs/:id/close', 'Stop and get unvested USDG back'],
   ['GET', '/v1/policy', 'Your spend policy'],
   ['PUT', '/v1/policy', 'Change your spend policy'],
+  ['GET', '/v1/credits', 'Your credits, banked after a failed provision or a failed interval'],
 ];
 
 // [tool, arguments, what it does] from src/mcp/server.ts.
@@ -188,7 +188,7 @@ POST ${BASE}/v1/spend/preview  {"action": "close", "job_id": "job_..."}
 POST ${BASE}/v1/jobs/job_.../close  {"preview_id": "pv_..."}
 
 GET ${BASE}/v1/receipts/job_...      → public receipt: streams, attestation, meters, panel votes
-GET ${BASE}/v1/credits/0xYourAgentWallet  → credits banked after a failed provision or a failed interval`}</div>
+GET ${BASE}/v1/credits               → your credits (signed in): banked after a failed provision or a failed interval`}</div>
         <p>
           Credits are also listed by the MCP tool <code>list_credits</code>.
         </p>
@@ -302,7 +302,7 @@ with Client("${BASE}") as c:
           </li>
         </ul>
         <p>
-          Read it with <code>GET /v1/policy</code> or <code>get_policy</code>; change it with <code>PUT /v1/policy</code> or <code>set_policy</code>. Tightening is instant. Loosening needs a fresh wallet signature: a new <code>/v1/auth/challenge</code>, signed, sent as <code>reauth: {'{'} nonce, signature {'}'}</code> on <code>PUT /v1/policy</code>, so <code>set_policy</code> over MCP can only tighten. The $1,000 job cap cannot be raised.
+          Read it with <code>GET /v1/policy</code> or <code>get_policy</code>; change it with <code>PUT /v1/policy</code> or <code>set_policy</code>. Tightening is instant. Loosening needs the wallet to approve exactly those changes: ask <code>POST /v1/auth/challenge</code> with <code>{'{'} "wallet": "0x...", "purpose": "loosen_policy", "changes": {'{'} "hourlyCapUsdg": "200" {'}'} {'}'}</code>, sign the message it returns (it lists the changes), and send the same changes with <code>reauth: {'{'} nonce, signature {'}'}</code> on <code>PUT /v1/policy</code>. A sign-in signature cannot loosen a policy, and an approval cannot be used to sign in. <code>set_policy</code> over MCP can only tighten. The $1,000 job cap cannot be raised.
         </p>
       </section>
 
