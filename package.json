@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
+    "check:sim": "node scripts/check-sim-isolation.mjs",
     "test:sim": "node --test lib/sim/*.test.ts"
   },
   "dependencies": {

@@ -20,6 +20,8 @@ jobs:
       - run: npm ci
       - name: Typecheck
         run: npm run typecheck
+      - name: Practice code stays off the real payment path
+        run: npm run check:sim
       - name: Build (mainnet)
         run: npm run build
         env:

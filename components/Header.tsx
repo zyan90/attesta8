@@ -11,6 +11,7 @@ const NAV = [
   { href: '/marketplace', label: 'Marketplace' },
   { href: '/trust', label: 'Trust' },
   { href: '/docs', label: 'Docs' },
+  { href: '/simulate', label: 'Simulate' },
 ];
 
 export function Header() {
