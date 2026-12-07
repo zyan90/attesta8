@@ -849,6 +849,9 @@
 .page-simulate .seg button:disabled {
   cursor: not-allowed;
 }
+.page-simulate .seg button:disabled:not(.on) {
+  opacity: 0.35;
+}
 .page-simulate .sim-hint {
   margin: 0;
 }

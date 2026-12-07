@@ -2,8 +2,11 @@
 
 // The practice run: pick a GPU and hours, then watch each step of a rental play out on the practice engine.
 // No wallet is connected: lib/sim makes a throwaway practice key in memory for each run.
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { API_BASE, MOCK } from '@/lib/config';
 import { createEngine, SIM_MOCK } from '@/lib/sim/engine';
+import { RECORDED_OFFER } from '@/lib/sim/fixtures';
+import { choicesFromOffers } from '@/lib/sim/offers';
 import { runSimulation, STEP_ORDER, type BreakIt, type SimEvent, type SimResult, type StepName } from '@/lib/sim/flow';
 
 const SKUS = ['H100', 'H200'];
@@ -62,6 +65,25 @@ function apply(rows: Row[], ev: SimEvent): Row[] {
   return next;
 }
 
+/** GPU counts on offer per SKU from Attesta's public offers list; null when it can't be read (then every choice stays open). */
+function useChoices(): Record<string, number[]> | null {
+  const [choices, setChoices] = useState<Record<string, number[]> | null>(SIM_MOCK ? choicesFromOffers([RECORDED_OFFER]) : null);
+  useEffect(() => {
+    if (SIM_MOCK || MOCK || !API_BASE) return;
+    let live = true;
+    fetch(`${API_BASE}/v1/offers`, { cache: 'no-store', signal: AbortSignal.timeout(15_000) })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((b: { offers?: unknown } | null) => {
+        if (live && b && Array.isArray(b.offers)) setChoices(choicesFromOffers(b.offers as Parameters<typeof choicesFromOffers>[0]));
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, []);
+  return choices;
+}
+
 export function Simulate() {
   const [sku, setSku] = useState('H100');
   const [gpus, setGpus] = useState(1);
@@ -72,6 +94,18 @@ export function Simulate() {
   const [failure, setFailure] = useState<{ message: string; detail: string; step: StepName } | null>(null);
   const [broke, setBroke] = useState<BreakIt>('none');
   const runId = useRef(0);
+  const choices = useChoices();
+  const onOffer = (s: string, n?: number) => !choices || (n === undefined ? (choices[s]?.length ?? 0) > 0 : (choices[s] ?? []).includes(n));
+  const available = onOffer(sku, gpus);
+
+  // when the offers list arrives, move off a choice nobody is offering
+  useEffect(() => {
+    if (!choices || (choices[sku] ?? []).includes(gpus)) return;
+    const s = SKUS.find((x) => (choices[x]?.length ?? 0) > 0);
+    if (!s) return;
+    setSku(s);
+    setGpus(choices[s].includes(gpus) ? gpus : choices[s][0]);
+  }, [choices]);
 
   async function run(breakIt: BreakIt) {
     const me = ++runId.current;
@@ -106,7 +140,10 @@ export function Simulate() {
           <span className="label">gpu</span>
           <div className="seg" role="radiogroup" aria-label="gpu">
             {SKUS.map((s) => (
-              <button key={s} type="button" role="radio" aria-checked={sku === s} className={sku === s ? 'on' : undefined} disabled={running} onClick={() => setSku(s)}>
+              <button key={s} type="button" role="radio" aria-checked={sku === s} className={sku === s ? 'on' : undefined} disabled={running || !onOffer(s)} onClick={() => {
+                  setSku(s);
+                  if (choices && !onOffer(s, gpus) && choices[s]?.length) setGpus(choices[s][0]);
+                }}>
                 {s.toLowerCase()}
               </button>
             ))}
@@ -116,7 +153,7 @@ export function Simulate() {
           <span className="label">gpus</span>
           <div className="seg" role="radiogroup" aria-label="number of gpus">
             {GPUS.map((n) => (
-              <button key={n} type="button" role="radio" aria-checked={gpus === n} className={gpus === n ? 'on' : undefined} disabled={running} onClick={() => setGpus(n)}>
+              <button key={n} type="button" role="radio" aria-checked={gpus === n} className={gpus === n ? 'on' : undefined} disabled={running || !onOffer(sku, n)} onClick={() => setGpus(n)}>
                 {n}
               </button>
             ))}
@@ -133,16 +170,18 @@ export function Simulate() {
           </div>
         </div>
       </div>
-      <p className="sim-hint body-sm">short runs are raised to the 10 usdg minimum job.</p>
+      <p className="sim-hint body-sm">
+        {choices && !SKUS.some((s) => onOffer(s)) ? 'no gpus on offer right now. try again later.' : 'short runs are raised to the 10 usdg minimum job. greyed out: not on offer right now.'}
+      </p>
 
       <div className="sim-actions">
-        <button type="button" className="btn btn-primary" disabled={running} onClick={() => run('none')}>
+        <button type="button" className="btn btn-primary" disabled={running || !available} onClick={() => run('none')}>
           {running ? 'running…' : started ? 'run again' : 'get a real quote and run'}
         </button>
         <div className="sim-break" aria-label="break it">
           <span className="label">break it</span>
           {BREAKS.map((b) => (
-            <button key={b.id} type="button" className={`sim-chip${broke === b.id ? ' on' : ''}`} disabled={running} onClick={() => run(b.id)}>
+            <button key={b.id} type="button" className={`sim-chip${broke === b.id ? ' on' : ''}`} disabled={running || !available} onClick={() => run(b.id)}>
               {b.label}
             </button>
           ))}

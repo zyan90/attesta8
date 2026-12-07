@@ -5,7 +5,7 @@
 // POST only: Next answers 405 for any other method.
 import { NextResponse } from 'next/server';
 import { checkEngineBase, checkWitnessEndpoint } from '@/lib/sim/hosts';
-import { checkRegisterBody, rateLimiter } from '@/lib/sim/register';
+import { checkRegisterBody, failureKind, fetchWithRetry, rateLimiter } from '@/lib/sim/register';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -42,20 +42,27 @@ export async function POST(req: Request) {
   }
   let res: Response;
   try {
-    res = await fetch(`${base}/api/witness/register`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', accept: 'application/json' },
-      body: JSON.stringify({ account: check.account, issued: check.issued, signature: check.signature }),
-      cache: 'no-store',
-      redirect: 'error',
-      signal: AbortSignal.timeout(15_000),
-    });
-  } catch {
+    // one more try if the connection drops before any answer; only the failure kind is logged, never the body
+    res = await fetchWithRetry(
+      () =>
+        fetch(`${base}/api/witness/register`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', accept: 'application/json' },
+          body: JSON.stringify({ account: check.account, issued: check.issued, signature: check.signature }),
+          cache: 'no-store',
+          redirect: 'error',
+          signal: AbortSignal.timeout(15_000),
+        }),
+      (kind) => console.warn(`simulate register: engine fetch failed (${kind}), retrying once`),
+    );
+  } catch (e) {
+    console.warn(`simulate register: engine fetch failed again (${failureKind(e)})`);
     return fail(502, 'unreachable', 'practice engine unreachable');
   }
   const out = (await res.json().catch(() => null)) as { endpoint?: unknown } | null;
   if (res.status === 429) return fail(429, 'rate_limited', 'practice engine is rate limiting sign-ups');
   if (!res.ok) {
+    console.warn(`simulate register: engine answered ${res.status}`);
     const status = res.status === 400 || res.status === 401 ? res.status : 502;
     return fail(status, 'engine_refused', `practice engine refused the sign-up (${res.status})`);
   }

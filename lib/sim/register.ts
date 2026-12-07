@@ -46,3 +46,25 @@ export function rateLimiter(limit: number, windowMs: number) {
     return h.n <= limit;
   };
 }
+
+/** What kind of network failure this was, for logs: the error name and its cause's code only, never a URL or body. */
+export function failureKind(e: unknown): string {
+  const err = e as { name?: unknown; cause?: { code?: unknown; name?: unknown } } | null;
+  const name = typeof err?.name === 'string' ? err.name : 'Error';
+  const cause = err?.cause && typeof err.cause === 'object' ? (typeof err.cause.code === 'string' ? err.cause.code : typeof err.cause.name === 'string' ? err.cause.name : '') : '';
+  return (cause ? `${name}/${cause}` : name).replace(/[^A-Za-z0-9_/.-]/g, '').slice(0, 60);
+}
+
+/**
+ * fetch, tried once more after a short pause if it throws before any answer (a dropped connection or a
+ * timeout). An HTTP answer, even an error, is never retried. onRetry gets the failure kind for logging.
+ */
+export async function fetchWithRetry(doFetch: () => Promise<Response>, onRetry: (kind: string) => void, pauseMs = 400): Promise<Response> {
+  try {
+    return await doFetch();
+  } catch (e) {
+    onRetry(failureKind(e));
+    await new Promise((r) => setTimeout(r, pauseMs));
+    return doFetch();
+  }
+}
