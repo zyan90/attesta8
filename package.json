@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "check:sim": "node scripts/check-sim-isolation.mjs",
+    "test:sim": "node --test lib/sim/*.test.ts"
   },
   "dependencies": {
     "@tanstack/react-query": "5.107.1",

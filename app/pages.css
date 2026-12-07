@@ -784,3 +784,267 @@
   color: var(--cream-3);
   font-size: 12px;
 }
+
+/* ---- /simulate (app/simulate): practice rental, lowercase, cream-outline frame */
+.page-simulate .label {
+  text-transform: none;
+  letter-spacing: 0.06em;
+}
+.page-simulate .sim-main {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 72px var(--s3) 120px;
+}
+.page-simulate .sim-practice {
+  margin-bottom: 22px;
+  text-transform: none;
+}
+.page-simulate .h-display {
+  max-width: 900px;
+}
+.page-simulate .subline {
+  margin: 20px 0 0;
+}
+.page-simulate .sim-frame {
+  width: min(760px, 100%);
+  margin-top: 40px;
+  padding: var(--s4);
+  display: grid;
+  gap: var(--s3);
+  text-align: left;
+  background: var(--card);
+  border: var(--b1) solid var(--cream-3);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-float);
+}
+.page-simulate .sim-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3);
+}
+.page-simulate .sim-group {
+  display: grid;
+  gap: var(--s2);
+}
+.page-simulate .seg button {
+  padding: 0 16px;
+  height: 36px;
+  border: 0;
+  background: none;
+  border-radius: var(--r-pill);
+  color: var(--cream-3);
+  font-size: 14px;
+  cursor: pointer;
+}
+.page-simulate .seg button.on {
+  background: var(--panel-2);
+  color: var(--cream);
+  font-weight: 600;
+  box-shadow: var(--sh-raised);
+}
+.page-simulate .seg button:disabled {
+  cursor: not-allowed;
+}
+.page-simulate .sim-hint {
+  margin: 0;
+}
+.page-simulate .sim-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3);
+}
+.page-simulate .sim-break {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+}
+.page-simulate .sim-chip {
+  height: 30px;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  border: var(--b1) dashed var(--cream-4);
+  background: none;
+  color: var(--cream-2);
+  font-size: var(--t-small);
+  cursor: pointer;
+}
+.page-simulate .sim-chip:hover,
+.page-simulate .sim-chip.on {
+  border-color: var(--red-soft);
+  color: #e8806f;
+}
+.page-simulate .sim-chip:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.page-simulate .sim-steps {
+  list-style: none;
+  margin: 0;
+  padding: var(--s2) var(--s3);
+  display: grid;
+  background: var(--inset);
+  border-radius: var(--r-md);
+  box-shadow: var(--sh-sunk);
+}
+.page-simulate .sim-step {
+  display: grid;
+  grid-template-columns: 18px minmax(110px, auto) 1fr;
+  align-items: center;
+  gap: 12px;
+  min-height: 38px;
+  border-bottom: var(--b1) solid var(--line);
+  font-size: 14.5px;
+}
+.page-simulate .sim-step:last-child {
+  border-bottom: 0;
+}
+.page-simulate .sim-mark {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1.5px dashed var(--cream-4);
+}
+.page-simulate .sim-step.running .sim-mark {
+  border: 1.5px solid var(--red);
+  animation: sim-pulse 1s ease-in-out infinite;
+}
+.page-simulate .sim-step.done .sim-mark {
+  border: 0;
+  background: var(--cream);
+}
+.page-simulate .sim-step.skipped .sim-mark {
+  border: 1.5px solid var(--cream-3);
+}
+.page-simulate .sim-step.failed .sim-mark {
+  border: 0;
+  background: var(--red);
+  box-shadow: 0 0 10px var(--red-soft);
+}
+.page-simulate .sim-step.pending {
+  color: var(--cream-3);
+}
+.page-simulate .sim-step.failed .sim-detail {
+  color: #e8806f;
+}
+.page-simulate .sim-name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  white-space: nowrap;
+}
+.page-simulate .sim-key {
+  font-size: 11px;
+  color: var(--cream-3);
+  border: var(--b1) solid var(--line-2);
+  border-radius: var(--r-pill);
+  padding: 1px 8px;
+}
+.page-simulate .sim-detail {
+  font-size: 12.5px;
+  color: var(--cream-2);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.page-simulate .sim-card {
+  display: grid;
+  gap: var(--s2);
+  padding: var(--s3) var(--s4);
+  border: var(--b1) solid var(--cream-4);
+  border-radius: var(--r-md);
+}
+.page-simulate .sim-failed {
+  border-color: var(--red-soft);
+}
+.page-simulate .sim-big {
+  font-family: var(--font-display);
+  font-size: var(--t-card);
+  font-weight: 600;
+}
+.page-simulate .sim-why {
+  margin: 0;
+  font-size: 12px;
+  color: var(--cream-3);
+  overflow-wrap: anywhere;
+}
+.page-simulate .sim-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--s2);
+  margin-bottom: var(--s2);
+}
+.page-simulate .sim-tiles .tile {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+}
+.page-simulate .sim-stream span {
+  color: var(--cream-3);
+}
+.page-simulate .sim-checks {
+  margin: 0 0 var(--s2);
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+  font-size: var(--t-small);
+  color: var(--cream-2);
+}
+.page-simulate .sim-card p {
+  margin: 0;
+}
+.page-simulate .sim-card a {
+  color: var(--cream);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.page-simulate .sim-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+.page-simulate .sim-foot .pill {
+  text-transform: lowercase;
+  letter-spacing: 0.6px;
+}
+@keyframes sim-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-simulate .sim-step.running .sim-mark {
+    animation: none;
+  }
+}
+@media (max-width: 640px) {
+  .page-simulate .sim-main {
+    padding: 44px 14px 96px;
+  }
+  .page-simulate .sim-frame {
+    padding: var(--s3);
+    border-radius: var(--r-md);
+  }
+  .page-simulate .sim-step {
+    grid-template-columns: 14px 1fr;
+    row-gap: 2px;
+    padding: 6px 0;
+  }
+  .page-simulate .sim-detail {
+    grid-column: 2;
+    text-align: left;
+  }
+  .page-simulate .sim-tiles {
+    grid-template-columns: 1fr;
+  }
+  .page-simulate .sim-actions .btn {
+    width: 100%;
+  }
+  .page-simulate .seg button {
+    padding: 0 12px;
+  }
+}

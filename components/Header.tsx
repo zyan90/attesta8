@@ -11,11 +11,14 @@ const NAV = [
   { href: '/marketplace', label: 'Marketplace' },
   { href: '/trust', label: 'Trust' },
   { href: '/docs', label: 'Docs' },
+  { href: '/simulate', label: 'Simulate' },
 ];
 
 export function Header() {
   const path = usePathname() ?? '/';
   const inside = path !== '/';
+  // /simulate is practice only: it never connects a wallet, so no wallet chip there
+  const practice = path === '/simulate' || path.startsWith('/simulate/');
   const on = (href: string) => path === href || (href === '/marketplace' && (path.startsWith('/book') || path.startsWith('/jobs')));
   return (
     <header className="site-header" style={{ position: 'relative', zIndex: 2 }}>
@@ -31,7 +34,7 @@ export function Header() {
         ))}
       </nav>
       {/* Sample mode shows the design's sample wallet on inner pages; live mode connects a real wallet. */}
-      {MOCK ? (
+      {practice ? null : MOCK ? (
         inside ? (
           <span className="wallet-chip">
             <span className="dot"></span>
