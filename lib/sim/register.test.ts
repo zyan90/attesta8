@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
-import { checkRegisterBody, rateLimiter, registerMessage } from './register.ts';
+import { checkRegisterBody, failureKind, fetchWithRetry, rateLimiter, registerMessage } from './register.ts';
 
 const signed = async (issued = new Date().toISOString()) => {
   const a = privateKeyToAccount(generatePrivateKey());
@@ -46,4 +46,34 @@ test('the rate limiter allows the limit per window, per key', () => {
   assert.equal(allow('a', 2), false);
   assert.equal(allow('b', 2), true);
   assert.equal(allow('a', 1001), true);
+});
+
+test('a fetch that throws is tried once more; an http answer is not retried', async () => {
+  let calls = 0;
+  const logged: string[] = [];
+  const flaky = async () => {
+    calls += 1;
+    if (calls === 1) throw Object.assign(new TypeError('fetch failed'), { cause: { code: 'ECONNRESET' } });
+    return new Response('{}', { status: 201 });
+  };
+  assert.equal((await fetchWithRetry(flaky, (k) => logged.push(k), 1)).status, 201);
+  assert.equal(calls, 2);
+  assert.deepEqual(logged, ['TypeError/ECONNRESET']);
+
+  calls = 0;
+  const refused = async () => (calls++, new Response('{}', { status: 503 }));
+  assert.equal((await fetchWithRetry(refused, () => {}, 1)).status, 503);
+  assert.equal(calls, 1);
+
+  const down = async () => {
+    throw new TypeError('fetch failed');
+  };
+  await assert.rejects(fetchWithRetry(down, () => {}, 1));
+});
+
+test('failure kinds carry no url or message text', () => {
+  const e = Object.assign(new TypeError('fetch failed for https://stuntmanhq.xyz/secret?x=1'), { cause: { code: 'ENOTFOUND' } });
+  assert.equal(failureKind(e), 'TypeError/ENOTFOUND');
+  assert.equal(failureKind(new DOMException('The operation timed out', 'TimeoutError')), 'TimeoutError');
+  assert.equal(failureKind(null), 'Error');
 });
