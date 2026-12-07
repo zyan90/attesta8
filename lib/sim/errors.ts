@@ -10,6 +10,11 @@ export type SimErrorKind =
   | 'unreachable'
   | 'rate_limited'
   | 'no_gpu'
+  | 'policy'
+  | 'signin'
+  | 'funding_closed'
+  | 'stream_rejected'
+  | 'bad_engine'
   | 'other';
 
 export const SIM_MESSAGES: Record<SimErrorKind, string> = {
@@ -20,6 +25,11 @@ export const SIM_MESSAGES: Record<SimErrorKind, string> = {
   unreachable: 'engine unreachable',
   rate_limited: 'rate limited',
   no_gpu: 'no gpu available right now',
+  policy: 'policy refused',
+  signin: 'sign-in failed',
+  funding_closed: 'funding window closed',
+  stream_rejected: 'stream not accepted',
+  bad_engine: 'unexpected engine answer',
   other: 'something went wrong',
 };
 
@@ -45,6 +55,13 @@ export function classify(e: unknown): SimErrorKind {
   if (code === 'stream_reused' || code === 'already_funded' || /repeats take|same bull stream|stream id already used/.test(text)) return 'duplicate_stream';
   if (code === 'inventory_unavailable' || /no matching offer/.test(text)) return 'no_gpu';
   if (/insufficient funds for gas|out of practice eth/.test(text)) return 'low_eth';
+  // spend preview refusals (Attesta's default policy and job limits)
+  if (code === 'policy_denied' || code === 'below_min_job' || code === 'job_cap_exceeded' || /^(policy_denied|below_min_job|job_cap_exceeded):/.test(text)) return 'policy';
+  // sign-up and sign-in: the proxy's engine_refused, the practice API's challenge and key checks
+  if (['bad_signature', 'challenge_expired', 'not_practice_wallet', 'practice_key_required', 'engine_refused', 'bad_wallet'].includes(code)) return 'signin';
+  if (code === 'funding_deadline_passed' || code === 'preview_expired') return 'funding_closed';
+  if (['stream_not_found', 'stream_mismatch', 'unknown_stream', 'bad_stream_id'].includes(code) || /no streamcreated event/.test(text)) return 'stream_rejected';
+  if (code === 'bad_engine_answer' || /returned (no|a bad|an unexpected) endpoint|endpoint on another host/.test(text)) return 'bad_engine';
   // The exact USDG revert text depends on the token contract: match the common balance errors.
   if (/transfer amount exceeds balance|erc20insufficientbalance|insufficient balance|exceeds balance/.test(text)) return 'no_usdg';
   if (status === 429 || code === 'rate_limited' || /rate limit|too many requests|busy with another take/.test(text)) return 'rate_limited';
