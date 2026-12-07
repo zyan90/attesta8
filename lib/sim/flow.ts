@@ -9,6 +9,7 @@ import { checkSimStep, type SimStep } from './calldata.ts';
 import { rpcCall, type SimEngine } from './engine.ts';
 import { classify, simMessage, SimError, type SimErrorKind } from './errors.ts';
 import { fitHours } from './hours.ts';
+import { pickOffer } from './offers.ts';
 
 export type StepName = 'register' | 'quote' | 'fund' | 'signin' | 'launch' | 'approve' | 'createStream' | 'funded' | 'extend' | 'close';
 export const STEP_ORDER: StepName[] = ['register', 'quote', 'fund', 'signin', 'launch', 'approve', 'createStream', 'funded', 'extend', 'close'];
@@ -63,6 +64,9 @@ interface Quote {
   line_items: { totalUsdg: string; providerNetUsdg: string; attestaFeeUsdg: string };
 }
 interface Offer {
+  sku: string;
+  gpus: number;
+  trust_class?: string;
   price_usdg_per_gpu_hour: string;
 }
 interface JobView {
@@ -121,8 +125,9 @@ export async function* runSimulation(engine: SimEngine, input: SimInput): AsyncG
     // ---- quote: a real price from Attesta, at least the 10 USDG minimum job
     at('quote');
     yield { type: 'step', step: 'quote', status: 'running' };
-    const offers = await engine.attesta<{ offers: Offer[] }>(`/v1/offers?sku=${encodeURIComponent(input.sku)}`);
-    const price = offers.offers?.[0]?.price_usdg_per_gpu_hour;
+    const offers = await engine.attesta<{ offers: Offer[] }>(`/v1/offers?sku=${encodeURIComponent(input.sku)}&gpus=${input.gpus}`);
+    // the price of an offer Attesta can actually quote: same SKU, exactly this many GPUs
+    const price = pickOffer(offers.offers ?? [], input.sku, input.gpus)?.price_usdg_per_gpu_hour;
     if (!price) throw new SimError('no matching offer is available right now', 409, 'inventory_unavailable');
     const hours = fitHours(input.hours, price, input.gpus);
     if (hours === null) throw new SimError('no length fits the minimum job', 400, 'below_min_job');

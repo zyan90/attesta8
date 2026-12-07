@@ -183,11 +183,13 @@ export class MockEngine implements SimEngine {
     const ok = (v: unknown) => v as T;
     const [p, query = ''] = path.split('?');
     if (method === 'GET' && p === '/v1/offers') {
-      const sku = new URLSearchParams(query).get('sku');
-      return ok({ offers: !sku || sku === 'H100' ? [RECORDED_OFFER] : [] });
+      const q = new URLSearchParams(query);
+      const sku = q.get('sku');
+      const gpus = q.get('gpus');
+      return ok({ offers: (!sku || sku === 'H100') && (!gpus || gpus === '1') ? [RECORDED_OFFER] : [] });
     }
     if (method === 'POST' && p === '/v1/quotes') {
-      if (body.sku !== 'H100') fail(409, 'inventory_unavailable', 'no matching offer is available right now');
+      if (body.sku !== 'H100' || Number(body.gpus ?? 1) !== 1) fail(409, 'inventory_unavailable', 'no matching offer is available right now');
       const gpus = Number(body.gpus ?? 1);
       const hours = Number(body.hours);
       const intervals = Math.round(hours * 4);
