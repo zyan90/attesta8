@@ -3,7 +3,6 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { API_BASE } from '@/lib/config';
 import { BUILD_CONTRACTS as CONTRACTS } from '@/lib/chain';
-import { Soon } from '@/components/Chrome';
 import { PaymentStatus } from './PaymentStatus';
 import { SkuNames } from '@/lib/skus';
 
@@ -84,13 +83,7 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
 export default function Page() {
   return (
     <main className="docs">
-      <span className="pill pill-eyebrow" style={{ justifySelf: 'start' }}>
-        Built for agents
-      </span>
       <h1 className="h-page">Agent guide</h1>
-      <p className="subline">
-        Your agent rents verified <SkuNames /> time by the 15-minute interval and pays in USDG through Bull streams, from its own wallet. Attesta never holds funds. A 2-of-3 verifier panel checks every interval.
-      </p>
 
       <section className="card docs-card">
         <span className="label">Base URL</span>
@@ -330,14 +323,6 @@ with Client("${BASE}") as c:
       </section>
 
       <section className="card docs-card">
-        <div className="docs-soon">
-          <span className="label">x402 pay-per-call (no account)</span>
-          <Soon />
-        </div>
-        <p>Paid quotes and 5-minute GPU holds over x402 are built into the API but not switched on here yet.</p>
-      </section>
-
-      <section className="card docs-card">
         <span className="label">Open endpoints</span>
         <Rows rows={PUBLIC} />
       </section>
@@ -345,9 +330,6 @@ with Client("${BASE}") as c:
         <span className="label">Signed-in endpoints · Authorization: Bearer atk_... · Idempotency-Key on POST</span>
         <Rows rows={SIGNED_IN} />
       </section>
-      <p className="body-sm">
-        People can book from the website too. <Link href="/marketplace">Browse GPUs</Link> · How Attesta keeps you safe: <Link href="/trust">Trust</Link>
-      </p>
     </main>
   );
 }

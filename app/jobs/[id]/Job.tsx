@@ -96,7 +96,6 @@ export function Job({ id }: { id: string }) {
                     {j.exposure}
                     <small>USDG</small>
                   </div>
-                  <div className="hint">one interval at most</div>
                 </div>
               </div>
             </section>
@@ -108,7 +107,6 @@ export function Job({ id }: { id: string }) {
                   <span className="toggle on" role="img" aria-label="Running"></span>
                   <div>
                     <div className="t">Running</div>
-                    <p>Pauses on its own within 15 s if a check fails or the panel drops below 2 of 3.</p>
                   </div>
                 </div>
               </section>
@@ -124,8 +122,7 @@ export function Job({ id }: { id: string }) {
 
             <section className="card usage">
               <div className="usage-head">
-                <span className="label">Metered usage · GPU util per minute · interval 3 in red</span>
-                <span>from provider meter, checked by panel</span>
+                <span className="label">Metered usage · GPU util per minute</span>
               </div>
               <div className="bars" aria-hidden="true">
                 {j.usage.map((h, i) => (

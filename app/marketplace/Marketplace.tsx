@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { ChipIcon } from '@/components/icons';
-import { CantReach, Loading, SampleNote, Soon } from '@/components/Chrome';
+import { CantReach, Loading, SampleNote } from '@/components/Chrome';
 import { getOffers, offersPath, shortId, useApi, type ApiOffer, type ApiTrustClass, type OfferQuery } from '@/lib/api';
 import { MOCK } from '@/lib/config';
 import { usePublicConfig } from '@/lib/publicConfig';
@@ -35,7 +35,8 @@ export function Marketplace() {
   }, [skus, f.sku]);
 
   // Only the tiers the API has open (GET /v1/config) are shown; for the launch that is aggregated alone.
-  const { tierOpen } = usePublicConfig();
+  const { tierOpen, config } = usePublicConfig();
+  const caps = config?.caps;
   const bondedOpen = tierOpen('bonded_attested');
   const confidentialOpen = tierOpen('confidential');
   const bondedOn = f.bonded && bondedOpen;
@@ -60,11 +61,8 @@ export function Marketplace() {
     .sort((a, b) => (f.sort === 'asc' ? 1 : -1) * (Number(a.price_net_usdg_per_gpu_hour) - Number(b.price_net_usdg_per_gpu_hour)));
   const firstOpen = shown.findIndex((o) => o.available);
 
-  // The real API query for the same filters. GET /v1/offers takes one trust_class, so it is only
-  // added when exactly one class is selected.
   const failed = !MOCK && live.error;
   const loading = !MOCK && live.loading && !live.data;
-  const query = [`GET /v1/offers?sku=${f.sku}&gpus=${f.gpus}`, trust && `&trust_class=${trust}`, f.region && `&region=${f.region}`, `&max_usd_per_hour=${maxPrice.toFixed(2)}`].filter(Boolean).join('\n');
 
   return (
     <div className="pg-market">
@@ -158,18 +156,12 @@ export function Marketplace() {
               </label>
             </div>
           </section>
-          <section className="card api-card">
-            <span className="label">Same query over the API</span>
-            <div className="code">{query}</div>
-          </section>
         </aside>
 
         <main>
           <div className="main-head">
             <div>
               <h1 className="h-page">Marketplace</h1>
-              <p>{skuLabel(f.sku)} offers that match your filters. Prices are the provider&apos;s net per GPU-hour.</p>
-              {!MOCK && <p className="fine">The max price filter includes Attesta&apos;s fee.</p>}
             </div>
             <label className="select sort select-native">
               <span className="k">Sort</span>
@@ -221,7 +213,7 @@ export function Marketplace() {
                         {o.verifiers}
                       </>
                     ) : (
-                      <Soon />
+                      '—'
                     )}
                   </div>
                   {o.available ? (
@@ -240,19 +232,19 @@ export function Marketplace() {
             {loading && <Loading text="Loading offers" />}
             {!failed && !loading && shown.length === 0 && (
               <div className="raised offer empty">
-                <span>{!f.aggregated && !bondedOn ? 'Turn on a trust class to see offers.' : `No ${skuLabel(f.sku)} offers with ${f.gpus} GPU${f.gpus > 1 ? 's' : ''} match these filters right now. Try another GPU count, a higher max price or another region.`}</span>
+                <span>{!f.aggregated && !bondedOn ? 'Turn on a trust class.' : `No ${skuLabel(f.sku)} × ${f.gpus} offers.`}</span>
               </div>
             )}
           </div>
           <div className="sunk rules">
             <span>
-              <b>15-minute intervals</b> · pay as you go
+              Interval <b className="num">{caps ? `${caps.interval_seconds / 60} min` : '—'}</b>
             </span>
             <span>
-              <b>$10</b> minimum job
+              Min job <b className="num">{caps ? `${caps.min_job_usdg} USDG` : '—'}</b>
             </span>
             <span>
-              <b>$1,000</b> cap per job
+              Cap <b className="num">{caps ? `${Number(caps.max_job_usdg).toLocaleString('en-US')} USDG` : '—'}</b>
             </span>
             <span className="count">
               {MOCK ? `Showing ${shown.length} of ${all.length} offers` : failed || loading ? '' : `Showing ${shown.length} offer${shown.length === 1 ? '' : 's'}`}

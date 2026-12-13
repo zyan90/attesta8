@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import { ChipIcon, WalletIcon } from '@/components/icons';
 import { ConfirmSpend } from '@/components/ConfirmSpend';
-import { CantReach, SampleNote, Soon } from '@/components/Chrome';
+import { CantReach, SampleNote } from '@/components/Chrome';
 import { MOCK } from '@/lib/config';
 import { ApiError, createQuote, getOffers, launchJob, preview, shortId, useApi, type ApiPreview, type ApiTrustClass, type QuoteRequest } from '@/lib/api';
 import { CHAIN } from '@/lib/chain';
@@ -408,10 +408,10 @@ function Screen(props: {
               </div>
             </div>
 
+            {MOCK && (
             <div style={{ marginTop: 26 }}>
               <div className="lab">
                 <span className="label">Max spend</span>
-                {MOCK ? <span className="r">stops the job when reached</span> : <Soon />}
               </div>
               <label className="field">
                 <span>
@@ -423,10 +423,11 @@ function Screen(props: {
                 <span className="suffix">USDG</span>
               </label>
             </div>
+            )}
             <div className="note">
               <span className="dot red"></span>
               <span>
-                Jobs are capped at <b>$1,000</b> until Bull&apos;s contracts are audited. The minimum job is $10.
+                Job cap <b className="num">$1,000</b> · minimum <b className="num">$10</b>
               </span>
             </div>
           </section>
@@ -478,36 +479,12 @@ function Screen(props: {
               </Link>
             )}
             {props.panel}
-            {blockText ? (
+            {blockText && (
               <p className="fineprint warn" role="alert">
                 {blockText}
               </p>
-            ) : (
-              <p className="fineprint">
-                Funds go into Bull streams, not to Attesta. Unused intervals{' '}
-                <br />
-                are refunded if you stop early. At most one interval is at risk.
-              </p>
             )}
           </section>
-        </div>
-
-        <div className="later">
-          <div className="card">
-            <div className="k">Step 2</div>
-            <h3>Fund via Bull</h3>
-            <p>Sign one approval. Bull opens a stream per interval plus one fee stream, all paid to the provider and Attesta directly.</p>
-          </div>
-          <div className="card">
-            <div className="k">Step 3</div>
-            <h3>Verify</h3>
-            <p>The 2-of-3 verifier panel checks the GPUs before the first interval is released. Attesta holds one seat.</p>
-          </div>
-          <div className="card">
-            <div className="k">Step 4</div>
-            <h3>Running</h3>
-            <p>Settles every 15 minutes. If a check fails or the panel drops below 2 of 3, the stream pauses within 15 seconds.</p>
-          </div>
         </div>
       </div>
       <SampleNote />

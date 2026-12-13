@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { BUILD_CONTRACTS as CONTRACTS, robinhood } from '@/lib/chain';
 import { PaymentStatus } from '../docs/PaymentStatus';
 
@@ -41,13 +40,7 @@ const FAILURE = [
 export default function Page() {
   return (
     <main className="docs trust">
-      <span className="pill pill-eyebrow" style={{ justifySelf: 'start' }}>
-        How Attesta keeps you safe
-      </span>
       <h1 className="h-page">Trust</h1>
-      <p className="subline">
-        Attesta never holds your funds. Your USDG goes from your own wallet into Bull streams, one 15-minute interval at a time, and each interval is paid only after a 2-of-3 verifier panel checks the GPUs.
-      </p>
 
       <section className="card docs-card">
         <span className="label">Live status</span>
@@ -83,7 +76,6 @@ export default function Page() {
             <li key={s}>{s}</li>
           ))}
         </ol>
-        <p>At most one interval, the one in progress, is ever at risk.</p>
       </section>
 
       <section className="card docs-card">
@@ -126,10 +118,6 @@ export default function Page() {
           <li>Both on {robinhood.name} (chain {robinhood.id}). Attesta re-checks Bull&apos;s published contracts before every release.</li>
         </ul>
       </section>
-
-      <p className="body-sm">
-        Building an agent? Read the <Link href="/docs">Agent guide</Link>. Ready to rent? <Link href="/marketplace">Browse GPUs</Link>
-      </p>
     </main>
   );
 }

@@ -46,11 +46,6 @@ export function Loading({ text = 'Loading' }: { text?: string }) {
   );
 }
 
-/** Small "Coming soon" tag for parts of a page that have no API endpoint yet. */
-export function Soon() {
-  return <span className="pill pill-dim soon-tag">Coming soon</span>;
-}
-
 export function Footer() {
   return (
     <footer className="site-footer">
@@ -81,15 +76,11 @@ export function ComingSoon({ title, text }: { title: string; text: string }) {
   return (
     <main className="soon">
       <section className="card soon-card">
-        <span className="pill pill-red">Coming soon</span>
         <h1 className="h-page">{title}</h1>
         <p className="subline">{text}</p>
         <div className="soon-cta">
           <Link className="btn btn-primary" href="/marketplace">
             Browse GPUs
-          </Link>
-          <Link className="btn" href="/docs">
-            Read the docs
           </Link>
         </div>
       </section>
