@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Mark } from './icons';
 import { WalletChip } from './WalletChip';
-import { MOCK } from '@/lib/config';
+import { MOCK, VERIFIER_URL } from '@/lib/config';
 import { SAMPLE_WALLET } from '@/lib/sample';
 
 const NAV = [
@@ -32,6 +32,12 @@ export function Header() {
             {n.label}
           </Link>
         ))}
+        {/* the onchain verifier's own site (separate, open source); shown once its address is configured */}
+        {VERIFIER_URL ? (
+          <a href={VERIFIER_URL} target="_blank" rel="noreferrer">
+            Verifier
+          </a>
+        ) : null}
       </nav>
       {/* Sample mode shows the design's sample wallet on inner pages; live mode connects a real wallet. */}
       {practice ? null : MOCK ? (
