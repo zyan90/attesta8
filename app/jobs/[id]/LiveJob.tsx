@@ -4,8 +4,9 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { CantReach, Loading, Soon } from '@/components/Chrome';
 import { ConfirmSpend } from '@/components/ConfirmSpend';
-import { API_BASE } from '@/lib/config';
-import { ApiError, closeJob, extendJob, getJob, preview, useApi, type ApiJob, type ApiPreview } from '@/lib/api';
+import { API_BASE, VERIFIER_URL } from '@/lib/config';
+import { ApiError, closeJob, commitJobVerifier, extendJob, getJob, getJobVerifier, preview, useApi, type ApiJob, type ApiPreview } from '@/lib/api';
+import { buyerSignable, verdictUrl, verifierLine } from '@/lib/verifier';
 import { cancelPending, fundPending } from '@/lib/fund';
 import { useSession } from '@/lib/session';
 
@@ -38,6 +39,8 @@ export function LiveJob({ id }: { id: string }) {
     return () => clearInterval(t);
   }, []);
   const job = useApi(s.apiKey ? `job:${id}:${s.apiKey}:${tick}` : null, () => getJob(s.apiKey!, id));
+  // the onchain verifier's record (log-only); a failure or an API without the link just hides the card
+  const ver = useApi(s.apiKey ? `jobver:${id}:${s.apiKey}:${Math.floor(tick / 4)}` : null, () => getJobVerifier(s.apiKey!, id).catch(() => null));
   const [act, setAct] = useState<{ stage: 'idle' | 'confirm' | 'working'; kind?: 'extend' | 'close'; pv?: ApiPreview; note?: string; error?: string }>({ stage: 'idle' });
   // funding that did not finish on the booking page (the job exists; Fund now continues it)
   useEffect(() => {
@@ -340,10 +343,65 @@ export function LiveJob({ id }: { id: string }) {
               Public receipt
             </a>
           )}
+          <VerifierCard v={ver.data ?? null} buyer={j.buyer} apiKey={s.apiKey} jobId={id} onDone={ver.reload} />
         </aside>
       </div>
       <div className="corner-note left">Times in UTC</div>
     </Shell>
+  );
+}
+
+/** The onchain verifier's record of this rental. Log-only: it never changes billing, pauses or refunds. */
+function VerifierCard({ v, buyer, apiKey, jobId, onDone }: { v: Parameters<typeof verifierLine>[0]; buyer: string; apiKey: string | null; jobId: string; onDone: () => void }) {
+  const line = verifierLine(v);
+  const sign = buyerSignable(v);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  if (!line.show) return null;
+  const doSign = async () => {
+    setBusy(true);
+    setErr('');
+    try {
+      const { signBuyerReport } = await import('@/lib/verifierSign');
+      const signature = await signBuyerReport(v!.buyer_report!.typed_data, buyer);
+      await commitJobVerifier(apiKey!, jobId, signature);
+      onDone();
+    } catch (e) {
+      setErr((e as Error)?.message?.split('\n')[0] || 'Signing did not finish.');
+    } finally {
+      setBusy(false);
+    }
+  };
+  const href = verdictUrl(VERIFIER_URL, v?.job_key);
+  const color = line.tone === 'ok' ? '#7bd88f' : line.tone === 'bad' ? 'var(--red-2)' : line.tone === 'warn' ? '#e8b04b' : undefined;
+  return (
+    <div style={{ marginTop: 30 }}>
+      <div className="panel-head">
+        <span className="label">Onchain verifier</span>
+        <span className="pill" style={{ height: 26, fontSize: 10.5, ...(color ? { color, borderColor: color } : {}) }}>
+          {line.status}
+        </span>
+      </div>
+      <p style={{ fontSize: 13, opacity: 0.8, margin: '10px 0 0' }}>{line.detail}</p>
+      <p style={{ fontSize: 12, opacity: 0.6, margin: '6px 0 0' }}>For information only: it does not change what you pay.</p>
+      {sign.state !== 'none' && <p style={{ fontSize: 13, margin: '10px 0 0' }}>Your usage report: {sign.state}.</p>}
+      {sign.can && apiKey && (
+        <>
+          <p style={{ fontSize: 13, margin: '10px 0 0' }}>
+            Sign your usage report{sign.deadline ? ` before ${sign.deadline.slice(11, 16)} UTC` : ''} so the verifier can compare it with the provider&apos;s. It is a signature only: no transaction, no gas.
+          </p>
+          <button className="btn btn-sm" style={{ marginTop: 10 }} disabled={busy} onClick={doSign}>
+            {busy ? 'Signing…' : 'Sign your usage report'}
+          </button>
+        </>
+      )}
+      {err && <p style={{ fontSize: 12, color: 'var(--red-2)', margin: '8px 0 0' }}>{err}</p>}
+      {href && (
+        <a className="btn btn-sm" style={{ marginTop: 14 }} href={href} target="_blank" rel="noreferrer">
+          Check on the verifier
+        </a>
+      )}
+    </div>
   );
 }
 

@@ -1,6 +1,10 @@
 // Public settings, read at build time from NEXT_PUBLIC_* variables. Never put secrets here.
+import { safeSiteUrl } from './verifier';
+
 export const MOCK = process.env.NEXT_PUBLIC_API_MOCK === 'true';
 export const API_BASE = (process.env.NEXT_PUBLIC_API_BASE ?? '').replace(/\/+$/, '');
+// The onchain verifier's public site (zyan90/attesta-verifier apps/site); the Verifier link is hidden while empty.
+export const VERIFIER_URL = safeSiteUrl(process.env.NEXT_PUBLIC_VERIFIER_URL);
 
 // Footer social links. These must be confirmed as Attesta's own, owned accounts before launch.
 export const SOCIAL_LINKS = {

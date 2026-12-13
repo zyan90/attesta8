@@ -24,6 +24,8 @@ jobs:
         run: npm run check:sim
       - name: Practice flow unit tests
         run: npm run test:sim
+      - name: Verifier card unit tests
+        run: npm run test:verifier
       - name: Build (mainnet)
         run: npm run build
         env:

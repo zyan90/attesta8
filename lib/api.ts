@@ -3,6 +3,7 @@
 // Attesta API client. Only endpoints that exist in zyan90/attesta (src/api/server.ts) are used:
 //   GET  /v1/offers   listings
 //   POST /v1/quotes   prices, fees and intervals for a booking
+import type { ApiVerifierLink } from './verifier';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { API_BASE } from './config';
 import type { Sku } from './sample';
@@ -205,6 +206,11 @@ export const confirmFunded = (key: string, id: string, stream_key: string, strea
 export const extendJob = (key: string, id: string, preview_id: string, extra_hours: number) =>
   request<ApiJob>('POST', `/v1/jobs/${encodeURIComponent(id)}/extend`, { preview_id, extra_hours }, { key, idem: true });
 export const closeJob = (key: string, id: string, preview_id: string) => request<ApiJob>('POST', `/v1/jobs/${encodeURIComponent(id)}/close`, { preview_id }, { key, idem: true });
+/** The onchain verifier's log-only record of the job; an API without the link answers 404 (shown as nothing). */
+export const getJobVerifier = (key: string, id: string) =>
+  request<{ job_id: string; verifier: ApiVerifierLink }>('GET', `/v1/jobs/${encodeURIComponent(id)}/verifier`, undefined, { key }).then((r) => r.verifier);
+/** Sends the buyer's signed usage report; Attesta relays it to the verifier (no gas for the buyer). */
+export const commitJobVerifier = (key: string, id: string, signature: string) => request<{ status: string; reveal_after: string }>('POST', `/v1/jobs/${encodeURIComponent(id)}/verifier/commit`, { signature }, { key });
 
 // ---------------------------------------------------------------- simulated Bull (only when the API runs BULL_MODE=fake)
 export const devSendStream = (steps: BullStep[]) => request<{ stream_id: string; tx_hashes: string[] }>('POST', '/dev/wallet/send-stream', { steps });
