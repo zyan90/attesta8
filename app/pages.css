@@ -355,7 +355,7 @@
   font-size: 17px;
 }
 
-/* tagline bottom left, chain id bottom right */
+/* tagline bottom left */
 .hero-foot {
   position: absolute;
   left: var(--gx);
@@ -382,31 +382,12 @@
   letter-spacing: -0.02em;
   color: var(--wtx);
 }
-.chain {
-  display: grid;
-  justify-items: end;
-  color: var(--wtx);
-}
-.chain-globe {
-  width: clamp(56px, 5vw, 88px);
-  height: auto;
-  margin-right: 8px;
-}
-.chain-id {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: clamp(88px, 9vw, 150px);
-  line-height: 0.85;
-  letter-spacing: -0.04em;
-}
-.chain span {
-  margin-top: 14px;
-  font-weight: 500;
-  font-size: 18px;
-}
 
 /* under 1280px the foot leaves the window's sides and sits below it */
 @media (max-width: 1279px) {
+  .tagline {
+    max-width: 14em;
+  }
   .has-mbd > .hero-foot {
     position: relative;
     left: auto;
@@ -471,9 +452,6 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 32px;
-  }
-  .chain {
-    justify-items: start;
   }
 }
 

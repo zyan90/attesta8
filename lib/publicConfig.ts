@@ -8,7 +8,7 @@
 // values. A compromised or misconfigured API can therefore never redirect a payment on its own.
 import { useEffect, useState } from 'react';
 import { isAddress, isAddressEqual, type Address } from 'viem';
-import { API_BASE, MOCK } from './config';
+import { API_BASE, API_HAS_CONFIG, MOCK } from './config';
 import { BUILD_CONTRACTS, CHAIN, type Contracts } from './chain';
 
 /** GET /v1/config (zyan90/attesta src/api/publicConfig.ts). Only the fields this site reads. */
@@ -57,7 +57,7 @@ let cached: Promise<PublicConfig | null> | null = null;
 
 /** GET /v1/config once per page load; null when there is no API (mock mode) or it cannot be reached. */
 export function fetchPublicConfig(f: typeof fetch = fetch): Promise<PublicConfig | null> {
-  if (MOCK || !API_BASE) return Promise.resolve(null);
+  if (MOCK || !API_BASE || !API_HAS_CONFIG) return Promise.resolve(null);
   cached ??= f(`${API_BASE}/v1/config`, { headers: { accept: 'application/json' } })
     .then(async (r) => (r.ok ? ((await r.json()) as PublicConfig) : null))
     .catch(() => null);

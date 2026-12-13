@@ -51,25 +51,6 @@ export default function Landing() {
 
       <div className="hero-foot">
         <p className="tagline">Signed verdicts for agents and compute networks</p>
-        <div className="chain">
-          <svg className="chain-globe" viewBox="0 0 48 48" aria-hidden="true">
-            <defs>
-              <clipPath id="globe-clip">
-                <circle cx="24" cy="24" r="22" />
-              </clipPath>
-            </defs>
-            <g clipPath="url(#globe-clip)">
-              <rect width="48" height="48" fill="var(--wrow)" />
-              {[4, 10, 16, 22, 28, 34, 40].map((y) => (
-                <rect key={y} y={y} width="48" height="3.4" fill="var(--brand-red)" />
-              ))}
-            </g>
-            <ellipse cx="24" cy="24" rx="9" ry="22" fill="none" stroke="var(--ink)" strokeWidth="1.6" />
-            <circle cx="24" cy="24" r="22" fill="none" stroke="var(--ink)" strokeWidth="1.8" />
-          </svg>
-          <b className="chain-id">{robinhood.id}</b>
-          <span>{robinhood.name}</span>
-        </div>
       </div>
     </div>
   );
