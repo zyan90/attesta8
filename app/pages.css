@@ -36,6 +36,22 @@
   font-size: 18px;
   box-shadow: 0 0 0 4px rgba(244, 238, 227, 0.22), 0 14px 34px rgba(12, 9, 9, 0.28);
 }
+.hero-alt {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-left: 22px;
+  padding: 0 4px;
+  color: var(--hero-text);
+  font-weight: 500;
+  font-size: 16px;
+  text-decoration: underline;
+  text-decoration-color: rgba(244, 238, 227, 0.45);
+  text-underline-offset: 5px;
+}
+.hero-alt:hover {
+  text-decoration-color: currentColor;
+}
 .rent-arrow {
   width: 52px;
   height: 52px;
@@ -200,9 +216,19 @@
   border: 0;
   background: var(--brand-red);
 }
+.hw-sku,
 .hw-price {
-  font-size: 15px;
+  white-space: nowrap;
+}
+.hw-price {
+  font-size: 14px;
   font-weight: 400;
+  color: var(--wtx2);
+}
+.hw-list li {
+  gap: 10px;
+  padding: 0 14px;
+  font-size: 16px;
 }
 .hw-main {
   padding: 30px 32px 80px;
@@ -239,6 +265,33 @@
 .hw-big span {
   font-size: 17px;
   color: var(--wtx2);
+}
+.hw-steps {
+  list-style: none;
+  margin: 22px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.hw-steps li {
+  padding-top: 12px;
+  border-top: 4px solid var(--brand-red);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--wtx);
+}
+.hw-steps li:last-child {
+  border-top-color: var(--seg);
+  color: var(--wtx2);
+}
+.hw-terms a {
+  font-weight: 500;
+  font-size: 17px;
+  color: var(--wtx);
+  text-decoration: underline;
+  text-decoration-color: var(--wline2);
+  text-underline-offset: 3px;
 }
 .hw-track {
   display: grid;
@@ -376,7 +429,7 @@
 }
 @media (max-width: 767px) {
   .pg-landing {
-    --hh: 54px;
+    --hh: 58px;
   }
   .pg-landing .hero .h-display {
     font-size: clamp(48px, 14.5vw, 96px);

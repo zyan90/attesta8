@@ -19,13 +19,14 @@ interface NavItem {
 }
 
 const NAV: NavItem[] = [
-  { href: '/marketplace', label: 'Marketplace', also: ['/book', '/jobs'] },
-  { href: '/simulate', label: 'Simulate' },
+  { href: '/verify', label: 'Verify' },
   { href: '/trust', label: 'Trust' },
   { href: '/docs', label: 'Docs' },
   { href: '/providers', label: 'Providers' },
+  { href: '/marketplace', label: 'Marketplace', also: ['/book', '/jobs'] },
+  { href: '/simulate', label: 'Simulate' },
   // the onchain verifier's own site (separate, open source); shown once its address is configured
-  ...(VERIFIER_URL ? [{ href: VERIFIER_URL, label: 'Verifier', external: true }] : []),
+  ...(VERIFIER_URL ? [{ href: VERIFIER_URL, label: 'Verifier app ↗', external: true }] : []),
 ];
 
 function NavLinks({ path, onPick }: { path: string; onPick?: () => void }) {
@@ -53,6 +54,18 @@ export function Header() {
   const [menu, setMenu] = useState(false);
   // a new page closes the phone menu
   useEffect(() => setMenu(false), [path]);
+  // while the menu is open the page under it does not scroll, and Escape closes it
+  useEffect(() => {
+    if (!menu) return;
+    const html = document.documentElement;
+    html.classList.add('menu-open');
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMenu(false);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      html.classList.remove('menu-open');
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [menu]);
   // /simulate is practice only: it never connects a wallet, so no wallet chip there
   const practice = path === '/simulate' || path.startsWith('/simulate/');
   return (

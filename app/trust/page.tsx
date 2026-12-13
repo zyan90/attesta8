@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { BUILD_CONTRACTS as CONTRACTS, robinhood } from '@/lib/chain';
+import Link from 'next/link';
 import { PaymentStatus } from '../docs/PaymentStatus';
+import { REGISTRY } from '@/lib/protocol';
 
 export const metadata: Metadata = { title: 'Attesta: Trust' };
 
@@ -115,7 +117,14 @@ export default function Page() {
               <code>{CONTRACTS.usdg}</code>
             </a>
           </li>
-          <li>Both on {robinhood.name} (chain {robinhood.id}). Attesta re-checks Bull&apos;s published contracts before every release.</li>
+          <li>
+            AttestaRegistry:{' '}
+            <a href={explorer(REGISTRY)} target="_blank" rel="noreferrer">
+              <code>{REGISTRY}</code>
+            </a>{' '}
+            (<Link href="/verify">Verify</Link>)
+          </li>
+          <li>All on {robinhood.name} (chain {robinhood.id}). Attesta re-checks Bull&apos;s published contracts before every release.</li>
         </ul>
       </section>
     </main>

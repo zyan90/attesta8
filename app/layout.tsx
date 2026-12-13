@@ -16,14 +16,15 @@ const body = Instrument_Sans({ subsets: ['latin'], weight: ['400', '500', '600',
 const mono = IBM_Plex_Mono({ subsets: ['latin'], weight: ['400', '500', '600'], variable: '--font-mono', display: 'swap', preload: false });
 
 export const metadata: Metadata = {
-  title: 'Attesta: verified GPU compute for agents',
-  description: 'Rent H100 and H200 GPUs by the 15-minute interval and pay in USDG through Bull streams on Robinhood Chain.',
+  title: 'Attesta: GPU verification onchain',
+  description: 'Hardware attestation, independent verifier seats and signed verdicts for GPUs and compute on Robinhood Chain.',
   icons: { icon: '/mark.svg' },
 };
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
+  viewportFit: 'cover',
   themeColor: [
     { media: '(prefers-color-scheme: light)', color: '#F4EEE3' },
     { media: '(prefers-color-scheme: dark)', color: '#0C0909' },

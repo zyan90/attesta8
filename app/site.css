@@ -86,7 +86,7 @@ button.btn {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 40px 56px 72px;
+  padding: 40px max(var(--gutter), env(safe-area-inset-right)) max(72px, env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left));
   font-size: 13px;
   color: var(--wtx3);
 }
@@ -158,7 +158,7 @@ button.btn {
   z-index: 1;
   max-width: 1000px;
   margin: 0 auto;
-  padding: 56px 24px 20px;
+  padding: clamp(32px, 5vw, 56px) var(--gutter) 20px;
   display: grid;
   gap: 22px;
 }
@@ -901,4 +901,157 @@ button.btn {
 /* holds the booking screen height while it renders in the browser (no layout shift) */
 .book-fallback {
   min-height: 100vh;
+}
+
+/* ---------------------------------------------------------------- verify (app/verify/page.tsx) */
+.v-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+.v-scroll {
+  overflow-x: auto;
+  margin: 8px -6px 0;
+  padding: 0 6px;
+}
+.v-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.v-table th,
+.v-table td {
+  padding: 13px 12px 13px 0;
+  border-top: 1px solid var(--wline);
+  text-align: left;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.v-table tr:first-child th,
+.v-table tr:first-child td {
+  border-top: 0;
+}
+.v-table th {
+  font-weight: 600;
+  color: var(--wtx);
+}
+.v-table td {
+  color: var(--wtx2);
+}
+.v-table td:last-child {
+  text-align: right;
+  padding-right: 0;
+}
+.v-table a,
+.v-addr {
+  color: var(--wtx);
+  text-decoration: underline;
+  text-decoration-color: var(--wline2);
+  text-underline-offset: 3px;
+}
+.v-flow {
+  list-style: none;
+  margin: 12px 0 18px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  counter-reset: v;
+}
+.v-flow li {
+  counter-increment: v;
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--wrow);
+  border: 1px solid var(--wline);
+  font-size: 13.5px;
+  color: var(--wtx2);
+}
+.v-flow b {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 24px;
+  color: var(--wtx);
+}
+.v-flow b::before {
+  content: counter(v) ' ';
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--brand-red);
+  vertical-align: 0.4em;
+}
+.v-tokens {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.v-tokens p {
+  margin: 8px 0 0;
+  color: var(--wtx2);
+}
+.v-h {
+  margin: 6px 0 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(26px, 3vw, 34px);
+  line-height: 1.05;
+}
+.v-addr {
+  display: inline-block;
+  margin-top: 12px;
+  font-size: 13px;
+}
+.v-sdk {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+}
+.v-sdk li {
+  display: grid;
+  grid-template-columns: minmax(150px, 0.4fr) minmax(0, 1fr);
+  gap: 4px 16px;
+  padding: 11px 0;
+  border-top: 1px solid var(--wline);
+  font-size: 14px;
+  color: var(--wtx2);
+}
+.v-sdk li:first-child {
+  border-top: 0;
+}
+.v-sdk code {
+  color: var(--wtx);
+}
+.v-more {
+  margin: 14px 0 0;
+  font-size: 14px;
+  color: var(--wtx2);
+}
+.v-more a {
+  color: var(--wtx);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 900px) {
+  .v-flow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .v-flow,
+  .v-tokens {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .v-sdk li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .v-table td:nth-child(2) {
+    display: none;
+  }
 }
