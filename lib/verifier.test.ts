@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { safeSiteUrl, verdictUrl, verifierLine } from './verifier.ts';
+import { buyerSignable, safeSiteUrl, verdictUrl, verifierLine } from './verifier.ts';
 
 const KEY = `0x${'ab'.repeat(32)}`;
 
@@ -37,4 +37,13 @@ test('only http(s) site addresses are used', () => {
   assert.equal(safeSiteUrl('javascript:alert(1)'), '');
   assert.equal(safeSiteUrl(''), '');
   assert.equal(safeSiteUrl(undefined), '');
+});
+
+test('the buyer can sign only a closed job with a report ready and none committed', () => {
+  const td = { domain: { chainId: 4663 } };
+  assert.equal(buyerSignable({ status: 'closed', commit_deadline: 'T', buyer_report: { state: 'none', typed_data: td } }).can, true);
+  assert.equal(buyerSignable({ status: 'closed', buyer_report: { state: 'committed' } }).can, false);
+  assert.equal(buyerSignable({ status: 'registered', buyer_report: { state: 'none', typed_data: td } }).can, false);
+  assert.equal(buyerSignable({ status: 'closed', buyer_report: { state: 'none', observed: false } }).can, false);
+  assert.equal(buyerSignable(null).can, false);
 });

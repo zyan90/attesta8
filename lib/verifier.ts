@@ -11,6 +11,18 @@ export interface ApiVerifierLink {
   verdict?: 'match' | 'insufficient_evidence' | 'mismatch' | string;
   verdict_at?: string;
   mode?: 'log_only';
+  /** ISO time: reports must be signed before it */
+  commit_deadline?: string;
+  /** whether each side's usage report has been committed or revealed */
+  reports?: { provider: string; buyer: string };
+  buyer_report?: { state: 'none' | 'committed' | 'revealed'; observed?: boolean; report?: Record<string, unknown>; typed_data?: any };
+}
+
+/** Whether the buyer can sign its usage report now, and until when. */
+export function buyerSignable(v: ApiVerifierLink | null | undefined): { can: boolean; deadline?: string; state: string } {
+  const b = v?.buyer_report;
+  if (!v || !b) return { can: false, state: 'none' };
+  return { can: v.status === 'closed' && b.state === 'none' && Boolean(b.typed_data), ...(v.commit_deadline ? { deadline: v.commit_deadline } : {}), state: b.state };
 }
 
 export interface VerifierLine {
@@ -33,7 +45,7 @@ export function verifierLine(v: ApiVerifierLink | null | undefined): VerifierLin
     case 'registered':
       return { show: true, status: 'Registered', detail: 'This rental is recorded on the onchain verifier. It is checked after it ends.', tone: 'muted' };
     case 'closed':
-      return { show: true, status: 'Waiting for the verdict', detail: 'The rental ended. The verifier judges it from the usage reports.', tone: 'muted' };
+      return { show: true, status: 'Waiting for the verdict', detail: "The rental ended. The verifier compares your usage report with the provider's.", tone: 'muted' };
     case 'judged': {
       const w = VERDICT_WORDS[v.verdict ?? ''] ?? { status: v.verdict ?? 'Judged', tone: 'muted' as const };
       return { show: true, status: w.status, detail: 'Anyone can recompute this verdict from the chain.', tone: w.tone };
