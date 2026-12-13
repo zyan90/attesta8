@@ -15,7 +15,6 @@ export function Job({ id }: { id: string }) {
 
   return (
     <div className="pg-job">
-      <div className="glow-soft" aria-hidden="true"></div>
       <div className="wrap">
         <div className="job-top">
           <h1 className="h-page">Job {j.id}</h1>
@@ -67,7 +66,7 @@ export function Job({ id }: { id: string }) {
                     {j.gpuUtil}
                     <small>%</small>
                   </div>
-                  <svg width="120" height="20" viewBox="0 0 120 20" fill="none" stroke="#F4EEE3" strokeOpacity=".8" strokeWidth="1" aria-hidden="true">
+                  <svg width="120" height="20" viewBox="0 0 120 20" fill="none" stroke="currentColor" strokeOpacity=".8" strokeWidth="1" aria-hidden="true">
                     <path d="M0 16l8-4 8 2 10-5 8 3 10-5 8 2 10-3 8 3 10-4 10 2 10-3 10 3" />
                   </svg>
                 </div>
@@ -77,7 +76,7 @@ export function Job({ id }: { id: string }) {
                     {j.gpuHours}
                     <small>/ {j.gpuHoursPlanned}</small>
                   </div>
-                  <svg width="120" height="20" viewBox="0 0 120 20" fill="none" stroke="#F4EEE3" strokeOpacity=".8" strokeWidth="1" aria-hidden="true">
+                  <svg width="120" height="20" viewBox="0 0 120 20" fill="none" stroke="currentColor" strokeOpacity=".8" strokeWidth="1" aria-hidden="true">
                     <path d="M0 18L120 3" />
                   </svg>
                 </div>
@@ -87,7 +86,7 @@ export function Job({ id }: { id: string }) {
                     {j.vram}
                     <small>/ 80 GB</small>
                   </div>
-                  <svg width="120" height="20" viewBox="0 0 120 20" fill="none" stroke="#F4EEE3" strokeOpacity=".8" strokeWidth="1" aria-hidden="true">
+                  <svg width="120" height="20" viewBox="0 0 120 20" fill="none" stroke="currentColor" strokeOpacity=".8" strokeWidth="1" aria-hidden="true">
                     <path d="M0 16c6-4 12-6 22-6s30 1 50 0 30 0 48 0" />
                   </svg>
                 </div>

@@ -68,7 +68,6 @@ export function Marketplace() {
 
   return (
     <div className="pg-market">
-      <div className="glow-soft" aria-hidden="true"></div>
       <div className="layout">
         <aside>
           <section className="card filters" aria-label="Filters">

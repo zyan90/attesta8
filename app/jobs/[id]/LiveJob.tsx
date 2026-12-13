@@ -373,7 +373,7 @@ function VerifierCard({ v, buyer, apiKey, jobId, onDone }: { v: Parameters<typeo
     }
   };
   const href = verdictUrl(VERIFIER_URL, v?.job_key);
-  const color = line.tone === 'ok' ? '#7bd88f' : line.tone === 'bad' ? 'var(--red-2)' : line.tone === 'warn' ? '#e8b04b' : undefined;
+  const color = line.tone === 'ok' ? 'var(--ok)' : line.tone === 'bad' ? 'var(--err)' : line.tone === 'warn' ? 'var(--warn)' : undefined;
   return (
     <div style={{ marginTop: 30 }}>
       <div className="panel-head">
@@ -408,7 +408,6 @@ function VerifierCard({ v, buyer, apiKey, jobId, onDone }: { v: Parameters<typeo
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="pg-job">
-      <div className="glow-soft" aria-hidden="true"></div>
       <div className="wrap">{children}</div>
     </div>
   );

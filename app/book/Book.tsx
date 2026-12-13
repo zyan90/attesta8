@@ -183,7 +183,6 @@ function LiveBook() {
   if (offers.error) {
     return (
       <div className="pg-book">
-        <div className="glow-soft" aria-hidden="true"></div>
         <div className="wrap" style={{ paddingTop: 40 }}>
           <CantReach onRetry={offers.reload} detail={offers.error.kind === 'http' ? offers.error.message : undefined} />
         </div>
@@ -279,7 +278,6 @@ function LiveBook() {
 function Message({ children }: { children: ReactNode }) {
   return (
     <div className="pg-book">
-      <div className="glow-soft" aria-hidden="true"></div>
       <div className="wrap">
         <section className="card config" style={{ marginTop: 40 }}>
           <p className="subline book-msg" style={{ margin: 0 }}>
@@ -323,7 +321,6 @@ function Screen(props: {
 
   return (
     <div className="pg-book">
-      <div className="glow-soft" aria-hidden="true"></div>
       <div className="wrap">
         <div className="stepper">
           <div className="steps">

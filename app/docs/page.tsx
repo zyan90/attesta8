@@ -84,7 +84,6 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
 export default function Page() {
   return (
     <main className="docs">
-      <div className="glow-soft" aria-hidden="true"></div>
       <span className="pill pill-eyebrow" style={{ justifySelf: 'start' }}>
         Built for agents
       </span>

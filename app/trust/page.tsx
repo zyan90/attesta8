@@ -41,7 +41,6 @@ const FAILURE = [
 export default function Page() {
   return (
     <main className="docs trust">
-      <div className="glow-soft" aria-hidden="true"></div>
       <span className="pill pill-eyebrow" style={{ justifySelf: 'start' }}>
         How Attesta keeps you safe
       </span>
