@@ -15,10 +15,16 @@ const display = Instrument_Serif({ subsets: ['latin'], weight: '400', style: ['n
 const body = Instrument_Sans({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--font-body', display: 'swap' });
 const mono = IBM_Plex_Mono({ subsets: ['latin'], weight: ['400', '500', '600'], variable: '--font-mono', display: 'swap', preload: false });
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.attestagpu.xyz';
+const DESCRIPTION = 'Hardware attestation, independent verifier seats and signed verdicts for GPUs and compute on Robinhood Chain.';
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: 'Attesta: GPU verification onchain',
-  description: 'Hardware attestation, independent verifier seats and signed verdicts for GPUs and compute on Robinhood Chain.',
+  description: DESCRIPTION,
   icons: { icon: '/mark.svg' },
+  openGraph: { type: 'website', siteName: 'Attesta', url: '/', title: 'Attesta: GPU verification onchain', description: DESCRIPTION },
+  twitter: { card: 'summary', title: 'Attesta: GPU verification onchain', description: DESCRIPTION },
 };
 
 export const viewport: Viewport = {

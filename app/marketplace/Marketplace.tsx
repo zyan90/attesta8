@@ -210,14 +210,8 @@ export function Marketplace() {
                     <span className={`pill${o.trust_class === 'aggregated' ? '' : ' pill-red'}`}>{o.trust_class}</span>
                   </div>
                   <div className="ver">
-                    {MOCK ? (
-                      <>
-                        <span className={`dot${o.verifiersOk && o.available ? '' : ' dim'}`}></span>
-                        {o.verifiers}
-                      </>
-                    ) : (
-                      '—'
-                    )}
+                    <span className={`dot${o.verifiersOk && o.available ? '' : ' dim'}`}></span>
+                    {o.verifiers}
                   </div>
                   {o.available ? (
                     <Link className={`btn${hot ? ' btn-primary' : ''}`} href={bookHref(o)}>
@@ -260,8 +254,8 @@ export function Marketplace() {
   );
 }
 
-// GET /v1/offers row -> table row. The API has no city or verifier count, so those stay empty
-// (the Verifiers column shows "Coming soon").
+// GET /v1/offers row -> table row. The API has no city; every live job runs on the 2-of-3 verifier panel
+// (zyan90/attesta src/engine/market.ts), so the Verifiers column shows that quorum.
 function fromApi(o: ApiOffer): Offer {
   return {
     id: o.id,
@@ -274,8 +268,8 @@ function fromApi(o: ApiOffer): Offer {
     label: skuLabel(o.sku),
     subtitle: o.source === 'direct' ? `provider ${shortId(o.provider_id)}` : 'aggregated pool',
     city: "",
-    verifiers: '',
-    verifiersOk: false,
+    verifiers: '2 of 3',
+    verifiersOk: true,
     available: true,
   };
 }
