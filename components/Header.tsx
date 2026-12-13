@@ -20,9 +20,10 @@ interface NavItem {
 
 const NAV: NavItem[] = [
   { href: '/marketplace', label: 'Marketplace', also: ['/book', '/jobs'] },
+  { href: '/simulate', label: 'Simulate' },
   { href: '/trust', label: 'Trust' },
   { href: '/docs', label: 'Docs' },
-  { href: '/simulate', label: 'Simulate' },
+  { href: '/providers', label: 'Providers' },
   // the onchain verifier's own site (separate, open source); shown once its address is configured
   ...(VERIFIER_URL ? [{ href: VERIFIER_URL, label: 'Verifier', external: true }] : []),
 ];
@@ -69,7 +70,7 @@ export function Header() {
         {practice ? null : MOCK ? (
           <span className="wallet-chip">
             {home ? (
-              'Connect wallet'
+              'Connect'
             ) : (
               <>
                 <span className="dot"></span>

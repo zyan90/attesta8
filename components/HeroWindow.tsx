@@ -1,7 +1,7 @@
 'use client';
 
-// The product window on the homepage. Every figure is live: GPUs from GET /v1/skus, prices and counts from
-// GET /v1/offers, fee, interval and cap from GET /v1/config. Anything not loaded (or unavailable) shows "—".
+// The product window on the homepage. Every figure is live: GPUs from GET /v1/skus, lowest prices from
+// GET /v1/offers, interval, fee, cap and minimum from GET /v1/config. Anything not loaded shows "—".
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { getOffers, type ApiOffer } from '@/lib/api';
@@ -16,6 +16,8 @@ export function HeroWindow() {
   const { skus, loaded } = useSkus();
   const { config } = usePublicConfig();
   const [rows, setRows] = useState<Record<string, Row>>({});
+  const [host, setHost] = useState('');
+  useEffect(() => setHost(window.location.host), []);
 
   useEffect(() => {
     if (!loaded) return;
@@ -34,8 +36,8 @@ export function HeroWindow() {
   }, [skus, loaded]);
 
   const fee = config?.tiers?.find((t) => t.id === 'aggregated')?.fee_bps;
-  const interval = config?.caps?.interval_seconds;
-  const cap = config?.caps?.max_job_usdg;
+  const caps = config?.caps;
+  const minutes = caps?.interval_seconds ? caps.interval_seconds / 60 : null;
 
   return (
     <section className="window hero-window" aria-label="GPUs on Attesta">
@@ -45,60 +47,68 @@ export function HeroWindow() {
           <i></i>
           <i></i>
         </span>
-        <span className="label">Marketplace</span>
-        <span className="hw-net mono">Robinhood Chain</span>
+        <span className="hw-url">{host ? `${host}/marketplace` : ''}</span>
       </div>
-      <div className="hw-table" role="table" aria-label="GPUs">
-        <div className="hw-row hw-head" role="row">
-          <span role="columnheader">GPU</span>
-          <span role="columnheader">VRAM</span>
-          <span role="columnheader">Offers</span>
-          <span role="columnheader">From</span>
+      <div className="hw-body">
+        <div className="hw-side">
+          <span className="label">Marketplace</span>
+          <h2 className="hw-title">Live GPUs</h2>
+          <ul className="hw-list">
+            {skus.map((s, i) => {
+              const r = rows[s.id];
+              const ok = r && r !== 'error' ? r : null;
+              return (
+                <li key={s.id} className={i === 0 ? 'on' : undefined}>
+                  <span className={`hw-dot${ok && ok.offers > 0 ? ' live' : ''}`} aria-hidden="true"></span>
+                  <span className="hw-sku">{skuLabel(s.id)}</span>
+                  <span className="mono hw-price">{ok?.from != null ? `$${ok.from.toFixed(2)}/hr` : DASH}</span>
+                </li>
+              );
+            })}
+          </ul>
         </div>
-        {skus.map((s) => {
-          const r = rows[s.id];
-          const ok = r && r !== 'error' ? r : null;
-          return (
-            <div className="hw-row" role="row" key={s.id}>
-              <span role="cell" className="hw-sku">
-                {skuLabel(s.id)}
+        <div className="hw-main">
+          <div className="hw-main-head">
+            <span className="label">Per rental</span>
+            <span className="mono hw-meta">{minutes ? `${minutes}-min · USDG` : DASH}</span>
+          </div>
+          <div className="hw-big">
+            <b>{minutes ?? DASH}</b>
+            <span>minute intervals, streamed in USDG</span>
+          </div>
+          <div className="hw-track" aria-hidden="true">
+            {Array.from({ length: 8 }, (_, i) => (
+              <i key={i}></i>
+            ))}
+          </div>
+          <div className="hw-chips">
+            <Link className="pill pill-red hw-chip" href="/trust">
+              <span className="hw-seats" aria-hidden="true">
+                <i></i>
+                <i></i>
+                <i className="off"></i>
               </span>
-              <span role="cell" className="mono">
-                {s.vram_gb ? `${s.vram_gb} GB` : DASH}
-              </span>
-              <span role="cell" className="mono">
-                {ok ? ok.offers : DASH}
-              </span>
-              <span role="cell" className="mono hw-price">
-                {ok?.from != null ? (
-                  <>
-                    ${ok.from.toFixed(2)}
-                    <small>/GPU-hr</small>
-                  </>
-                ) : (
-                  DASH
-                )}
-              </span>
+              2-of-3 verifier panel
+            </Link>
+            <Link className="pill hw-chip" href="/trust">
+              Receipt per job →
+            </Link>
+          </div>
+          <div className="hw-terms">
+            <div>
+              <span>Fee</span>
+              <b className="mono">{fee != null ? `${fee / 100}%` : DASH}</b>
             </div>
-          );
-        })}
-      </div>
-      <div className="hw-foot">
-        <div>
-          <span className="label">Fee</span>
-          <b className="mono">{fee != null ? `${fee / 100}%` : DASH}</b>
+            <div>
+              <span>Job cap</span>
+              <b className="mono">{caps ? `${Number(caps.max_job_usdg).toLocaleString('en-US')} USDG` : DASH}</b>
+            </div>
+            <div>
+              <span>Min job</span>
+              <b className="mono">{caps ? `${caps.min_job_usdg} USDG` : DASH}</b>
+            </div>
+          </div>
         </div>
-        <div>
-          <span className="label">Interval</span>
-          <b className="mono">{interval ? `${interval / 60} min` : DASH}</b>
-        </div>
-        <div>
-          <span className="label">Job cap</span>
-          <b className="mono">{cap ? `${Number(cap).toLocaleString('en-US')} USDG` : DASH}</b>
-        </div>
-        <Link className="btn btn-primary btn-sm" href="/marketplace">
-          Book
-        </Link>
       </div>
     </section>
   );

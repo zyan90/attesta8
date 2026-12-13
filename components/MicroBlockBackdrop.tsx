@@ -22,27 +22,33 @@ const smooth = (a: number, b: number, x: number) => {
   return t * t * (3 - 2 * t);
 };
 
-/** Mist ridge height (0 top .. 1 bottom) across the width: slow overlapping swells. */
+/** Mist ridge (0 top .. 1 bottom): higher at the sides, dipping in the middle where the window rises. */
 function ridge(u: number) {
-  return 0.66 + 0.05 * Math.sin(u * 5.1 + 0.6) + 0.035 * Math.sin(u * 11.3 + 2.1) + 0.02 * Math.sin(u * 23.7);
+  const d = (u - 0.5) * 2;
+  return 0.5 + 0.2 * (1 - d * d) + 0.025 * Math.sin(u * 9.1 + 0.6) + 0.015 * Math.sin(u * 23.7);
 }
 
 /**
- * Brightness 0..1 at (u, v) in the field, u across and v down. Hero: dark (or deep red) above, where the
- * headline sits, rising mist and a glow below where the product window rises. Subpage: a quiet band.
+ * Brightness 0..1 at (u, v), u across and v down. Hero, light: deep red above (the headline sits there) with
+ * cream mist rising from below. Hero, dark: near-black above and below, with a red glow along the mist line.
+ * Subpage: a quiet band that is strongest at the top.
  */
-export function field(variant: Variant, u: number, v: number): number {
+export function field(variant: Variant, theme: Theme, u: number, v: number): number {
   const centre = 1 - Math.min(1, Math.abs(u - 0.5) * 2);
   if (variant === 'subpage') {
     const band = Math.pow(1 - v, 1.4) * (0.55 + 0.25 * Math.sin(u * 6.3 + 1.2) + 0.2 * centre);
     return Math.min(1, Math.max(0, band));
   }
-  const sky = 0.18 * Math.pow(v, 2.2);
-  const mist = smooth(ridge(u) - 0.2, ridge(u) + 0.06, v) * (0.55 + 0.25 * centre);
-  const glow = Math.exp(-(((u - 0.5) / 0.32) ** 2) - ((v - 1) / 0.34) ** 2) * 0.5;
-  // the upper half stays in the darkest steps: text sits there
-  const cap = v < 0.42 ? 0.05 : 1;
-  return Math.min(cap, Math.max(0, sky + mist + glow));
+  const r = ridge(u);
+  // the headline zone stays in the darkest steps
+  const cap = v < r - 0.12 ? 0.05 : 1;
+  if (theme === 'light') {
+    const mist = smooth(r - 0.1, r + 0.14, v);
+    return Math.min(cap, Math.max(0, 0.04 * v + 0.96 * mist));
+  }
+  const glow = Math.exp(-(((v - r) / 0.11) ** 2)) * (0.7 + 0.3 * centre);
+  const under = v > r ? 0.22 * smooth(r, r + 0.3, v) * (1 - smooth(0.85, 1, v) * 0.5) : 0;
+  return Math.min(cap, Math.max(0, glow * 0.95 + under));
 }
 
 /** Palette index for a brightness: light mode climbs from deep red to cream, dark from near-black to red. */
@@ -82,7 +88,7 @@ function draw(canvas: HTMLCanvasElement, cssW: number, cssH: number, theme: Them
     for (let cx = 0; cx < cols; cx++) {
       const u = (cx + 0.5) / cols;
       const v = (cy + 0.5) / rows;
-      const idx = Math.min(ramp.length - 1, Math.max(0, rampIndex(theme, variant, field(variant, u, v))));
+      const idx = Math.min(ramp.length - 1, Math.max(0, rampIndex(theme, variant, field(variant, theme, u, v))));
       const base = Math.floor(idx);
       const t = (BAYER[(cy & 3) * 4 + (cx & 3)] + 0.5) / 16;
       const [r, g, b] = ramp[Math.min(ramp.length - 1, idx - base > t ? base + 1 : base)];

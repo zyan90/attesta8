@@ -40,6 +40,7 @@
   --sh-float: 0 22px 50px rgba(0, 0, 0, 0.55);
   --sh-red: 0 10px 28px rgba(215, 55, 42, 0.35);
   --seg-on: #3a2b28;
+  --mark-eye-hero: #0c0909;
   --ok: #7bd88f;
   --warn: #e8b04b;
 }
@@ -78,6 +79,7 @@
   --sh-float: 0 1px 2px rgba(12, 9, 9, 0.05), 0 18px 40px rgba(120, 28, 22, 0.1);
   --sh-red: 0 8px 22px rgba(215, 55, 42, 0.28);
   --seg-on: #ffffff;
+  --mark-eye-hero: #d7372a;
   --ok: #26703c;
   --warn: #855600;
 }
@@ -314,7 +316,7 @@ th {
   --mark-eye: var(--bg-canvas);
 }
 .site-header.over-hero .brand svg {
-  --mark-eye: var(--ink);
+  --mark-eye: var(--mark-eye-hero);
 }
 /* over the hero backdrop the mark and wordmark sit on the red mist */
 .site-header.over-hero .brand {
@@ -363,7 +365,61 @@ th {
   gap: 8px;
   justify-self: end;
 }
-.theme-toggle,
+/* sun and moon in one pill; the active side sits on a raised knob */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 40px;
+  padding: 3px;
+  border-radius: var(--r-pill);
+  background: var(--cap);
+  border: var(--b1) solid var(--wline);
+  box-shadow: var(--sh-raised);
+  color: var(--cap-text);
+  cursor: pointer;
+}
+.theme-toggle span {
+  width: 32px;
+  height: 32px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  opacity: 0.7;
+}
+.theme-toggle span.on {
+  opacity: 1;
+  background: var(--wrow);
+  color: var(--brand-red);
+  box-shadow: 0 1px 3px rgba(12, 9, 9, 0.25);
+}
+:root[data-theme='dark'] .theme-toggle span.on {
+  background: var(--cream);
+  color: var(--ink);
+}
+.theme-toggle svg {
+  width: 16px;
+  height: 16px;
+}
+/* over the hero the toggle is a hairline pill on the backdrop */
+.site-header.over-hero .theme-toggle {
+  background: transparent;
+  border-color: rgba(244, 238, 227, 0.4);
+  box-shadow: none;
+  color: var(--hero-text);
+}
+.site-header.over-hero .wallet-chip {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--hero-text);
+  font-size: 16px;
+}
+.site-header.over-hero button.wallet-chip:not(:has(.dot))::after,
+.site-header.over-hero span.wallet-chip:not(:has(.dot))::after {
+  content: '\2197';
+  font-size: 15px;
+}
 .menu-toggle {
   width: 40px;
   height: 40px;
@@ -379,11 +435,9 @@ th {
   cursor: pointer;
 }
 /* --cap-hover is see-through in light mode: lay it over the capsule colour */
-.theme-toggle:hover,
 .menu-toggle:hover {
   background: linear-gradient(var(--cap-hover), var(--cap-hover)), var(--cap);
 }
-.theme-toggle svg,
 .menu-toggle svg {
   width: 18px;
   height: 18px;
