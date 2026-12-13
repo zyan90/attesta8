@@ -1,87 +1,76 @@
 import Link from 'next/link';
-import { ChipIcon } from '@/components/icons';
-import { BlockField } from '@/components/BlockField';
-import { SampleNote } from '@/components/Chrome';
-import { MOCK } from '@/lib/config';
-import { SAMPLE_JOB } from '@/lib/sample';
-import { SkuNames } from '@/lib/skus';
+import { MicroBlockBackdrop } from '@/components/MicroBlockBackdrop';
+import { HeroWindow } from '@/components/HeroWindow';
+import { robinhood } from '@/lib/chain';
 
 export default function Landing() {
-  const j = SAMPLE_JOB;
   return (
-    <div className="pg-landing">
-      <BlockField />
+    <div className="pg-landing has-mbd">
+      <MicroBlockBackdrop variant="hero" />
       <main className="hero">
-        <span className="pill pill-eyebrow">
-          <SkuNames sep=" · " /> on Robinhood Chain
-        </span>
         <h1 className="h-display">
-          Verified GPU compute
+          GPUs, verified
           <br />
-          for agents.
+          onchain.
         </h1>
-        <p className="subline">
-          Rent by the 15-minute interval and pay in USDG through Bull streams.{' '}
-          <br />A 2-of-3 verifier panel checks every interval. Attesta never holds your funds.
-        </p>
-        <div className="cta">
-          <Link className="btn btn-primary" href="/marketplace">
-            Browse GPUs
-          </Link>
-          <Link className="btn" href="/docs">
-            Read the docs
-          </Link>
-        </div>
+        <Link className="rent" href="/verify">
+          Verify compute
+          <span className="rent-arrow" aria-hidden="true">
+            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M3 9h12M10 4l5 5-5 5" />
+            </svg>
+          </span>
+        </Link>
+        <Link className="hero-alt" href="/marketplace">
+          Rent a GPU
+        </Link>
       </main>
 
-      {MOCK && (
-        <section className="card job-card" aria-label="Sample live job">
-          <div className="job-head">
-            <ChipIcon />
-            <div>
-              <div className="t">H100 × 4 · 80 GB</div>
-              <div className="s">job {j.id} · aggregated</div>
-            </div>
-            <span className="pill pill-live">Live</span>
-          </div>
-          <div className="job-tiles">
-            <div className="tile">
-              <div className="label">Verified</div>
-              <div className="v">
-                2<small>of 3 seats</small>
-              </div>
-              <div className="seat-bars">
-                <i></i>
-                <i></i>
-                <i className="off"></i>
-              </div>
-            </div>
-            <div className="tile">
-              <div className="label">Streamed</div>
-              <div className="v">
-                {j.streamed}
-                <small>USDG</small>
-              </div>
-            </div>
-            <div className="tile">
-              <div className="label">Next settle</div>
-              <div className="v num">{j.nextSettle}</div>
-            </div>
-          </div>
-          <div className="progress">
-            <span></span>
-          </div>
-          <div className="job-foot">
-            <span>
-              Interval {j.interval} of {j.intervals}
-            </span>
-            <span>{j.planned} USDG planned · cap 1,000</span>
-          </div>
-        </section>
-      )}
+      <figure className="panel-card" aria-label="2-of-3 verifier panel">
+        <div className="pc-frame">
+          <i className="pc-notch"></i>
+          <svg viewBox="0 0 160 200" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <path d="M80 30L104 88H56z" strokeLinejoin="round" />
+            <circle cx="80" cy="66" r="8" />
+            <path d="M80 98v14" strokeDasharray="3 3" />
+            <path d="M80 124L38 154h84z" strokeWidth="1.6" />
+            <circle cx="80" cy="124" r="7" fill="currentColor" />
+            <circle cx="38" cy="154" r="7" fill="currentColor" />
+            <circle cx="122" cy="154" r="7" />
+          </svg>
+          <span className="pc-count mono">2 OF 3</span>
+        </div>
+        <figcaption>
+          Live on
+          <br />
+          {robinhood.name}
+        </figcaption>
+      </figure>
 
-      <div className="corner-note left">REST /v1 · MCP · TypeScript · Python</div>
-      <SampleNote />
+      <HeroWindow />
+
+      <div className="hero-foot">
+        <p className="tagline">Signed verdicts for agents and compute networks</p>
+        <div className="chain">
+          <svg className="chain-globe" viewBox="0 0 48 48" aria-hidden="true">
+            <defs>
+              <clipPath id="globe-clip">
+                <circle cx="24" cy="24" r="22" />
+              </clipPath>
+            </defs>
+            <g clipPath="url(#globe-clip)">
+              <rect width="48" height="48" fill="var(--wrow)" />
+              {[4, 10, 16, 22, 28, 34, 40].map((y) => (
+                <rect key={y} y={y} width="48" height="3.4" fill="var(--brand-red)" />
+              ))}
+            </g>
+            <ellipse cx="24" cy="24" rx="9" ry="22" fill="none" stroke="var(--ink)" strokeWidth="1.6" />
+            <circle cx="24" cy="24" r="22" fill="none" stroke="var(--ink)" strokeWidth="1.8" />
+          </svg>
+          <b className="chain-id">{robinhood.id}</b>
+          <span>{robinhood.name}</span>
+        </div>
+      </div>
     </div>
   );
 }

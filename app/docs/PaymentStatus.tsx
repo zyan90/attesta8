@@ -14,7 +14,7 @@ export function PaymentStatus() {
     dot = 'dot red';
   } else if (h.data) {
     dot = 'dot';
-    text = h.data.bullMode === 'fake' ? `API up · chain ${h.data.chainId} · payments simulated (test mode): no real USDG moves yet.` : `API up · chain ${h.data.chainId} · payments live through Bull.`;
+    text = h.data.bullMode === 'fake' ? `API up · chain ${h.data.chainId} · test mode, no real USDG moves` : `API up · chain ${h.data.chainId} · payments live`;
   }
   return (
     <p className="docs-status" role="status">

@@ -26,7 +26,7 @@ export function WalletChip() {
           onClick={() => (s.canWalletConnect ? setOpen((o) => !o) : s.connect('browser').catch(() => setOpen(true)))}
           disabled={!!s.busy}
         >
-          {s.busy ? 'Check your wallet…' : 'Connect wallet'}
+          {s.busy ? 'Check your wallet…' : 'Connect'}
         </button>
         {open && (s.canWalletConnect || s.error) && (
           <div className="card wallet-menu" role="dialog" aria-label="Connect a wallet">

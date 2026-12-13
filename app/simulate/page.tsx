@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { BlockField } from '@/components/BlockField';
 import { Simulate } from './Simulate';
 
 export const metadata: Metadata = {
@@ -10,7 +9,6 @@ export const metadata: Metadata = {
 export default function Page() {
   return (
     <div className="page-simulate">
-      <BlockField />
       <main className="sim-main">
         <span className="pill pill-eyebrow sim-practice">practice · no real usdg moves</span>
         <h1 className="h-display">simulate a rental</h1>

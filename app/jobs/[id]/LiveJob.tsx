@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { CantReach, Loading, Soon } from '@/components/Chrome';
+import { CantReach, Loading } from '@/components/Chrome';
 import { ConfirmSpend } from '@/components/ConfirmSpend';
 import { API_BASE, VERIFIER_URL } from '@/lib/config';
 import { ApiError, closeJob, commitJobVerifier, extendJob, getJob, getJobVerifier, preview, useApi, type ApiJob, type ApiPreview } from '@/lib/api';
@@ -142,7 +142,7 @@ export function LiveJob({ id }: { id: string }) {
         {head}
         <section className="card stream" style={{ marginTop: 24 }}>
           <p className="subline" style={{ margin: 0 }}>
-            Connect the wallet that booked this job and sign in to see it. Jobs are private to their buyer.
+            Sign in with the wallet that booked this job.
           </p>
           <button type="button" className="btn btn-primary" style={{ marginTop: 20 }} disabled={!!s.busy} onClick={() => s.ensureSignedIn().catch(() => {})}>
             {s.busy ? `${s.busy}…` : s.connected ? 'Sign in' : 'Connect wallet'}
@@ -256,21 +256,15 @@ export function LiveJob({ id }: { id: string }) {
             <div className="metrics">
               <div className="tile">
                 <div className="label">GPU util</div>
-                <div className="hint">
-                  <Soon />
-                </div>
+                <div className="v">—</div>
               </div>
               <div className="tile">
                 <div className="label">GPU-hours</div>
-                <div className="hint">
-                  <Soon />
-                </div>
+                <div className="v">—</div>
               </div>
               <div className="tile">
                 <div className="label">VRAM / GPU</div>
-                <div className="hint">
-                  <Soon />
-                </div>
+                <div className="v">—</div>
               </div>
               <div className="tile">
                 <div className="label">Exposure</div>
@@ -278,7 +272,6 @@ export function LiveJob({ id }: { id: string }) {
                   {cur?.net_usdg ?? '0'}
                   <small>USDG</small>
                 </div>
-                <div className="hint">one interval at most</div>
               </div>
             </div>
           </section>
@@ -290,7 +283,6 @@ export function LiveJob({ id }: { id: string }) {
                 <span className={`toggle${LIVE.has(j.state) ? ' on' : ''}`} role="img" aria-label={j.state}></span>
                 <div>
                   <div className="t">{LIVE.has(j.state) ? 'Running' : j.state === 'paused' ? 'Paused' : j.state.replace(/_/g, ' ')}</div>
-                  <p>Pauses on its own within 15 s if a check fails or the panel drops below 2 of 3.</p>
                 </div>
               </div>
             </section>
@@ -302,16 +294,9 @@ export function LiveJob({ id }: { id: string }) {
                   USDG · {settled.length} interval{settled.length === 1 ? '' : 's'}
                 </small>
               </div>
-              <p>Attesta fee {fee?.amount_usdg ?? '0'} · paid by Bull stream, never held</p>
+              <p>Attesta fee <span className="num">{fee?.amount_usdg ?? '0'}</span></p>
             </section>
           </div>
-
-          <section className="card usage">
-            <div className="usage-head">
-              <span className="label">Metered usage · GPU util per minute</span>
-              <Soon />
-            </div>
-          </section>
         </div>
 
         <aside className="card panel">
@@ -323,7 +308,6 @@ export function LiveJob({ id }: { id: string }) {
           </div>
           <div className="thresh">
             <span>{j.verified_intervals} intervals verified</span>
-            <Soon />
           </div>
           <div className="label" style={{ marginTop: 30 }}>
             Bull streams
@@ -346,7 +330,6 @@ export function LiveJob({ id }: { id: string }) {
           <VerifierCard v={ver.data ?? null} buyer={j.buyer} apiKey={s.apiKey} jobId={id} onDone={ver.reload} />
         </aside>
       </div>
-      <div className="corner-note left">Times in UTC</div>
     </Shell>
   );
 }
@@ -373,7 +356,7 @@ function VerifierCard({ v, buyer, apiKey, jobId, onDone }: { v: Parameters<typeo
     }
   };
   const href = verdictUrl(VERIFIER_URL, v?.job_key);
-  const color = line.tone === 'ok' ? '#7bd88f' : line.tone === 'bad' ? 'var(--red-2)' : line.tone === 'warn' ? '#e8b04b' : undefined;
+  const color = line.tone === 'ok' ? 'var(--ok)' : line.tone === 'bad' ? 'var(--err)' : line.tone === 'warn' ? 'var(--warn)' : undefined;
   return (
     <div style={{ marginTop: 30 }}>
       <div className="panel-head">
@@ -408,7 +391,6 @@ function VerifierCard({ v, buyer, apiKey, jobId, onDone }: { v: Parameters<typeo
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="pg-job">
-      <div className="glow-soft" aria-hidden="true"></div>
       <div className="wrap">{children}</div>
     </div>
   );

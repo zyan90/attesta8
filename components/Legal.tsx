@@ -1,5 +1,3 @@
-import Link from 'next/link';
-
 /** Shared layout for /terms and /privacy: draft banner, title, sections. */
 export function LegalPage({ title, intro, updated, sections }: { title: string; intro: string; updated: string; sections: { h: string; items: React.ReactNode[] }[] }) {
   return (
@@ -23,9 +21,6 @@ export function LegalPage({ title, intro, updated, sections }: { title: string; 
           </ul>
         </section>
       ))}
-      <p className="legal-foot">
-        See also <Link href="/terms">Terms</Link>, <Link href="/privacy">Privacy</Link> and <Link href="/trust">Trust</Link>.
-      </p>
     </main>
   );
 }

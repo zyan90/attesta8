@@ -1,11 +1,11 @@
 import Link from 'next/link';
 import { MOCK, SOCIAL_LINKS } from '@/lib/config';
-import { robinhood } from '@/lib/chain';
+import { ATTESTA_TOKEN, explorerAddress } from '@/lib/protocol';
 import { Mark } from './icons';
 
-/** The contract address shown in the footer, with a link to it on the Robinhood Chain explorer (Blockscout). */
-const CONTRACT_ADDRESS = '0x2a0296d585fc878ff7f64134ef49223702e1b468';
-const CONTRACT_URL = `${robinhood.blockExplorers.default.url}/address/${CONTRACT_ADDRESS}`;
+/** The $ATTESTA token in the footer, with a link to it on the Robinhood Chain explorer (Blockscout). */
+const CONTRACT_ADDRESS = ATTESTA_TOKEN;
+const CONTRACT_URL = explorerAddress(CONTRACT_ADDRESS);
 
 /** Bottom-corner note, e.g. "Sample data". Only rendered when sample data is on. */
 export function SampleNote({ side = 'right', extra }: { side?: 'left' | 'right'; extra?: string }) {
@@ -46,11 +46,6 @@ export function Loading({ text = 'Loading' }: { text?: string }) {
   );
 }
 
-/** Small "Coming soon" tag for parts of a page that have no API endpoint yet. */
-export function Soon() {
-  return <span className="pill pill-dim soon-tag">Coming soon</span>;
-}
-
 export function Footer() {
   return (
     <footer className="site-footer">
@@ -59,15 +54,16 @@ export function Footer() {
         Attesta
       </span>
       <div className="footer-ca">
-        <span className="footer-ca-label">CA</span>
+        <span className="footer-ca-label">$ATTESTA</span>
         <code className="footer-ca-addr">{CONTRACT_ADDRESS}</code>
         <a className="btn btn-sm" href={CONTRACT_URL} target="_blank" rel="noopener noreferrer">
           View on explorer
         </a>
       </div>
       <nav aria-label="Footer">
-        <Link href="/docs">Docs</Link>
+        <Link href="/verify">Verify</Link>
         <Link href="/trust">Trust</Link>
+        <Link href="/docs">Docs</Link>
         <Link href="/terms">Terms</Link>
         <Link href="/privacy">Privacy</Link>
         <a href={SOCIAL_LINKS.github}>GitHub</a>
@@ -81,15 +77,11 @@ export function ComingSoon({ title, text }: { title: string; text: string }) {
   return (
     <main className="soon">
       <section className="card soon-card">
-        <span className="pill pill-red">Coming soon</span>
         <h1 className="h-page">{title}</h1>
         <p className="subline">{text}</p>
         <div className="soon-cta">
-          <Link className="btn btn-primary" href="/marketplace">
-            Browse GPUs
-          </Link>
-          <Link className="btn" href="/docs">
-            Read the docs
+          <Link className="btn btn-primary" href="/verify">
+            How verification works
           </Link>
         </div>
       </section>
