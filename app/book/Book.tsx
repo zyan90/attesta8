@@ -20,6 +20,12 @@ const JOB_CAP = 1000;
 const JOB_MIN = 10;
 const QUOTE_REFRESH_MS = 50_000; // quotes are valid for 60 seconds
 
+/** The default duration: 2 h, or the fewest intervals that reach the $10 minimum at this hourly total. */
+function startIntervals(perHourTotal: number) {
+  if (!Number.isFinite(perHourTotal) || perHourTotal <= 0) return 8;
+  return Math.min(MAX_INTERVALS, Math.max(8, Math.ceil((JOB_MIN * 4) / perHourTotal - 1e-9)));
+}
+
 function duration(intervals: number) {
   const m = intervals * 15;
   return `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} m`;
@@ -117,6 +123,16 @@ function LiveBook() {
   const offerQ = { sku, gpus, trust_class: trust, region: region || undefined, limit: 100 };
   const offers = useApi(offerId && skusLoaded ? `offer:${offerId}` : null, () => getOffers(offerQ));
   const offer = offers.data?.find((o) => o.id === offerId);
+  // open at a duration the API will accept; stop adjusting once the buyer moves the slider
+  const [touched, setTouched] = useState(false);
+  const perHour = offer ? Number(offer.price_usdg_per_gpu_hour) * offer.gpus : NaN;
+  useEffect(() => {
+    if (!touched) setIntervals(startIntervals(perHour));
+  }, [perHour, touched]);
+  const pickIntervals = (n: number) => {
+    setTouched(true);
+    setIntervals(n);
+  };
 
   // The price for this duration from POST /v1/quotes. Quotes expire after 60 s, so it refreshes.
   const quoteReq: QuoteRequest = { sku, gpus, trust_class: trust, hours: intervals / 4, region: region || undefined, offer_id: offerId };
@@ -228,7 +244,7 @@ function LiveBook() {
       gpus={offer.gpus}
       setGpus={() => {}}
       intervals={intervals}
-      setIntervals={setIntervals}
+      setIntervals={pickIntervals}
       wallet={
         session.connected ? (
           <>

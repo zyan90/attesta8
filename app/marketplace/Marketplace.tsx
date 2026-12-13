@@ -22,6 +22,8 @@ const toPrice = (p: number) => (p <= MID_AT ? P_MIN + (p / MID_AT) * (P_MID - P_
 // Defaults (also what Reset restores): 1 GPU, max price at the top of the slider (4.00), any region.
 const DEFAULTS = { sku: 'H100' as Sku, aggregated: true, bonded: true, pricePos: 100, gpus: 1, region: '', sort: 'asc' };
 
+const BUILD_CAPS = { interval_seconds: 900, min_job_usdg: '10', max_job_usdg: '1000' };
+
 export function Marketplace() {
   const [f, setF] = useState(DEFAULTS);
   const set = (patch: Partial<typeof DEFAULTS>) => setF((x) => ({ ...x, ...patch }));
@@ -36,7 +38,8 @@ export function Marketplace() {
 
   // Only the tiers the API has open (GET /v1/config) are shown; for the launch that is aggregated alone.
   const { tierOpen, config } = usePublicConfig();
-  const caps = config?.caps;
+  // the API's caps, else zyan90/attesta's defaults (src/config.ts), the same figures Book and Trust state
+  const caps = config?.caps ?? BUILD_CAPS;
   const bondedOpen = tierOpen('bonded_attested');
   const confidentialOpen = tierOpen('confidential');
   const bondedOn = f.bonded && bondedOpen;
