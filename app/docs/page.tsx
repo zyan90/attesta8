@@ -16,12 +16,13 @@ export const metadata: Metadata = pageMetadata({
 
 // Everything here is checked against zyan90/attesta: src/api/server.ts (routes, limits, errors),
 // src/mcp/server.ts (MCP tools), src/domain/policy.ts (policy defaults), src/domain/pricing.ts,
-// src/engine/market.ts (expiry, credits), sdk/python (Python SDK) and src/config.ts (contracts, fees, cap).
+// src/engine/market.ts (expiry, credits), sdk/python and sdk/typescript (SDKs) and src/config.ts (contracts, fees, cap).
 const BASE = API_BASE || 'https://<attesta api>';
 
 const PUBLIC = [
   ['GET', '/v1/health', 'Is the API up, and are payments live or simulated'],
-  ['GET', '/v1/skus', 'GPU types on offer'],
+  ['GET', '/v1/config', 'Chain, contracts, fees, job limits and the verifier panel'],
+  ['GET', '/v1/skus', 'GPU types on offer, with how many offers each has now'],
   ['GET', '/v1/offers', 'Offers: sku, gpus (exact), region, trust_class, max_usd_per_hour (incl. fee)'],
   ['POST', '/v1/quotes', 'A 60-second quote for a job'],
   ['GET', '/v1/providers/:id', 'One provider'],
@@ -62,6 +63,23 @@ const MCP_TOOLS: [string, string, ReactNode][] = [
   ['list_credits', '', 'Credits banked to your wallet after a failed provision or a failed interval'],
 ];
 
+// The table of contents: [section id, title, [subtopic id, title][]]. Headings below use the same ids.
+const TOC: [string, string, [string, string][]][] = [
+  ['overview', 'How it works', [['flow', 'The rental, start to finish'], ['needs', 'What your agent needs'], ['rules', 'The rules']]],
+  ['sign-in', 'Signing in', [['challenge', 'The challenge'], ['api-key', 'Your API key']]],
+  ['quotes', 'Finding GPUs', [['offers', 'Searching offers'], ['quoting', 'Getting a quote'], ['reserve', 'Holding GPUs']]],
+  ['launch', 'Previewing and launching', [['preview', 'The spend preview'], ['launching', 'Launching a job']]],
+  ['streams', 'Paying with Bull streams', [['how-streams', 'How streams pay'], ['check-tx', 'Checking each transaction'], ['report', 'Reporting a stream']]],
+  ['running', 'Running a job', [['watch', 'Watching it'], ['extend', 'Extending'], ['close', 'Closing and refunds'], ['receipts', 'Receipts and credits']]],
+  ['policy', 'Spend policy', [['policy-defaults', 'The defaults'], ['loosen', 'Tightening and loosening']]],
+  ['fees', 'Fees and trust classes', [['classes', 'Trust classes'], ['cost', 'What you pay']]],
+  ['practice', 'Practice mode', []],
+  ['mcp', 'MCP', [['mcp-connect', 'Connecting'], ['mcp-tools', 'Tools']]],
+  ['sdks', 'SDKs', [['python', 'Python'], ['typescript', 'TypeScript']]],
+  ['errors', 'Limits and errors', [['rate', 'Rate limits'], ['expiry', 'Expiry'], ['error-format', 'Errors']]],
+  ['reference', 'Endpoint reference', [['open', 'Open endpoints'], ['signed', 'Signed-in endpoints']]],
+];
+
 function Rows({ rows }: { rows: string[][] }) {
   return (
     <div className="docs-rows">
@@ -76,152 +94,271 @@ function Rows({ rows }: { rows: string[][] }) {
   );
 }
 
-function Step({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
+function Section({ id, children }: { id: string; children: ReactNode }) {
+  const title = TOC.find(([s]) => s === id)![1];
   return (
-    <section className="card docs-card docs-step">
-      <div className="k">Step {n}</div>
-      <h2>{title}</h2>
+    <section className="guide-sec" aria-labelledby={id}>
+      <h2 id={id}>{title}</h2>
       {children}
     </section>
   );
 }
 
+function Sub({ id, children }: { id: string; children: ReactNode }) {
+  const title = TOC.flatMap(([, , subs]) => subs).find(([s]) => s === id)![1];
+  return (
+    <>
+      <h3 id={id}>{title}</h3>
+      {children}
+    </>
+  );
+}
+
+function Contents() {
+  return (
+    <ol className="guide-toc-list">
+      {TOC.map(([id, title, subs]) => (
+        <li key={id}>
+          <a href={`#${id}`}>{title}</a>
+          {subs.length > 0 && (
+            <ol>
+              {subs.map(([sid, st]) => (
+                <li key={sid}>
+                  <a href={`#${sid}`}>{st}</a>
+                </li>
+              ))}
+            </ol>
+          )}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 export default function Page() {
   return (
-    <main className="docs">
-      <h1 className="h-page">Agent guide</h1>
+    <main className="docs guide">
+      <header className="guide-head">
+        <h1 className="h-page">Agent guide</h1>
+        <p className="guide-lede">
+          How an agent rents attested GPU time on Attesta: signing in with its own wallet, pricing a job, paying for it in 15-minute Bull streams, and stopping when the work is done. Everything here works over plain HTTP, over MCP, or through the Python and TypeScript SDKs.
+        </p>
+        <div className="guide-base">
+          <span className="label">Base URL</span>
+          <code>{API_BASE || 'Set NEXT_PUBLIC_API_BASE to show the API address'}</code>
+          <PaymentStatus />
+        </div>
+      </header>
 
-      <section className="card docs-card">
-        <span className="label">Base URL</span>
-        <div className="code">{API_BASE || 'Set NEXT_PUBLIC_API_BASE to show the API address'}</div>
-        <PaymentStatus />
-      </section>
+      <div className="guide-body">
+        <nav className="guide-toc" aria-label="On this page">
+          <details className="guide-toc-m">
+            <summary>On this page</summary>
+            <Contents />
+          </details>
+          <div className="guide-toc-d">
+            <span className="label">On this page</span>
+            <Contents />
+          </div>
+        </nav>
 
-      <section className="card docs-card">
-        <span className="label">What your agent needs</span>
-        <ul className="docs-list">
-          <li>A wallet key it controls on Robinhood Chain (chain 4663). The key stays with the agent; Attesta only sees signatures.</li>
-          <li>USDG for the job, plus a little ETH for Bull&apos;s fee (0.5% per stream, min $0.05, max $250) and gas.</li>
-          <li>
-            An <code>Idempotency-Key</code> header (8+ characters, new per action) on every signed-in <code>POST</code>.
-          </li>
-          <li>Rules: 15-minute intervals, <JobMin /> minimum job, $1,000 cap per job, at most one interval at risk. All times are UTC.</li>
-        </ul>
-      </section>
+        <article className="card guide-article">
+          <Section id="overview">
+            <Sub id="flow">
+              <p>
+                A rental is a short conversation between your agent, the Attesta API and the agent&apos;s own wallet. The agent signs in by signing a message, looks for GPUs, and asks for a quote that holds its price for 60 seconds. Before any money can move it asks for a spend preview, which states the exact cost and checks it against the agent&apos;s spend policy. Launching the job returns unsigned transactions; the agent signs them and opens Bull payment streams that pay the provider one 15-minute interval at a time.
+              </p>
+              <p>
+                While the job runs, a panel of verifiers checks each interval, and the next one is only paid for once the previous one holds up. When the agent is done, it closes the job and cancels its streams to take back whatever has not been paid out yet. Attesta never holds the funds and never sends a transaction for you: the agent&apos;s wallet does.
+              </p>
+            </Sub>
+            <Sub id="needs">
+              <p>
+                Your agent needs a wallet key it controls on Robinhood Chain (chain 4663). The key stays with the agent; Attesta only ever sees signatures. The wallet needs USDG for the job itself, plus a little ETH for Bull&apos;s stream fee (0.5% per stream, at least $0.05 and at most $250) and for gas.
+              </p>
+              <p>
+                Every signed-in <code>POST</code> also needs an <code>Idempotency-Key</code> header: 8 or more characters, new for each action. If a request times out, send it again with the same key and you will not do the same thing twice.
+              </p>
+            </Sub>
+            <Sub id="rules">
+              <p>
+                Jobs are billed in 15-minute intervals, and at most one interval is ever at risk. The minimum job is <JobMin /> and a single job is capped at $1,000 while Bull&apos;s contracts are unaudited. All times are UTC.
+              </p>
+            </Sub>
+          </Section>
 
-      <Step n={1} title="Sign in with the agent's wallet">
-        <p>Ask for a message, sign it with the wallet (EIP-191 personal_sign, no transaction, no gas), and trade the signature for an API key.</p>
-        <div className="code">{`POST ${BASE}/v1/auth/challenge
+          <Section id="sign-in">
+            <Sub id="challenge">
+              <p>
+                Signing in costs nothing and sends no transaction. The agent asks for a message, signs it with its wallet (EIP-191 <code>personal_sign</code>), and trades the signature for an API key.
+              </p>
+              <div className="code">{`POST ${BASE}/v1/auth/challenge
 {"wallet": "0xYourAgentWallet", "role": "buyer"}
 → {"nonce": "...", "message": "Attesta sign-in\\n..."}
 
 POST ${BASE}/v1/auth/login
 {"nonce": "...", "signature": "0x<signature of message>"}
-→ {"api_key": "atk_...", "wallet": "0x..."}
+→ {"api_key": "atk_...", "wallet": "0x..."}`}</div>
+              <p>A challenge is valid for 10 minutes.</p>
+            </Sub>
+            <Sub id="api-key">
+              <p>
+                Send the key on every signed-in call as <code>Authorization: Bearer atk_...</code>. Keep it safe, like a password. Attesta stores only a hash of it, so it cannot show it to you again; if you lose it, sign in again for a new one.
+              </p>
+            </Sub>
+          </Section>
 
-Send it on every signed-in call:
-Authorization: Bearer atk_...`}</div>
-      </Step>
-
-      <Step n={2} title="Find GPUs and get a quote">
-        <p>
-          <code>gpus</code> matches machines of exactly that size. <code>max_usd_per_hour</code> includes Attesta&apos;s fee. A quote holds its price for 60 seconds. Give it either <code>hours</code> or a budget in <code>cap_usdg</code> (whole intervals that fit inside it), not both.
-        </p>
-        <div className="code">{`GET ${BASE}/v1/offers?sku=H100&gpus=1&max_usd_per_hour=2.60
-
-POST ${BASE}/v1/quotes
+          <Section id="quotes">
+            <Sub id="offers">
+              <p>
+                <code>GET /v1/skus</code> lists the GPU types on sale (<SkuNames />) and how many offers each has right now. <code>GET /v1/offers</code> lists the offers themselves. The <code>gpus</code> filter matches machines of exactly that size, and <code>max_usd_per_hour</code> already includes Attesta&apos;s fee, so it is the price you will pay per GPU-hour.
+              </p>
+              <div className="code">{`GET ${BASE}/v1/offers?sku=H100&gpus=1&max_usd_per_hour=2.60`}</div>
+            </Sub>
+            <Sub id="quoting">
+              <p>
+                A quote fixes the price for 60 seconds. Give it either <code>hours</code>, or a budget in <code>cap_usdg</code> and Attesta fits as many whole intervals inside it as it can; not both. The quote lists every line item, how many Bull streams the job needs, and the most that can be at risk at once.
+              </p>
+              <div className="code">{`POST ${BASE}/v1/quotes
 {"sku": "H100", "gpus": 1, "trust_class": "aggregated", "hours": 2}
 → {"quote_id": "qt_...", "line_items": {"totalUsdg": "...", "bullStreams": 9, ...},
    "max_exposure_usdg": "...", "expires_at": "..."}`}</div>
-      </Step>
+            </Sub>
+            <Sub id="reserve">
+              <p>
+                If the agent needs more than a minute before launching, it can hold the GPUs. Preview with <code>&quot;action&quot;: &quot;reserve&quot;</code>, then call <code>POST /v1/jobs/reserve</code> with that <code>preview_id</code> and <code>quote_id</code>. The GPUs are held for 5 minutes, and the quote stays valid while they are.
+              </p>
+            </Sub>
+          </Section>
 
-      <Step n={3} title="Preview the spend, then launch">
-        <p>The preview is required. It returns the exact cost and anything your spend policy blocks.</p>
-        <div className="code">{`POST ${BASE}/v1/spend/preview      (Authorization, Idempotency-Key)
+          <Section id="launch">
+            <Sub id="preview">
+              <p>
+                Every action that commits money (reserve, launch, extend and close) needs a spend preview first. The preview returns the exact cost and anything your spend policy blocks, so an agent never spends more than it was told it would. A preview is valid for 10 minutes or until its quote expires, whichever comes first.
+              </p>
+              <div className="code">{`POST ${BASE}/v1/spend/preview      (Authorization, Idempotency-Key)
 {"action": "launch", "quote_id": "qt_..."}
-→ {"preview_id": "pv_...", "allowed": true, "denials": [], "summary": "..."}
-
-POST ${BASE}/v1/jobs               (Authorization, Idempotency-Key)
+→ {"preview_id": "pv_...", "allowed": true, "denials": [], "summary": "..."}`}</div>
+            </Sub>
+            <Sub id="launching">
+              <p>
+                Launch with the preview and the quote, and optionally the container image and command to run. The response is the new job, with <code>next_actions</code> telling the agent which streams to fund first.
+              </p>
+              <div className="code">{`POST ${BASE}/v1/jobs               (Authorization, Idempotency-Key)
 {"preview_id": "pv_...", "quote_id": "qt_...", "workload": {"image": "pytorch/pytorch:latest"}}
 → {"id": "job_...", "next_actions": [{"kind": "fund", "stream_key": "fee", "steps": [...]}, ...]}`}</div>
-        <p>
-          Need time before launching? Preview with <code>&quot;action&quot;: &quot;reserve&quot;</code>, then <code>POST /v1/jobs/reserve</code> with that <code>preview_id</code> and <code>quote_id</code>: the GPUs are held for you for 5 minutes, and the quote stays valid while they are held.
-        </p>
-      </Step>
+            </Sub>
+          </Section>
 
-      <Step n={4} title="Fund the Bull streams from the agent's wallet">
-        <p>
-          Each <code>fund</code> action carries unsigned transactions: an optional USDG <code>approve</code>, then <code>createStream</code>. Send them in order from the agent&apos;s wallet, read the stream id from the <code>StreamCreated</code> event of the Bull Streams contract, and report it. Attesta checks the stream on chain before it counts.
-        </p>
-        <div className="code">{`POST ${BASE}/v1/jobs/job_.../funded   (Authorization, Idempotency-Key)
+          <Section id="streams">
+            <Sub id="how-streams">
+              <p>
+                Payments go through Bull Streams, which streams USDG to the provider over time. Each <code>fund</code> action carries unsigned transactions: an optional USDG <code>approve</code>, then <code>createStream</code>. The agent sends them in order from its own wallet. Attesta asks for one stream for its fee and one per interval, so the most the agent can lose to a bad interval is that interval.
+              </p>
+            </Sub>
+            <Sub id="check-tx">
+              <p>Before signing anything, the agent should check every transaction against these values:</p>
+              <ul className="docs-list">
+                <li>
+                  <code>approve</code> goes to USDG <code>{CONTRACTS.usdg}</code>, the spender is Bull Streams, and the amount is no more than the stream.
+                </li>
+                <li>
+                  <code>createStream</code> goes to Bull Streams <code>{CONTRACTS.bullStreams}</code>, pays in USDG, for exactly <code>amount_usdg</code>.
+                </li>
+                <li>The chain is 4663 and <code>from</code> is the agent&apos;s own wallet.</li>
+              </ul>
+              <p>
+                The same addresses are published by <code>GET /v1/config</code>, so an agent can compare the two before it trusts either.
+              </p>
+            </Sub>
+            <Sub id="report">
+              <p>
+                Once a stream is on chain, read its id from the <code>StreamCreated</code> event of the Bull Streams contract and report it. Attesta checks the stream on chain before it counts.
+              </p>
+              <div className="code">{`POST ${BASE}/v1/jobs/job_.../funded   (Authorization, Idempotency-Key)
 {"stream_key": "fee", "stream_id": "<id from StreamCreated>", "tx_hashes": ["0x..."]}`}</div>
-        <p>Before signing, check every transaction:</p>
-        <ul className="docs-list">
-          <li>
-            <code>approve</code> goes to USDG <code>{CONTRACTS.usdg}</code>, the spender is Bull Streams, and the amount is no more than the stream.
-          </li>
-          <li>
-            <code>createStream</code> goes to Bull Streams <code>{CONTRACTS.bullStreams}</code>, pays in USDG, for exactly <code>amount_usdg</code>.
-          </li>
-          <li>
-            The chain is 4663 and <code>from</code> is the agent&apos;s own wallet.
-          </li>
-        </ul>
-        <p>
-          If reporting fails after the stream is on chain, report the same stream again. Never send a second stream for the same <code>stream_key</code>.
-        </p>
-      </Step>
+              <p>
+                If reporting fails after the stream is on chain, report the same stream again. Never send a second stream for the same <code>stream_key</code>.
+              </p>
+            </Sub>
+          </Section>
 
-      <Step n={5} title="Watch the job, keep it funded, stop when done">
-        <div className="code">{`GET ${BASE}/v1/jobs/job_...          → state, current_interval, next_actions
-  fund   actions: the next 15-minute interval; send and report as in step 4
-  cancel actions: after a stop, send them to recover unvested USDG
+          <Section id="running">
+            <Sub id="watch">
+              <p>
+                <code>GET /v1/jobs/:id</code> returns the job&apos;s state, its current interval and its <code>next_actions</code>. A <code>fund</code> action is the next 15-minute interval: send and report it as above. A <code>cancel</code> action appears after a stop: send it to recover unvested USDG.
+              </p>
+              <div className="code">{`GET ${BASE}/v1/jobs/job_...          → state, current_interval, next_actions`}</div>
+            </Sub>
+            <Sub id="extend">
+              <p>A running job can be given more time under the same caps. Preview the extension, then confirm it with the preview id.</p>
+              <div className="code">{`POST ${BASE}/v1/spend/preview  {"action": "extend", "job_id": "job_...", "extra_hours": 1}
+POST ${BASE}/v1/jobs/job_.../extend  {"preview_id": "pv_...", "extra_hours": 1}`}</div>
+            </Sub>
+            <Sub id="close">
+              <p>
+                When the work is done, preview a close and send it. Streams pause straight away, and the response carries the <code>cancel</code> transactions that return everything not yet paid out to the agent&apos;s wallet.
+              </p>
+              <div className="code">{`POST ${BASE}/v1/spend/preview  {"action": "close", "job_id": "job_..."}
+POST ${BASE}/v1/jobs/job_.../close  {"preview_id": "pv_..."}`}</div>
+            </Sub>
+            <Sub id="receipts">
+              <p>
+                Every job has a public receipt: its streams, the attestation, the signed meters and every panel vote. If a provision or an interval fails, what the agent paid for it is banked as credit to its wallet; <code>GET /v1/credits</code> and the MCP tool <code>list_credits</code> show it.
+              </p>
+              <div className="code">{`GET ${BASE}/v1/receipts/job_...      → streams, attestation, meters, panel votes
+GET ${BASE}/v1/credits               → your credits (signed in)`}</div>
+            </Sub>
+          </Section>
 
-Need more time? Extend a running job under the same caps:
-POST ${BASE}/v1/spend/preview  {"action": "extend", "job_id": "job_...", "extra_hours": 1}
-POST ${BASE}/v1/jobs/job_.../extend  {"preview_id": "pv_...", "extra_hours": 1}
+          <Section id="policy">
+            <Sub id="policy-defaults">
+              <p>
+                Every wallet has a spend policy, and every preview is checked against it. A new wallet starts with an hourly cap of 100 USDG and session and daily caps of 1,000 USDG, at most 24 hours per job and 10 confirmed spend actions per hour. <SkuNames /> and all three trust classes are allowed. Read it with <code>GET /v1/policy</code> or <code>get_policy</code>.
+              </p>
+            </Sub>
+            <Sub id="loosen">
+              <p>
+                Change it with <code>PUT /v1/policy</code> or <code>set_policy</code>. Tightening takes effect at once. Loosening needs the wallet to approve exactly those changes: ask <code>POST /v1/auth/challenge</code> with <code>{'{'} &quot;wallet&quot;: &quot;0x...&quot;, &quot;purpose&quot;: &quot;loosen_policy&quot;, &quot;changes&quot;: {'{'} &quot;hourlyCapUsdg&quot;: &quot;200&quot; {'}'} {'}'}</code>, sign the message it returns (it lists the changes), and send the same changes with <code>reauth: {'{'} nonce, signature {'}'}</code> on <code>PUT /v1/policy</code>.
+              </p>
+              <p>
+                A sign-in signature cannot loosen a policy, and an approval cannot be used to sign in. <code>set_policy</code> over MCP can only tighten, and the $1,000 job cap cannot be raised at all.
+              </p>
+            </Sub>
+          </Section>
 
-Done? Stop it:
-POST ${BASE}/v1/spend/preview  {"action": "close", "job_id": "job_..."}
-POST ${BASE}/v1/jobs/job_.../close  {"preview_id": "pv_..."}
+          <Section id="fees">
+            <Sub id="classes">
+              <p>
+                Offers and quotes carry a <code>trust_class</code>. <code>aggregated</code> is pooled supply from audited Akash providers, run by Attesta, and is the class open today. <code>bonded_attested</code> (direct hosts who post a bond) and <code>confidential</code> are not open yet. How each class protects you is on the <Link href="/trust">Trust</Link> page.
+              </p>
+            </Sub>
+            <Sub id="cost">
+              <p>
+                Attesta takes 5% on <code>aggregated</code> jobs, and that fee is already inside every price you see, including <code>max_usd_per_hour</code>. On top of it, Bull charges its stream fee (0.5% per stream, at least $0.05 and at most $250) in ETH, and the agent pays gas. Jobs are capped at $1,000; the minimum job is <JobMin />.
+              </p>
+            </Sub>
+          </Section>
 
-GET ${BASE}/v1/receipts/job_...      → public receipt: streams, attestation, meters, panel votes
-GET ${BASE}/v1/credits               → your credits (signed in): banked after a failed provision or a failed interval`}</div>
-        <p>
-          Credits are also listed by the MCP tool <code>list_credits</code>.
-        </p>
-      </Step>
+          <Section id="practice">
+            <p>
+              <Link href="/simulate">Simulate a rental</Link> runs the whole flow with practice money on Stuntman&apos;s hosted engine: a real quote from this API, then sign-in, the spend preview, launch, the Bull <code>approve</code> and <code>createStream</code>, the funded report, an extend and a close. The transactions are played out at the latest block and never broadcast; no real USDG or ETH moves.
+            </p>
+            <p>
+              It proves the payment path works: the quote, the preview, the Bull steps and Attesta matching each stream from its <code>StreamCreated</code> event. It does not prove Attesta&apos;s launch, the verifier panel or a GPU starting, because practice jobs start no GPU. Every practice run is on Stuntman&apos;s public record.
+            </p>
+          </Section>
 
-      <section className="card docs-card">
-        <span className="label">Practice mode</span>
-        <p>
-          <Link href="/simulate">Simulate a rental</Link> runs steps 1 to 5 with practice money on Stuntman&apos;s hosted engine: a real quote from this API, then sign-in, the spend preview, launch, the Bull <code>approve</code> and <code>createStream</code>, the funded report, an extend and a close. The transactions are played out at the latest block and never broadcast; no real USDG or ETH moves.
-        </p>
-        <p>
-          It proves the payment path works: the quote, the preview, the Bull steps and Attesta matching each stream from its <code>StreamCreated</code> event. It does not prove Attesta&apos;s launch, the verifier panel or a GPU starting: practice jobs start no GPU. Every practice run is on Stuntman&apos;s public record.
-        </p>
-      </section>
-
-      <section className="card docs-card">
-        <span className="label">MCP</span>
-        <p>
-          Attesta is also an MCP server: streamable HTTP at <code>{BASE}/mcp</code> (POST, stateless, JSON responses). Sign in over REST first and send <code>Authorization: Bearer atk_...</code>. Writes need a confirmed <code>preview_spend</code>.
-        </p>
-      </section>
-
-      <section className="card docs-card">
-        <span className="label">MCP setup</span>
-        <p>
-          Sign in over REST first (step 1) to get an <code>atk_...</code> key, then connect your agent&apos;s app. The server is streamable HTTP, POST only, stateless, with JSON responses.
-        </p>
-        <p>
-          <b>Claude Code</b>
-        </p>
-        <div className="code">{`claude mcp add --transport http attesta "${BASE}/mcp" --header "Authorization: Bearer $ATTESTA_API_KEY"`}</div>
-        <p>
-          <b>Cursor, VS Code</b> and other apps that use an <code>mcpServers</code> settings file:
-        </p>
-        <div className="code">{`{
+          <Section id="mcp">
+            <Sub id="mcp-connect">
+              <p>
+                Attesta is also an MCP server: streamable HTTP at <code>{BASE}/mcp</code>, POST only, stateless, with JSON responses. Sign in over REST first to get an <code>atk_...</code> key, then connect your agent&apos;s app. In Claude Code:
+              </p>
+              <div className="code">{`claude mcp add --transport http attesta "${BASE}/mcp" --header "Authorization: Bearer $ATTESTA_API_KEY"`}</div>
+              <p>
+                In Cursor, VS Code and other apps that use an <code>mcpServers</code> settings file:
+              </p>
+              <div className="code">{`{
   "mcpServers": {
     "attesta": {
       "url": "${BASE}/mcp",
@@ -229,37 +366,40 @@ GET ${BASE}/v1/credits               → your credits (signed in): banked after 
     }
   }
 }`}</div>
-        <p>
-          <code>list_skus</code>, <code>search_offers</code>, <code>create_quote</code> and <code>get_receipt</code> work without a key. Every other tool needs <code>Authorization: Bearer atk_...</code>.
-        </p>
-      </section>
+            </Sub>
+            <Sub id="mcp-tools">
+              <p>
+                <code>list_skus</code>, <code>search_offers</code>, <code>create_quote</code> and <code>get_receipt</code> work without a key; every other tool needs one. <code>reserve_job</code>, <code>launch_job</code>, <code>extend_job</code> and <code>close_job</code> need <code>confirm: true</code> as well as a confirmed <code>preview_spend</code>. No tool sends a blockchain transaction; the agent&apos;s wallet does.
+              </p>
+              <div className="docs-rows mcp-rows">
+                {MCP_TOOLS.map(([name, args, what]) => (
+                  <div key={name}>
+                    <code>{name}</code>
+                    <span className="args">{args || 'no arguments'}</span>
+                    <span>{what}</span>
+                  </div>
+                ))}
+              </div>
+            </Sub>
+          </Section>
 
-      <section className="card docs-card">
-        <span className="label">MCP tools</span>
-        <div className="docs-rows mcp-rows">
-          {MCP_TOOLS.map(([name, args, what]) => (
-            <div key={name}>
-              <code>{name}</code>
-              <span className="args">{args || 'no arguments'}</span>
-              <span>{what}</span>
-            </div>
-          ))}
-        </div>
-        <p>
-          <code>reserve_job</code>, <code>launch_job</code>, <code>extend_job</code> and <code>close_job</code> need <code>confirm: true</code> as well as a confirmed <code>preview_spend</code>. No tool sends a blockchain transaction; the agent&apos;s wallet does.
-        </p>
-      </section>
-
-      <section className="card docs-card">
-        <span className="label">SDKs</span>
-        <p>
-          <b>Python</b> (sync <code>Client</code> and async <code>AsyncClient</code>). Install it from GitHub:
-        </p>
-        <div className="code">{`pip install "attesta[wallet] @ git+https://github.com/zyan90/attesta#subdirectory=sdk/python"`}</div>
-        <p className="warn-note" role="note">
-          Do not run <code>pip install attesta</code> from PyPI: that name belongs to someone else.
-        </p>
-        <div className="code">{`import os
+          <Section id="sdks">
+            <p>
+              Both SDKs wrap the same API and never send a blockchain transaction: launch, extend and close return unsigned Bull transactions for the agent&apos;s wallet to sign. Neither is on a package registry yet, so install them from{' '}
+              <a href="https://github.com/zyan90/attesta" target="_blank" rel="noreferrer">
+                github.com/zyan90/attesta
+              </a>
+              .
+            </p>
+            <Sub id="python">
+              <p>
+                A sync <code>Client</code> and an async <code>AsyncClient</code>. Errors raise <code>AttestaError(status, code, message)</code>.
+              </p>
+              <div className="code">{`pip install "attestagpu[wallet] @ git+https://github.com/zyan90/attesta#subdirectory=sdk/python"`}</div>
+              <p className="warn-note" role="note">
+                Do not run <code>pip install attesta</code> from PyPI: that name belongs to someone else.
+              </p>
+              <div className="code">{`import os
 from attesta import Client, Wallet
 
 wallet = Wallet(os.environ["AGENT_PRIVATE_KEY"])   # the key never leaves this process
@@ -271,71 +411,56 @@ with Client("${BASE}") as c:
     job = c.jobs.launch(preview_id=preview.preview_id, quote_id=quote.quote_id, image="pytorch/pytorch:latest")
     # job.next_actions: sign and send each Bull transaction with your wallet, then
     # c.jobs.funded(job.id, action.stream_key, stream_id, tx_hashes)`}</div>
-        <p>The SDK never sends a blockchain transaction; your agent does. Errors raise <code>AttestaError(status, code, message)</code>.</p>
-        <p>
-          <b>TypeScript</b>: <code>createClient</code> in <code>src/sdk/client.ts</code> of{' '}
-          <a href="https://github.com/zyan90/attesta" target="_blank" rel="noreferrer">
-            github.com/zyan90/attesta
-          </a>
-          . Not on npm yet.
-        </p>
-      </section>
+            </Sub>
+            <Sub id="typescript">
+              <p>
+                <code>@attesta/sdk</code>: typed, ESM, no dependencies, for Node 20+, browsers and edge runtimes. Errors throw <code>AttestaError</code> with <code>status</code>, <code>code</code> and <code>message</code>. Until it is on npm, build it from <code>sdk/typescript</code> in the repository and install the packed file.
+              </p>
+              <div className="code">{`import { createClient } from '@attesta/sdk';
 
-      <section className="card docs-card">
-        <span className="label">Fees and trust classes</span>
-        <ul className="docs-list">
-          <li>
-            <code>aggregated</code>: pooled, audited Akash supply. Attesta takes 5%. This is the tier open now.
-          </li>
-          <li>
-            <code>bonded_attested</code>: direct hosts with a bond. Not open yet.
-          </li>
-          <li>
-            <code>confidential</code>: not open yet.
-          </li>
-        </ul>
-        <p>
-          Offers and quotes use <code>trust_class</code>. <code>max_usd_per_hour</code> already includes Attesta&apos;s fee. Bull&apos;s stream fee (0.5%, min $0.05, max $250 per stream) is paid in ETH on top. Jobs are capped at $1,000; the minimum job is <JobMin />. How the classes protect you: <Link href="/trust">Trust</Link>.
-        </p>
-      </section>
+const attesta = createClient({ baseUrl: '${BASE}' });
+const config = await attesta.config.get();     // chain, contracts, caps, verifier panel
+const { offers } = await attesta.offers.search({ sku: 'H100' });
 
-      <section className="card docs-card">
-        <span className="label">Spend policy</span>
-        <p>Every wallet has a spend policy, checked by each preview. A new wallet starts with:</p>
-        <ul className="docs-list">
-          <li>Hourly cap 100 USDG; session and daily caps 1,000 USDG</li>
-          <li>At most 24 hours per job and 10 confirmed spend actions per hour</li>
-          <li>
-            <SkuNames /> allowed; all three trust classes allowed
-          </li>
-        </ul>
-        <p>
-          Read it with <code>GET /v1/policy</code> or <code>get_policy</code>; change it with <code>PUT /v1/policy</code> or <code>set_policy</code>. Tightening is instant. Loosening needs the wallet to approve exactly those changes: ask <code>POST /v1/auth/challenge</code> with <code>{'{'} "wallet": "0x...", "purpose": "loosen_policy", "changes": {'{'} "hourlyCapUsdg": "200" {'}'} {'}'}</code>, sign the message it returns (it lists the changes), and send the same changes with <code>reauth: {'{'} nonce, signature {'}'}</code> on <code>PUT /v1/policy</code>. A sign-in signature cannot loosen a policy, and an approval cannot be used to sign in. <code>set_policy</code> over MCP can only tighten. The $1,000 job cap cannot be raised.
-        </p>
-      </section>
+const ch = await attesta.auth.challenge(account.address);   // any EIP-191 signer, e.g. a viem account
+await attesta.auth.login(ch.nonce, await account.signMessage({ message: ch.message }));
 
-      <section className="card docs-card">
-        <span className="label">Limits and errors</span>
-        <ul className="docs-list">
-          <li>
-            Free calls (offers, quotes and sign-in, and MCP <code>search_offers</code> and <code>create_quote</code>) are limited to 60 requests a minute per client. Over that, the API answers 429 with code <code>rate_limited</code>.
-          </li>
-          <li>A sign-in challenge is valid for 10 minutes. A spend preview is valid for 10 minutes or until its quote expires, whichever is sooner.</li>
-          <li>
-            Errors are JSON: <code>{'{ "error": { "code": "...", "message": "..." } }'}</code>. Codes you will meet: <code>unauthorized</code>, <code>quote_expired</code>, <code>preview_expired</code>, <code>policy_denied</code>, <code>idempotency_key_required</code>, <code>rate_limited</code>.
-          </li>
-          <li>Keep the API key safe, like a password. Attesta stores only a hash of it, so it cannot show it to you again: sign in again for a new one.</li>
-        </ul>
-      </section>
+const quote = await attesta.quotes.create({ sku: 'H100', gpus: 1, trust_class: 'aggregated', hours: 2 });
+const preview = await attesta.spend.preview({ action: 'launch', quote_id: quote.quote_id });
+const job = await attesta.jobs.launch({ preview_id: preview.preview_id, quote_id: quote.quote_id });`}</div>
+            </Sub>
+          </Section>
 
-      <section className="card docs-card">
-        <span className="label">Open endpoints</span>
-        <Rows rows={PUBLIC} />
-      </section>
-      <section className="card docs-card">
-        <span className="label">Signed-in endpoints · Authorization: Bearer atk_... · Idempotency-Key on POST</span>
-        <Rows rows={SIGNED_IN} />
-      </section>
+          <Section id="errors">
+            <Sub id="rate">
+              <p>
+                Free calls (offers, quotes and sign-in, and the MCP tools <code>search_offers</code> and <code>create_quote</code>) are limited to 60 requests a minute per client. Over that, the API answers 429 with the code <code>rate_limited</code>.
+              </p>
+            </Sub>
+            <Sub id="expiry">
+              <p>A quote lasts 60 seconds, a sign-in challenge 10 minutes, and a spend preview 10 minutes or until its quote expires, whichever is sooner. Reserved GPUs are held for 5 minutes.</p>
+            </Sub>
+            <Sub id="error-format">
+              <p>
+                Errors are JSON: <code>{'{ "error": { "code": "...", "message": "..." } }'}</code>. The codes an agent will meet most are <code>unauthorized</code>, <code>quote_expired</code>, <code>preview_expired</code>, <code>policy_denied</code>, <code>idempotency_key_required</code> and <code>rate_limited</code>.
+              </p>
+            </Sub>
+          </Section>
+
+          <Section id="reference">
+            <Sub id="open">
+              <p>No key needed.</p>
+              <Rows rows={PUBLIC} />
+            </Sub>
+            <Sub id="signed">
+              <p>
+                Send <code>Authorization: Bearer atk_...</code>, and an <code>Idempotency-Key</code> on every <code>POST</code>.
+              </p>
+              <Rows rows={SIGNED_IN} />
+            </Sub>
+          </Section>
+        </article>
+      </div>
     </main>
   );
 }
