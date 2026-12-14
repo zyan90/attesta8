@@ -36,7 +36,7 @@ const DESIGN = [
 
 const CLASSES = [
   { name: 'aggregated', state: 'Open', text: 'Audited Akash supply. Every seat confirms the GPUs before the stream starts.' },
-  { name: 'bonded_attested', state: 'Not open', text: 'Bonded hosts prove the GPUs and their software measurement before each job.' },
+  { name: 'bonded_attested', state: 'Open', text: 'Bonded hosts prove the GPUs and their software measurement before each job.' },
   { name: 'confidential', state: 'Not open', text: 'Intel TDX, AMD SEV-SNP and NVIDIA CC evidence.' },
 ];
 
