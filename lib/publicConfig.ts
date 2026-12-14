@@ -10,6 +10,8 @@ import { useEffect, useState } from 'react';
 import { isAddress, isAddressEqual, type Address } from 'viem';
 import { API_BASE, API_HAS_CONFIG, MOCK } from './config';
 import { BUILD_CONTRACTS, CHAIN, type Contracts } from './chain';
+import { sanitizeConfig, verifierDrift, type VerifierPins } from './configCheck';
+import { VERIFIER_CONTRACTS } from './protocol';
 
 /** GET /v1/config (zyan90/attesta src/api/publicConfig.ts). Only the fields this site reads. */
 export interface PublicConfig {
@@ -18,10 +20,19 @@ export interface PublicConfig {
   testnet: boolean;
   usdg: { address: string; decimals: number };
   bull: { mode: string; stream: string; selectors: { approve: string; create_stream: string } };
-  /** trust classes a buyer can book now, with Attesta's fee */
-  tiers: { id: 'aggregated' | 'bonded_attested' | 'confidential'; fee_bps: number }[];
-  caps: { max_job_usdg: string; min_job_usdg: string; interval_seconds: number; max_gpus: number };
+  /** trust classes a buyer can book now, with Attesta's fee (absent when malformed: the site's fallback applies) */
+  tiers?: { id: 'aggregated' | 'bonded_attested' | 'confidential'; fee_bps: number }[];
+  /** job limits (absent when malformed: the site's build values apply) */
+  caps?: { max_job_usdg: string; min_job_usdg: string; interval_seconds: number; max_gpus: number };
+  /** the onchain verifier contracts; display only, compared with lib/protocol.ts */
+  verifier?: { registry: string; fees: string; subsidy: string } | null;
+  /** the verifier quorum: threshold of size signed votes */
+  panel?: { size: number; threshold: number };
 }
+
+/** This build's verifier pins (lib/protocol.ts) and the 2-of-3 panel. */
+const pin = (name: string) => VERIFIER_CONTRACTS.find((c) => c.name === name)!.address;
+export const BUILD_VERIFIER: VerifierPins = { registry: pin('AttestaRegistry'), fees: pin('AttestaFees'), subsidy: pin('AttestaSubsidy'), panel: { size: 3, threshold: 2 } };
 
 export interface ResolvedContracts {
   contracts: Contracts;
@@ -55,12 +66,21 @@ export function resolveContracts(cfg: PublicConfig | null, build: Contracts = BU
 
 let cached: Promise<PublicConfig | null> | null = null;
 
-/** GET /v1/config once per page load; null when there is no API (mock mode) or it cannot be reached. */
+/**
+ * GET /v1/config once per page load (only with NEXT_PUBLIC_API_CONFIG=on); null when it is off, in mock mode, or
+ * when the API cannot be reached within 8 s. Malformed display fields are dropped (the build values apply), and
+ * any disagreement with this build's pins is logged once as a console warning; the page itself stays quiet.
+ */
 export function fetchPublicConfig(f: typeof fetch = fetch): Promise<PublicConfig | null> {
   if (MOCK || !API_BASE || !API_HAS_CONFIG) return Promise.resolve(null);
-  cached ??= f(`${API_BASE}/v1/config`, { headers: { accept: 'application/json' } })
-    .then(async (r) => (r.ok ? ((await r.json()) as PublicConfig) : null))
-    .catch(() => null);
+  cached ??= f(`${API_BASE}/v1/config`, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(8000) })
+    .then(async (r) => (r.ok ? (sanitizeConfig(await r.json()) as PublicConfig) : null))
+    .catch(() => null)
+    .then((cfg) => {
+      const problems = [resolveContracts(cfg).mismatch, ...verifierDrift(cfg, BUILD_VERIFIER)].filter(Boolean);
+      if (problems.length) console.warn(`[attesta] GET /v1/config disagrees with this build; using the build's values. ${problems.join(' ')}`);
+      return cfg;
+    });
   return cached;
 }
 
@@ -77,7 +97,7 @@ export async function paymentContracts(): Promise<Contracts> {
 }
 
 /** Tiers when the API cannot be reached: only the always-on aggregated tier (5%). */
-export const FALLBACK_TIERS: PublicConfig['tiers'] = [{ id: 'aggregated', fee_bps: 500 }];
+export const FALLBACK_TIERS: NonNullable<PublicConfig['tiers']> = [{ id: 'aggregated', fee_bps: 500 }];
 
 /** React: the public config (null until loaded or when unavailable), the resolved contracts and the open tiers. */
 export function usePublicConfig() {
@@ -89,6 +109,6 @@ export function usePublicConfig() {
       live = false;
     };
   }, []);
-  const tiers = cfg?.tiers?.length ? cfg.tiers : FALLBACK_TIERS;
+  const tiers: NonNullable<PublicConfig['tiers']> = cfg?.tiers?.length ? cfg.tiers : FALLBACK_TIERS;
   return { config: cfg, tiers, tierOpen: (id: string) => tiers.some((t) => t.id === id), ...resolveContracts(cfg) };
 }

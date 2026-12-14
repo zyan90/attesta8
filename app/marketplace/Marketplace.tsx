@@ -8,7 +8,7 @@ import { getOffers, offersPath, shortId, useApi, type ApiOffer, type ApiTrustCla
 import { MOCK } from '@/lib/config';
 import { usePublicConfig } from '@/lib/publicConfig';
 import { SAMPLE_OFFERS, type Sku, type Offer } from '@/lib/sample';
-import { skuLabel, skuVram, useSkus } from '@/lib/skus';
+import { skuLabel, skuVram, useSkuCounts, useSkus } from '@/lib/skus';
 import { press } from '@/lib/ui';
 
 // Price slider: 1.50 to 4.00. The design puts the default 2.60 at 62% of the track, so the
@@ -19,8 +19,8 @@ const P_MAX = 4;
 const MID_AT = 62;
 const toPrice = (p: number) => (p <= MID_AT ? P_MIN + (p / MID_AT) * (P_MID - P_MIN) : P_MID + ((p - MID_AT) / (100 - MID_AT)) * (P_MAX - P_MID));
 
-// Defaults (also what Reset restores): 1 GPU, max price at the top of the slider (4.00), any region.
-const DEFAULTS = { sku: 'H100' as Sku, aggregated: true, bonded: true, pricePos: 100, gpus: 1, region: '', sort: 'asc' };
+// Defaults (also what Reset restores): any GPU count (0), max price at the top of the slider (4.00), any region.
+const DEFAULTS = { sku: 'H100' as Sku, aggregated: true, bonded: true, pricePos: 100, gpus: 0, region: '', sort: 'asc' };
 
 const BUILD_CAPS = { interval_seconds: 900, min_job_usdg: '10', max_job_usdg: '1000' };
 
@@ -31,10 +31,18 @@ export function Marketplace() {
   // GPUs on sale from GET /v1/skus (H100 and H200 when the API can't be reached or in sample mode)
   const { skus } = useSkus();
   const skuInfo = skus.find((s) => s.id === f.sku);
-  const gpuChoices = [1, 2, 4, 8].filter((g) => g <= (skuInfo?.gpus_max ?? 8));
+  // 0 = any GPU count (one request: the API leaves gpus out), then the exact counts the SKU allows
+  const gpuChoices = [0, 1, 2, 4, 8].filter((g) => g <= (skuInfo?.gpus_max ?? 8));
+  // SKUs with no offers right now are disabled; while the counts are unknown, or nothing is on offer, all stay open
+  const liveCounts = useSkuCounts();
+  const counts = MOCK ? countBySku(SAMPLE_OFFERS) : liveCounts;
+  const anyOffers = !!counts && skus.some((s) => (counts[s.id] ?? 0) > 0);
+  const skuOpen = (id: string) => !anyOffers || (counts![id] ?? 0) > 0;
   useEffect(() => {
-    if (!skus.some((s) => s.id === f.sku)) setF((x) => ({ ...x, sku: skus[0]!.id as Sku }));
-  }, [skus, f.sku]);
+    if (skus.some((s) => s.id === f.sku) && skuOpen(f.sku)) return;
+    const next = skus.find((s) => skuOpen(s.id)) ?? skus[0];
+    if (next && next.id !== f.sku) setF((x) => ({ ...x, sku: next.id as Sku }));
+  }, [skus, f.sku, counts]);
 
   // Only the tiers the API has open (GET /v1/config) are shown; for the launch that is aggregated alone.
   const { tierOpen, config } = usePublicConfig();
@@ -45,7 +53,7 @@ export function Marketplace() {
   const bondedOn = f.bonded && bondedOpen;
   // Live: the API filters by sku, exact GPU count, region, one trust class and max price (incl. fee).
   const trust: ApiTrustClass | '' = f.aggregated && !bondedOn ? 'aggregated' : bondedOn && !f.aggregated ? 'bonded_attested' : '';
-  const q: OfferQuery = { sku: f.sku, gpus: f.gpus, trust_class: trust || undefined, region: f.region || undefined, max_usd_per_hour: maxPrice.toFixed(2), limit: 50 };
+  const q: OfferQuery = { sku: f.sku, gpus: f.gpus || undefined, trust_class: trust || undefined, region: f.region || undefined, max_usd_per_hour: maxPrice.toFixed(2), limit: 50 };
   const live = useApi(MOCK || (!f.aggregated && !bondedOn) ? null : offersPath(q), () => getOffers(q), 250);
   const [seenRegions, setSeenRegions] = useState<string[]>([]);
   const liveRows: Offer[] = (live.data ?? []).filter((o) => tierOpen(o.trust_class)).map(fromApi);
@@ -58,6 +66,7 @@ export function Marketplace() {
   const regions = MOCK ? sampleRegions : seenRegions;
   const shown = all
     .filter((o) => o.sku === f.sku)
+    .filter((o) => !f.gpus || o.gpus === f.gpus)
     .filter((o) => (o.trust_class === 'aggregated' && f.aggregated) || (o.trust_class === 'bonded_attested' && bondedOn))
     .filter((o) => !MOCK || Number(o.price_net_usdg_per_gpu_hour) <= maxPrice + 1e-9)
     .filter((o) => !f.region || o.region === f.region)
@@ -81,11 +90,17 @@ export function Marketplace() {
             <div className="group">
               <span className="label">GPU</span>
               <div className="seg">
-                {skus.map((s) => (
-                  <span key={s.id} className={f.sku === s.id ? 'on' : undefined} {...press(() => set({ sku: s.id as Sku, gpus: Math.min(f.gpus, s.gpus_max) }))}>
-                    {skuLabel(s.id)} · {skuVram(s.id, skus)}
-                  </span>
-                ))}
+                {skus.map((s) =>
+                  skuOpen(s.id) ? (
+                    <span key={s.id} className={f.sku === s.id ? 'on' : undefined} {...press(() => set({ sku: s.id as Sku, gpus: Math.min(f.gpus, s.gpus_max) }))}>
+                      {skuLabel(s.id)} · {skuVram(s.id, skus)}
+                    </span>
+                  ) : (
+                    <span key={s.id} className="off" role="button" aria-disabled="true" aria-label={`${skuLabel(s.id)}: no offers right now`} title="No offers right now">
+                      {skuLabel(s.id)} · {skuVram(s.id, skus)}
+                    </span>
+                  ),
+                )}
               </div>
             </div>
             <div className="group">
@@ -137,8 +152,8 @@ export function Marketplace() {
               <span className="label">GPUs per job</span>
               <div className="gpus">
                 {gpuChoices.map((g) => (
-                  <span key={g} className={f.gpus === g ? 'on' : undefined} {...press(() => set({ gpus: g }), `${g} GPUs`)}>
-                    {g}
+                  <span key={g} className={f.gpus === g ? 'on' : undefined} {...press(() => set({ gpus: g }), g ? `${g} GPUs` : 'Any GPU count')}>
+                    {g || 'Any'}
                   </span>
                 ))}
               </div>
@@ -277,4 +292,11 @@ function fromApi(o: ApiOffer): Offer {
 function bookHref(o: Offer) {
   const p = new URLSearchParams({ offer: o.id, sku: o.sku, gpus: String(o.gpus), trust: o.trust_class, region: o.region });
   return `/book?${p.toString()}`;
+}
+
+/** Offers per SKU in a list (sample mode). */
+function countBySku(offers: { sku: string }[]): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const o of offers) out[o.sku] = (out[o.sku] ?? 0) + 1;
+  return out;
 }
