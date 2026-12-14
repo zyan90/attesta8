@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   icons: { icon: '/mark.svg' },
   openGraph: { type: 'website', siteName: 'Attesta', url: '/', title: 'Attesta: GPU verification onchain', description: DESCRIPTION },
-  twitter: { card: 'summary', title: 'Attesta: GPU verification onchain', description: DESCRIPTION },
+  twitter: { card: 'summary_large_image', title: 'Attesta: GPU verification onchain', description: DESCRIPTION },
 };
 
 export const viewport: Viewport = {

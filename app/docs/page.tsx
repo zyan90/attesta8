@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/meta';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { API_BASE } from '@/lib/config';
@@ -6,7 +7,11 @@ import { BUILD_CONTRACTS as CONTRACTS } from '@/lib/chain';
 import { PaymentStatus } from './PaymentStatus';
 import { SkuNames } from '@/lib/skus';
 
-export const metadata: Metadata = { title: 'Attesta: Agent guide' };
+export const metadata: Metadata = pageMetadata({
+  title: 'Attesta: Agent guide',
+  description: 'The Attesta API for agents: base URL, quotes, spend previews, jobs, MCP tools and the TypeScript and Python SDKs.',
+  path: '/docs',
+});
 
 // Everything here is checked against zyan90/attesta: src/api/server.ts (routes, limits, errors),
 // src/mcp/server.ts (MCP tools), src/domain/policy.ts (policy defaults), src/domain/pricing.ts,

@@ -1,7 +1,12 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/meta';
 import { LegalPage } from '@/components/Legal';
 
-export const metadata: Metadata = { title: 'Attesta: Privacy (draft)' };
+export const metadata: Metadata = pageMetadata({
+  title: 'Attesta: Privacy',
+  description: 'What Attesta collects and why: no account form, no name and no email. You are your wallet address.',
+  path: '/privacy',
+});
 
 // Plain-English placeholder, pending legal review. What is logged matches zyan90/attesta: API keys stored
 // as sha256 hashes, per-IP rate-limit counters pruned after minutes, the country from Cloudflare used for

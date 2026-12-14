@@ -1,9 +1,14 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/meta';
 import Link from 'next/link';
 import { robinhood } from '@/lib/chain';
 import { ATTESTA_TOKEN, VERIFIER_CONTRACTS, explorerAddress, shortAddress } from '@/lib/protocol';
 
-export const metadata: Metadata = { title: 'Attesta: Verify' };
+export const metadata: Metadata = pageMetadata({
+  title: 'Attesta: Verify',
+  description: 'How Attesta verifies GPU work: a 2-of-3 verifier panel, signed votes each interval and the AttestaRegistry contracts on Robinhood Chain.',
+  path: '/verify',
+});
 
 // Live: the 2-of-3 panel (zyan90/attesta src/engine/market.ts). Deployed: the contracts in lib/protocol.ts.
 // Design: the v5.4 protocol in zyan90/attesta-verifier docs/ARCHITECTURE.md. Each block says which it is.
