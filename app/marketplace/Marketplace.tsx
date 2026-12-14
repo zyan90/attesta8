@@ -6,7 +6,7 @@ import { ChipIcon } from '@/components/icons';
 import { CantReach, Loading, SampleNote } from '@/components/Chrome';
 import { getOffers, offersPath, shortId, useApi, type ApiOffer, type ApiTrustClass, type OfferQuery } from '@/lib/api';
 import { MOCK } from '@/lib/config';
-import { usePublicConfig } from '@/lib/publicConfig';
+import { BUILD_CAPS, usePublicConfig } from '@/lib/publicConfig';
 import { SAMPLE_OFFERS, type Sku, type Offer } from '@/lib/sample';
 import { skuLabel, skuVram, useSkuCounts, useSkus } from '@/lib/skus';
 import { press } from '@/lib/ui';
@@ -21,8 +21,6 @@ const toPrice = (p: number) => (p <= MID_AT ? P_MIN + (p / MID_AT) * (P_MID - P_
 
 // Defaults (also what Reset restores): any GPU count (0), max price at the top of the slider (4.00), any region.
 const DEFAULTS = { sku: 'H100' as Sku, aggregated: true, bonded: true, pricePos: 100, gpus: 0, region: '', sort: 'asc' };
-
-const BUILD_CAPS = { interval_seconds: 900, min_job_usdg: '10', max_job_usdg: '1000' };
 
 export function Marketplace() {
   const [f, setF] = useState(DEFAULTS);
