@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/meta';
 import { Simulate } from './Simulate';
 
-export const metadata: Metadata = {
-  title: 'Attesta: simulate a rental',
+export const metadata: Metadata = pageMetadata({
+  title: 'Attesta: Simulate a rental',
   description: 'A practice GPU rental: a real Attesta quote, practice money, and nothing sent on chain.',
-};
+  path: '/simulate',
+});
 
 export default function Page() {
   return (

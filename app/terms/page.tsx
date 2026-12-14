@@ -1,7 +1,12 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/meta';
 import { LegalPage } from '@/components/Legal';
 
-export const metadata: Metadata = { title: 'Attesta: Terms (draft)' };
+export const metadata: Metadata = pageMetadata({
+  title: 'Attesta: Terms of use',
+  description: 'How renting GPUs through Attesta works, what you pay, and what happens when something goes wrong.',
+  path: '/terms',
+});
 
 // Plain-English placeholder, pending legal review. Facts match zyan90/attesta: src/config.ts (5% fee, job
 // cap, launch flags), src/trust/ofac.ts and src/trust/screening.ts (sanctions and country checks).

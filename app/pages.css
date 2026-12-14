@@ -528,8 +528,17 @@
 }
 .pg-market .gpus {
   display: grid;
-  grid-template-columns: repeat(4, 56px);
+  grid-template-columns: repeat(auto-fit, minmax(48px, 56px));
   gap: 10px;
+}
+/* "Any" needs a little more room than a number */
+.pg-market .gpus span:first-child {
+  padding: 0 4px;
+}
+/* a GPU with no offers right now */
+.pg-market .filters .seg span.off {
+  opacity: 0.42;
+  cursor: not-allowed;
 }
 .pg-market .gpus span {
   height: 48px;

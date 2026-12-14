@@ -12,6 +12,8 @@ export interface SkuInfo {
   vram_gb: number;
   gpus_min: number;
   gpus_max: number;
+  /** offers listed for this SKU right now (GET /v1/skus `available`; absent on older APIs) */
+  available?: number;
 }
 
 export const FALLBACK_SKUS: SkuInfo[] = [
@@ -49,7 +51,8 @@ export function parseSkus(body: unknown): SkuInfo[] {
     const min = Number(r?.gpus_min ?? 1);
     const max = Number(r?.gpus_max ?? 1);
     if (!id || out.some((s) => s.id === id) || !Number.isInteger(min) || !Number.isInteger(max) || min < 1 || max < min || max > 64) continue;
-    out.push({ id, vram_gb: id === TEST_SKU ? 24 : Number.isFinite(vram) && vram > 0 ? vram : 0, gpus_min: min, gpus_max: max });
+    const available = Number(r?.available);
+    out.push({ id, vram_gb: id === TEST_SKU ? 24 : Number.isFinite(vram) && vram > 0 ? vram : 0, gpus_min: min, gpus_max: max, ...(Number.isInteger(available) && available >= 0 ? { available } : {}) });
   }
   return out.length ? out : FALLBACK_SKUS;
 }
@@ -76,6 +79,49 @@ export function useSkus(): { skus: SkuInfo[]; loaded: boolean } {
     };
   }, []);
   return state;
+}
+
+/** Offers per SKU right now; null when unknown (mock mode, no API, or no answer). */
+export type SkuCounts = Record<string, number> | null;
+
+let countsCached: Promise<SkuCounts> | null = null;
+
+/**
+ * Offers per SKU, once per page load: from GET /v1/skus `available` when the API sends it, otherwise one
+ * GET /v1/offers per SKU (all GPU counts), made together and only once. Unknown (null) on any failure.
+ */
+export function fetchSkuCounts(f: typeof fetch = fetch): Promise<SkuCounts> {
+  if (MOCK || !API_BASE) return Promise.resolve(null);
+  countsCached ??= fetchSkus(f).then(async (skus) => {
+    if (skus.every((s) => s.available !== undefined)) return Object.fromEntries(skus.map((s) => [s.id, s.available!]));
+    try {
+      const counts = await Promise.all(
+        skus.map(async (s) => {
+          const r = await f(`${API_BASE}/v1/offers?sku=${encodeURIComponent(s.id)}&limit=100`, { headers: { accept: 'application/json' } });
+          const body = r.ok ? ((await r.json()) as { offers?: unknown }) : null;
+          if (!Array.isArray(body?.offers)) throw new Error('offers unavailable');
+          return [s.id, body.offers.length] as const;
+        }),
+      );
+      return Object.fromEntries(counts);
+    } catch {
+      return null;
+    }
+  });
+  return countsCached;
+}
+
+/** React: offers per SKU (null until known, or when unknown). */
+export function useSkuCounts(): SkuCounts {
+  const [counts, setCounts] = useState<SkuCounts>(null);
+  useEffect(() => {
+    let live = true;
+    void fetchSkuCounts().then((c) => live && setCounts(c));
+    return () => {
+      live = false;
+    };
+  }, []);
+  return counts;
 }
 
 /** For server-rendered pages: the SKU names, H100 and H200 until the API answers. */

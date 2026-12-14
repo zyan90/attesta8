@@ -1,10 +1,15 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/meta';
 import { BUILD_CONTRACTS as CONTRACTS, robinhood } from '@/lib/chain';
 import Link from 'next/link';
 import { PaymentStatus } from '../docs/PaymentStatus';
 import { REGISTRY } from '@/lib/protocol';
 
-export const metadata: Metadata = { title: 'Attesta: Trust' };
+export const metadata: Metadata = pageMetadata({
+  title: 'Attesta: Trust',
+  description: 'What Attesta checks and how: trust classes, hardware attestation, the 2-of-3 verifier panel, fees, the job cap and sanctions screening.',
+  path: '/trust',
+});
 
 // Every statement here is checked against zyan90/attesta: src/config.ts (take rates, bond floors, job cap,
 // pins), src/engine/market.ts (panel, failover, receipts), src/settlement/confirmer.ts (15 s pause deadline),
