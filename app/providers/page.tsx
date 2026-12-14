@@ -4,6 +4,7 @@ import { pageMetadata } from '@/lib/meta';
 import { API_BASE } from '@/lib/config';
 import { guide, type Toc } from '@/components/Guide';
 import { PaymentStatus } from '../docs/PaymentStatus';
+import { TakeRate } from '@/components/TakeRate';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Attesta: Providers',
@@ -67,7 +68,7 @@ export default function Page() {
         </Sub>
         <Sub id="earn">
           <p>
-            You set your own price per GPU-hour. Attesta&apos;s 3% take on <code>bonded_attested</code> jobs is added on top for the buyer, so the price you list is the price your streams pay you. Buyers also cover Bull&apos;s stream fee and gas; you pay nothing per job.
+            You set your own price per GPU-hour. Attesta&apos;s <TakeRate tier="bonded_attested" /> take on <code>bonded_attested</code> jobs is added on top for the buyer, so the price you list is the price your streams pay you. Buyers also cover Bull&apos;s stream fee and gas; you pay nothing per job.
           </p>
         </Sub>
         <Sub id="akash">

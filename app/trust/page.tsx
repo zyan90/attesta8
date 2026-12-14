@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { PaymentStatus } from '../docs/PaymentStatus';
 import { REGISTRY } from '@/lib/protocol';
 import { JobMin } from '@/components/JobMin';
+import { TakeRate } from '@/components/TakeRate';
+import type { ReactNode } from 'react';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Attesta: Trust',
@@ -17,16 +19,16 @@ export const metadata: Metadata = pageMetadata({
 // src/trust/ofac.ts (sanctions screen) and docs/keys.md (what Attesta's keys may sign).
 const explorer = (a: string) => `${robinhood.blockExplorers.default.url}/address/${a}`;
 
-const CLASSES = [
+const CLASSES: { name: string; take: ReactNode; pill: string; text: string }[] = [
   {
     name: 'aggregated',
-    take: '5% take',
+    take: <><TakeRate tier="aggregated" /> take</>,
     pill: 'pill',
     text: 'Pooled supply from audited Akash providers, run by Attesta. Before your stream starts, every verifier seat re-reads the Akash lease and confirms the GPUs it found. A lost lease fails over to another audited provider.',
   },
   {
     name: 'bonded_attested',
-    take: '3% take',
+    take: <><TakeRate tier="bonded_attested" /> take</>,
     pill: 'pill',
     text: 'A direct GPU host that posts a Bull bond: 500 USDG for single-GPU machines, 2,000 USDG for multi-GPU machines. Its agent proves the GPUs and their software measurement before each job, and heartbeats while it runs. A host without a valid bond is not listed. Hosts join on the Providers page.',
   },

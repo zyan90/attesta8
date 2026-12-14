@@ -106,6 +106,10 @@ export function useJobLimits(): { min: number; cap: number } {
   return { min: Number(caps.min_job_usdg), cap: Number(caps.max_job_usdg) };
 }
 
+/** Attesta's take per trust class in basis points when the API's config is off or unavailable:
+ *  zyan90/attesta's takeBps (src/domain/pricing.ts): 5% aggregated, 3% bonded direct. */
+export const BUILD_TAKE_BPS = { aggregated: 500, bonded_attested: 300 } as const;
+
 /** Tiers when the API cannot be reached: only the always-on aggregated tier (5%). */
 export const FALLBACK_TIERS: NonNullable<PublicConfig['tiers']> = [{ id: 'aggregated', fee_bps: 500 }];
 
