@@ -10,21 +10,23 @@ import { MOCK } from '@/lib/config';
 import { ApiError, createQuote, getOffers, launchJob, preview, shortId, useApi, type ApiPreview, type ApiTrustClass, type QuoteRequest } from '@/lib/api';
 import { CHAIN } from '@/lib/chain';
 import { fundPending } from '@/lib/fund';
+import { useJobLimits } from '@/lib/publicConfig';
 import { shortAddr, useSession } from '@/lib/session';
 import { SAMPLE_BOOK_OFFER, SAMPLE_OFFERS, SAMPLE_WALLET, type Sku } from '@/lib/sample';
 import { skuLabel, skuVram, useSkus } from '@/lib/skus';
 import { money, press } from '@/lib/ui';
 
 const MAX_INTERVALS = 96; // 24 h of 15-minute intervals
-const JOB_CAP = 1000;
-const JOB_MIN = 10;
 const QUOTE_REFRESH_MS = 50_000; // quotes are valid for 60 seconds
 
-/** The default duration: 2 h, or the fewest intervals that reach the $10 minimum at this hourly total. */
-function startIntervals(perHourTotal: number) {
+/** The default duration: 2 h, or the fewest intervals that reach the job minimum at this hourly total. */
+function startIntervals(perHourTotal: number, jobMin: number) {
   if (!Number.isFinite(perHourTotal) || perHourTotal <= 0) return 8;
-  return Math.min(MAX_INTERVALS, Math.max(8, Math.ceil((JOB_MIN * 4) / perHourTotal - 1e-9)));
+  return Math.min(MAX_INTERVALS, Math.max(8, Math.ceil((jobMin * 4) / perHourTotal - 1e-9)));
 }
+
+/** "$2", "$1,000", "$12.5". */
+const usd = (n: number) => `$${n.toLocaleString('en-US', { maximumFractionDigits: 2 })}`;
 
 function duration(intervals: number) {
   const m = intervals * 15;
@@ -125,10 +127,11 @@ function LiveBook() {
   const offer = offers.data?.find((o) => o.id === offerId);
   // open at a duration the API will accept; stop adjusting once the buyer moves the slider
   const [touched, setTouched] = useState(false);
+  const { min: jobMin } = useJobLimits();
   const perHour = offer ? Number(offer.price_usdg_per_gpu_hour) * offer.gpus : NaN;
   useEffect(() => {
-    if (!touched) setIntervals(startIntervals(perHour));
-  }, [perHour, touched]);
+    if (!touched) setIntervals(startIntervals(perHour, jobMin));
+  }, [perHour, jobMin, touched]);
   const pickIntervals = (n: number) => {
     setTouched(true);
     setIntervals(n);
@@ -324,13 +327,15 @@ function Screen(props: {
   const { view: v, gpus, intervals } = props;
   const [maxSpend, setMaxSpend] = useState('25.00');
   const pos = (intervals / MAX_INTERVALS) * 100;
-  const overCap = v.totalNum !== null && v.totalNum > JOB_CAP;
-  const underMin = v.totalNum !== null && v.totalNum < JOB_MIN;
+  // the limits the API enforces (GET /v1/config when NEXT_PUBLIC_API_CONFIG=on), else zyan90/attesta's defaults
+  const { min: jobMin, cap: jobCap } = useJobLimits();
+  const overCap = v.totalNum !== null && v.totalNum > jobCap;
+  const underMin = v.totalNum !== null && v.totalNum < jobMin;
   const blocked = overCap || underMin || v.totalNum === null || (!props.fundHref && !props.onFund);
   const blockText = overCap
-    ? 'This job is over the $1,000 cap. Use fewer GPUs or a shorter duration.'
+    ? `This job is over the ${usd(jobCap)} cap. Use fewer GPUs or a shorter duration.`
     : underMin
-      ? 'This job is under the $10 minimum. Add GPUs or time.'
+      ? `This job is under the ${usd(jobMin)} minimum. Add GPUs or time.`
       : v.totalNum === null
         ? null
         : (props.fundBlockedText ?? null);
@@ -443,7 +448,7 @@ function Screen(props: {
             <div className="note">
               <span className="dot red"></span>
               <span>
-                Job cap <b className="num">$1,000</b> · minimum <b className="num">$10</b>
+                Job cap <b className="num">{usd(jobCap)}</b> · minimum <b className="num">{usd(jobMin)}</b>
               </span>
             </div>
           </section>

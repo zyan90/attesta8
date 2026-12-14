@@ -4,6 +4,7 @@ import { BUILD_CONTRACTS as CONTRACTS, robinhood } from '@/lib/chain';
 import Link from 'next/link';
 import { PaymentStatus } from '../docs/PaymentStatus';
 import { REGISTRY } from '@/lib/protocol';
+import { JobMin } from '@/components/JobMin';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Attesta: Trust',
@@ -92,7 +93,7 @@ export default function Page() {
           <li>
             Attesta&apos;s executor key can only pause and resume streams on the Bull Streams contract. It is held in a key vault whose policy allows nothing else, and it can never move your USDG.
           </li>
-          <li>Jobs are capped at $1,000 until Bull&apos;s contracts are audited. The minimum job is $10.</li>
+          <li>Jobs are capped at $1,000 until Bull&apos;s contracts are audited. The minimum job is <JobMin />.</li>
         </ul>
       </section>
 

@@ -6,6 +6,7 @@ import { API_BASE } from '@/lib/config';
 import { BUILD_CONTRACTS as CONTRACTS } from '@/lib/chain';
 import { PaymentStatus } from './PaymentStatus';
 import { SkuNames } from '@/lib/skus';
+import { JobMin } from '@/components/JobMin';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Attesta: Agent guide',
@@ -104,7 +105,7 @@ export default function Page() {
           <li>
             An <code>Idempotency-Key</code> header (8+ characters, new per action) on every signed-in <code>POST</code>.
           </li>
-          <li>Rules: 15-minute intervals, $10 minimum job, $1,000 cap per job, at most one interval at risk. All times are UTC.</li>
+          <li>Rules: 15-minute intervals, <JobMin /> minimum job, $1,000 cap per job, at most one interval at risk. All times are UTC.</li>
         </ul>
       </section>
 
@@ -294,7 +295,7 @@ with Client("${BASE}") as c:
           </li>
         </ul>
         <p>
-          Offers and quotes use <code>trust_class</code>. <code>max_usd_per_hour</code> already includes Attesta&apos;s fee. Bull&apos;s stream fee (0.5%, min $0.05, max $250 per stream) is paid in ETH on top. Jobs are capped at $1,000; the minimum job is $10. How the classes protect you: <Link href="/trust">Trust</Link>.
+          Offers and quotes use <code>trust_class</code>. <code>max_usd_per_hour</code> already includes Attesta&apos;s fee. Bull&apos;s stream fee (0.5%, min $0.05, max $250 per stream) is paid in ETH on top. Jobs are capped at $1,000; the minimum job is <JobMin />. How the classes protect you: <Link href="/trust">Trust</Link>.
         </p>
       </section>
 

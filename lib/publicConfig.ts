@@ -96,6 +96,16 @@ export async function paymentContracts(): Promise<Contracts> {
   return r.contracts;
 }
 
+/** Job limits when the API's config is off or unavailable: zyan90/attesta's defaults (src/config.ts). */
+export const BUILD_CAPS: NonNullable<PublicConfig['caps']> = { interval_seconds: 900, min_job_usdg: '10', max_job_usdg: '1000', max_gpus: 8 };
+
+/** React: the job minimum and cap in USDG, as the API enforces them (GET /v1/config), else the build values. */
+export function useJobLimits(): { min: number; cap: number } {
+  const { config } = usePublicConfig();
+  const caps = config?.caps ?? BUILD_CAPS;
+  return { min: Number(caps.min_job_usdg), cap: Number(caps.max_job_usdg) };
+}
+
 /** Tiers when the API cannot be reached: only the always-on aggregated tier (5%). */
 export const FALLBACK_TIERS: NonNullable<PublicConfig['tiers']> = [{ id: 'aggregated', fee_bps: 500 }];
 
