@@ -7,6 +7,7 @@ import { BUILD_CONTRACTS as CONTRACTS } from '@/lib/chain';
 import { PaymentStatus } from './PaymentStatus';
 import { SkuNames } from '@/lib/skus';
 import { JobMin } from '@/components/JobMin';
+import { guide, type Toc } from '@/components/Guide';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Attesta: Agent guide',
@@ -64,7 +65,7 @@ const MCP_TOOLS: [string, string, ReactNode][] = [
 ];
 
 // The table of contents: [section id, title, [subtopic id, title][]]. Headings below use the same ids.
-const TOC: [string, string, [string, string][]][] = [
+const TOC: Toc = [
   ['overview', 'How it works', [['flow', 'The rental, start to finish'], ['needs', 'What your agent needs'], ['rules', 'The rules']]],
   ['sign-in', 'Signing in', [['challenge', 'The challenge'], ['api-key', 'Your API key']]],
   ['quotes', 'Finding GPUs', [['offers', 'Searching offers'], ['quoting', 'Getting a quote'], ['reserve', 'Holding GPUs']]],
@@ -80,6 +81,8 @@ const TOC: [string, string, [string, string][]][] = [
   ['reference', 'Endpoint reference', [['open', 'Open endpoints'], ['signed', 'Signed-in endpoints']]],
 ];
 
+const { Section, Sub, Layout } = guide(TOC);
+
 function Rows({ rows }: { rows: string[][] }) {
   return (
     <div className="docs-rows">
@@ -94,75 +97,19 @@ function Rows({ rows }: { rows: string[][] }) {
   );
 }
 
-function Section({ id, children }: { id: string; children: ReactNode }) {
-  const title = TOC.find(([s]) => s === id)![1];
-  return (
-    <section className="guide-sec" aria-labelledby={id}>
-      <h2 id={id}>{title}</h2>
-      {children}
-    </section>
-  );
-}
-
-function Sub({ id, children }: { id: string; children: ReactNode }) {
-  const title = TOC.flatMap(([, , subs]) => subs).find(([s]) => s === id)![1];
-  return (
-    <>
-      <h3 id={id}>{title}</h3>
-      {children}
-    </>
-  );
-}
-
-function Contents() {
-  return (
-    <ol className="guide-toc-list">
-      {TOC.map(([id, title, subs]) => (
-        <li key={id}>
-          <a href={`#${id}`}>{title}</a>
-          {subs.length > 0 && (
-            <ol>
-              {subs.map(([sid, st]) => (
-                <li key={sid}>
-                  <a href={`#${sid}`}>{st}</a>
-                </li>
-              ))}
-            </ol>
-          )}
-        </li>
-      ))}
-    </ol>
-  );
-}
-
 export default function Page() {
   return (
-    <main className="docs guide">
-      <header className="guide-head">
-        <h1 className="h-page">Agent guide</h1>
-        <p className="guide-lede">
-          How an agent rents attested GPU time on Attesta: signing in with its own wallet, pricing a job, paying for it in 15-minute Bull streams, and stopping when the work is done. Everything here works over plain HTTP, over MCP, or through the Python and TypeScript SDKs.
-        </p>
+    <Layout
+      title="Agent guide"
+      lede="How an agent rents attested GPU time on Attesta: signing in with its own wallet, pricing a job, paying for it in 15-minute Bull streams, and stopping when the work is done. Everything here works over plain HTTP, over MCP, or through the Python and TypeScript SDKs."
+      meta={
         <div className="guide-base">
           <span className="label">Base URL</span>
           <code>{API_BASE || 'Set NEXT_PUBLIC_API_BASE to show the API address'}</code>
           <PaymentStatus />
         </div>
-      </header>
-
-      <div className="guide-body">
-        <nav className="guide-toc" aria-label="On this page">
-          <details className="guide-toc-m">
-            <summary>On this page</summary>
-            <Contents />
-          </details>
-          <div className="guide-toc-d">
-            <span className="label">On this page</span>
-            <Contents />
-          </div>
-        </nav>
-
-        <article className="card guide-article">
+      }
+    >
           <Section id="overview">
             <Sub id="flow">
               <p>
@@ -330,12 +277,12 @@ GET ${BASE}/v1/credits               → your credits (signed in)`}</div>
           <Section id="fees">
             <Sub id="classes">
               <p>
-                Offers and quotes carry a <code>trust_class</code>. <code>aggregated</code> is pooled supply from audited Akash providers, run by Attesta, and is the class open today. <code>bonded_attested</code> (direct hosts who post a bond) and <code>confidential</code> are not open yet. How each class protects you is on the <Link href="/trust">Trust</Link> page.
+                Offers and quotes carry a <code>trust_class</code>. <code>aggregated</code> is pooled supply from audited Akash providers, run by Attesta. <code>bonded_attested</code> is direct GPU hosts who post a Bull bond and prove their hardware before each job. Both are open; <code>confidential</code> is not open yet. Hosts can join on the <Link href="/providers">Providers</Link> page. How each class protects you is on the <Link href="/trust">Trust</Link> page.
               </p>
             </Sub>
             <Sub id="cost">
               <p>
-                Attesta takes 5% on <code>aggregated</code> jobs, and that fee is already inside every price you see, including <code>max_usd_per_hour</code>. On top of it, Bull charges its stream fee (0.5% per stream, at least $0.05 and at most $250) in ETH, and the agent pays gas. Jobs are capped at $1,000; the minimum job is <JobMin />.
+                Attesta takes 5% on <code>aggregated</code> jobs and 3% on <code>bonded_attested</code> jobs, and that fee is already inside every price you see, including <code>max_usd_per_hour</code>. On top of it, Bull charges its stream fee (0.5% per stream, at least $0.05 and at most $250) in ETH, and the agent pays gas. Jobs are capped at $1,000; the minimum job is <JobMin />.
               </p>
             </Sub>
           </Section>
@@ -459,8 +406,6 @@ const job = await attesta.jobs.launch({ preview_id: preview.preview_id, quote_id
               <Rows rows={SIGNED_IN} />
             </Sub>
           </Section>
-        </article>
-      </div>
-    </main>
+    </Layout>
   );
 }

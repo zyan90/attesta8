@@ -26,9 +26,9 @@ const CLASSES = [
   },
   {
     name: 'bonded_attested',
-    take: 'Not open yet',
-    pill: 'pill pill-dim',
-    text: 'A direct GPU host that posts a Bull bond: 500 USDG for single-GPU machines, 2,000 USDG for multi-GPU machines. Its agent proves the GPUs and their software measurement before each job, and heartbeats while it runs. A host without a valid bond is not listed.',
+    take: '3% take',
+    pill: 'pill',
+    text: 'A direct GPU host that posts a Bull bond: 500 USDG for single-GPU machines, 2,000 USDG for multi-GPU machines. Its agent proves the GPUs and their software measurement before each job, and heartbeats while it runs. A host without a valid bond is not listed. Hosts join on the Providers page.',
   },
   {
     name: 'confidential',
