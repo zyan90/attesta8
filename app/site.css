@@ -524,11 +524,6 @@ button.btn {
     opacity: 0.25;
   }
 }
-.soon-tag {
-  height: 24px;
-  padding: 0 10px;
-  font-size: 10.5px;
-}
 .pg-market .main-head p.fine {
   margin-top: 4px;
   font-size: 13px;
@@ -543,21 +538,6 @@ button.btn {
   color: var(--wtx);
   text-decoration: underline;
   text-underline-offset: 3px;
-}
-.soon-list {
-  list-style: none;
-  margin: 14px 0 0;
-  padding: 0;
-  display: grid;
-  gap: 12px;
-  font-size: 14.5px;
-  color: var(--wtx2);
-}
-.soon-list li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
 }
 @media (max-width: 640px) {
   .api-state {

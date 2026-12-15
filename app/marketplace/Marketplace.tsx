@@ -7,6 +7,7 @@ import { CantReach, Loading, SampleNote } from '@/components/Chrome';
 import { getOffers, offersPath, shortId, useApi, type ApiOffer, type ApiTrustClass, type OfferQuery } from '@/lib/api';
 import { MOCK } from '@/lib/config';
 import { BUILD_CAPS, usePublicConfig } from '@/lib/publicConfig';
+import { TakeRate } from '@/components/TakeRate';
 import { SAMPLE_OFFERS, type Sku, type Offer } from '@/lib/sample';
 import { skuLabel, skuVram, useSkuCounts, useSkus } from '@/lib/skus';
 import { press } from '@/lib/ui';
@@ -106,7 +107,7 @@ export function Marketplace() {
               <div className="trust-row">
                 <div>
                   <div className="t">aggregated</div>
-                  <div className="d">Pooled supply, 5% take</div>
+                  <div className="d">Pooled supply, <TakeRate tier="aggregated" /> take</div>
                 </div>
                 <span className={`toggle${f.aggregated ? ' on' : ''}`} role="switch" aria-checked={f.aggregated} aria-label="aggregated" tabIndex={0} onClick={() => set({ aggregated: !f.aggregated })} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), set({ aggregated: !f.aggregated }))}></span>
               </div>
@@ -114,7 +115,7 @@ export function Marketplace() {
               <div className="trust-row">
                 <div>
                   <div className="t">bonded_attested</div>
-                  <div className="d">Bonded direct provider, 3% take</div>
+                  <div className="d">Bonded direct provider, <TakeRate tier="bonded_attested" /> take</div>
                 </div>
                 <span className={`toggle${f.bonded ? ' on' : ''}`} role="switch" aria-checked={f.bonded} aria-label="bonded_attested" tabIndex={0} onClick={() => set({ bonded: !f.bonded })} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), set({ bonded: !f.bonded }))}></span>
               </div>

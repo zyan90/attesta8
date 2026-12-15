@@ -7,6 +7,7 @@ import { BUILD_CONTRACTS as CONTRACTS } from '@/lib/chain';
 import { PaymentStatus } from './PaymentStatus';
 import { SkuNames } from '@/lib/skus';
 import { JobMin } from '@/components/JobMin';
+import { TakeRate } from '@/components/TakeRate';
 import { guide, type Toc } from '@/components/Guide';
 
 export const metadata: Metadata = pageMetadata({
@@ -282,7 +283,7 @@ GET ${BASE}/v1/credits               → your credits (signed in)`}</div>
             </Sub>
             <Sub id="cost">
               <p>
-                Attesta takes 5% on <code>aggregated</code> jobs and 3% on <code>bonded_attested</code> jobs, and that fee is already inside every price you see, including <code>max_usd_per_hour</code>. On top of it, Bull charges its stream fee (0.5% per stream, at least $0.05 and at most $250) in ETH, and the agent pays gas. Jobs are capped at $1,000; the minimum job is <JobMin />.
+                Attesta takes <TakeRate tier="aggregated" /> on <code>aggregated</code> jobs and <TakeRate tier="bonded_attested" /> on <code>bonded_attested</code> jobs, and that fee is already inside every price you see, including <code>max_usd_per_hour</code>. On top of it, Bull charges its stream fee (0.5% per stream, at least $0.05 and at most $250) in ETH, and the agent pays gas. Jobs are capped at $1,000; the minimum job is <JobMin />.
               </p>
             </Sub>
           </Section>

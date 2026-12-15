@@ -72,19 +72,3 @@ export function Footer() {
     </footer>
   );
 }
-
-export function ComingSoon({ title, text }: { title: string; text: string }) {
-  return (
-    <main className="soon">
-      <section className="card soon-card">
-        <h1 className="h-page">{title}</h1>
-        <p className="subline">{text}</p>
-        <div className="soon-cta">
-          <Link className="btn btn-primary" href="/verify">
-            How verification works
-          </Link>
-        </div>
-      </section>
-    </main>
-  );
-}
