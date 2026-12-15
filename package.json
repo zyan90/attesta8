@@ -11,7 +11,8 @@
     "test:sim": "node --test lib/sim/*.test.ts",
     "test:verifier": "node --test lib/verifier.test.ts",
     "test:config": "node --test lib/configCheck.test.ts",
-    "test:headers": "node --test lib/securityHeaders.test.ts"
+    "test:headers": "node --test lib/securityHeaders.test.ts",
+    "test:fund": "node --test lib/fundChecks.test.ts"
   },
   "dependencies": {
     "@tanstack/react-query": "5.107.1",
