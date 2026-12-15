@@ -43,7 +43,7 @@ const SIGNED_IN = [
   ['POST', '/v1/jobs/:id/close', 'Stop and get unvested USDG back'],
   ['GET', '/v1/policy', 'Your spend policy'],
   ['PUT', '/v1/policy', 'Change your spend policy'],
-  ['GET', '/v1/credits', 'Your credits, banked after a failed provision or a failed interval'],
+  ['GET', '/v1/credits', 'Credits owed to you after a failed provision or a failed interval, open or paid'],
 ];
 
 // [tool, arguments, what it does] from src/mcp/server.ts.
@@ -62,7 +62,7 @@ const MCP_TOOLS: [string, string, ReactNode][] = [
   ['get_receipt', 'job_id', 'Public receipt. No key needed'],
   ['get_policy', '', 'Your spend policy'],
   ['set_policy', 'optional hourly_cap_usdg, session_cap_usdg, daily_cap_usdg, max_hours_per_job, allow_trust_classes', 'Tightens caps only; loosening needs a fresh wallet signature on PUT /v1/policy (reauth)'],
-  ['list_credits', '', 'Credits banked to your wallet after a failed provision or a failed interval'],
+  ['list_credits', '', 'Credits owed to your wallet after a failed provision or a failed interval, open or paid'],
 ];
 
 // The table of contents: [section id, title, [subtopic id, title][]]. Headings below use the same ids.
@@ -252,10 +252,10 @@ POST ${BASE}/v1/jobs/job_.../close  {"preview_id": "pv_..."}`}</div>
             </Sub>
             <Sub id="receipts">
               <p>
-                Every job has a public receipt: its streams, the attestation, the signed meters and every panel vote. If a provision or an interval fails, what the agent paid for it is banked as credit to its wallet; <code>GET /v1/credits</code> and the MCP tool <code>list_credits</code> show it.
+                Every job has a public receipt: its streams, the attestation, the signed meters and every panel vote. If a provision or an interval fails, what the agent paid for it is recorded as a credit to its wallet. Attesta reviews credits and pays them back in USDG from its treasury to that wallet; they are not applied to later jobs. <code>GET /v1/credits</code> and the MCP tool <code>list_credits</code> show each credit as open or paid, with the payout transaction, and <code>balance_usdg</code> is what is still owed.
               </p>
               <div className="code">{`GET ${BASE}/v1/receipts/job_...      → streams, attestation, meters, panel votes
-GET ${BASE}/v1/credits               → your credits (signed in)`}</div>
+GET ${BASE}/v1/credits               → your credits, open or paid (signed in)`}</div>
             </Sub>
           </Section>
 
