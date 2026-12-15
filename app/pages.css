@@ -75,49 +75,6 @@
   }
 }
 
-/* the outlined verifier-panel card, top right */
-.panel-card {
-  position: absolute;
-  top: calc(var(--hh) + clamp(40px, 5vw, 80px));
-  right: var(--gx);
-  margin: 0;
-  width: clamp(150px, 13vw, 200px);
-  color: var(--hero-text);
-  text-align: center;
-}
-.pc-frame {
-  position: relative;
-  aspect-ratio: 26 / 34;
-  border: 2px solid currentColor;
-  border-radius: 30px;
-  display: grid;
-  align-content: center;
-  justify-items: center;
-}
-.pc-notch {
-  position: absolute;
-  top: 12px;
-  left: 50%;
-  width: 22%;
-  height: 4px;
-  margin-left: -11%;
-  border: 1.5px solid currentColor;
-  border-radius: 4px;
-}
-.pc-frame svg {
-  width: 68%;
-}
-.pc-count {
-  margin-top: 4px;
-  font-size: 12px;
-  letter-spacing: 0.18em;
-}
-.panel-card figcaption {
-  margin-top: 16px;
-  font-size: 15px;
-  line-height: 1.35;
-}
-
 /* the product window */
 .hero-window {
   position: relative;
@@ -366,8 +323,7 @@
   align-items: flex-end;
   pointer-events: none;
 }
-.has-mbd > .hero-foot,
-.has-mbd > .panel-card {
+.has-mbd > .hero-foot {
   position: absolute;
 }
 .hero-foot > * {
@@ -403,9 +359,6 @@
 @media (max-width: 1023px) {
   .pg-landing {
     --hh: 62px;
-  }
-  .panel-card {
-    display: none;
   }
 }
 @media (max-width: 767px) {

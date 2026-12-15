@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { MicroBlockBackdrop } from '@/components/MicroBlockBackdrop';
 import { HeroWindow } from '@/components/HeroWindow';
-import { robinhood } from '@/lib/chain';
 
 export default function Landing() {
   return (
@@ -25,27 +24,6 @@ export default function Landing() {
           Rent a GPU
         </Link>
       </main>
-
-      <figure className="panel-card" aria-label="2-of-3 verifier panel">
-        <div className="pc-frame">
-          <i className="pc-notch"></i>
-          <svg viewBox="0 0 160 200" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-            <path d="M80 30L104 88H56z" strokeLinejoin="round" />
-            <circle cx="80" cy="66" r="8" />
-            <path d="M80 98v14" strokeDasharray="3 3" />
-            <path d="M80 124L38 154h84z" strokeWidth="1.6" />
-            <circle cx="80" cy="124" r="7" fill="currentColor" />
-            <circle cx="38" cy="154" r="7" fill="currentColor" />
-            <circle cx="122" cy="154" r="7" />
-          </svg>
-          <span className="pc-count mono">2 OF 3</span>
-        </div>
-        <figcaption>
-          Live on
-          <br />
-          {robinhood.name}
-        </figcaption>
-      </figure>
 
       <HeroWindow />
 
