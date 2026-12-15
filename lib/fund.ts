@@ -12,14 +12,15 @@
 //  - A stream created on chain is remembered in this browser until Attesta confirms it, so a retry
 //    confirms that same stream instead of paying for a second one.
 import { getConnection, sendTransaction, switchChain, waitForTransactionReceipt } from '@wagmi/core';
-import { decodeEventLog, isAddressEqual, parseUnits, type Address, type Hex } from 'viem';
-import { CHAIN, STREAM_CREATED_ABI, type Contracts } from './chain';
+import { decodeEventLog, isAddressEqual, type Address, type Hex } from 'viem';
+import { CHAIN, STREAM_CREATED_ABI } from './chain';
 import { paymentContracts } from './publicConfig';
 import { wagmiConfig } from './wagmi';
 import { ApiError, confirmFunded, devCancelStream, devSendStream, getHealth, type ApiJob, type BullStep, type JobAction } from './api';
+import { checkCancel, checkStep, streamExpect, type StreamExpect } from './fundChecks';
 
+export { checkStep } from './fundChecks';
 export type Progress = (text: string) => void;
-const USDG_DECIMALS = 6;
 
 /** Ask the API, right now, whether Bull is simulated. Throws (nothing is sent) if it cannot tell. */
 async function paymentMode(): Promise<'simulated' | 'real'> {
@@ -36,32 +37,6 @@ async function paymentMode(): Promise<'simulated' | 'real'> {
   return 'real';
 }
 
-// 32-byte ABI words after the 4-byte selector.
-const word = (data: string, i: number) => data.slice(10 + i * 64, 10 + (i + 1) * 64);
-const wordAddr = (data: string, i: number) => `0x${word(data, i).slice(24)}` as Address;
-const wordInt = (data: string, i: number) => BigInt(`0x${word(data, i) || '0'}`);
-
-/** Refuse anything that is not exactly the approve / createStream Attesta prepared for this amount. */
-export function checkStep(step: BullStep, me: Address, amountUsdg: string, CONTRACTS: Contracts) {
-  const t = step.transaction;
-  const no = (why: string) => new Error(`${why} Nothing was sent.`);
-  const amountRaw = parseUnits(amountUsdg, USDG_DECIMALS);
-  if (Number(t.chainId) !== CHAIN.id) throw no(`This Bull transaction is for chain ${t.chainId}, not ${CHAIN.name}.`);
-  if (!isAddressEqual(t.from as Address, me)) throw no('This Bull transaction is not from your connected wallet.');
-  if (step.name === 'approve') {
-    if (!isAddressEqual(t.to as Address, CONTRACTS.usdg) || !t.data.startsWith(CONTRACTS.approveSelector)) throw no('Unexpected approve transaction.');
-    if (!isAddressEqual(wordAddr(t.data, 0), CONTRACTS.bullStreams)) throw no('The approval is not for the Bull Streams contract.');
-    if (wordInt(t.data, 1) > amountRaw) throw no('The approval is larger than this payment.');
-    if (BigInt(t.value || 0) !== 0n) throw no('The approval carries ETH.');
-  } else if (step.name === 'createStream') {
-    if (!isAddressEqual(t.to as Address, CONTRACTS.bullStreams) || !t.data.startsWith(CONTRACTS.createStreamSelector)) throw no('Unexpected createStream transaction.');
-    if (!isAddressEqual(wordAddr(t.data, 2), CONTRACTS.usdg)) throw no('The stream is not paid in USDG.');
-    if (wordInt(t.data, 3) !== amountRaw) throw no('The stream amount does not match the job.');
-    if (wordInt(t.data, 4) !== 0n) throw no('The stream has an unexpected start time.');
-  } else {
-    throw no(`Unexpected Bull step "${step.name}".`);
-  }
-}
 
 // ---------------------------------------------------------------- streams waiting for Attesta's confirmation
 const memKey = (jobId: string, streamKey: string) => `attesta.stream.${jobId}.${streamKey}`;
@@ -112,11 +87,12 @@ async function confirmWithRetry(key: string, jobId: string, a: JobAction, stream
   }
 }
 
-async function sendStepsWithWallet(steps: BullStep[], amountUsdg: string, progress: Progress) {
+async function sendStepsWithWallet(steps: BullStep[], amountUsdg: string, expect: StreamExpect, progress: Progress) {
   const me = getConnection(wagmiConfig).address;
   if (!me) throw new Error('Connect your wallet first.');
+  if (!isAddressEqual(expect.buyer, me)) throw new Error('This job belongs to another wallet. Nothing was sent.');
   const CONTRACTS = await paymentContracts();
-  steps.forEach((s) => checkStep(s, me, amountUsdg, CONTRACTS));
+  steps.forEach((s) => checkStep(s, me, amountUsdg, CONTRACTS, expect, CHAIN));
   if (getConnection(wagmiConfig).chainId !== CHAIN.id) await switchChain(wagmiConfig, { chainId: CHAIN.id });
 
   const hashes: Hex[] = [];
@@ -165,7 +141,7 @@ export async function fundPending(key: string, job: ApiJob, progress: Progress):
         sent = { streamId: r.stream_id, hashes: r.tx_hashes };
       } else {
         if (!a.amount_usdg) throw new Error('Attesta did not say how much this stream is for. Nothing was sent.');
-        sent = await sendStepsWithWallet(a.steps, a.amount_usdg, progress);
+        sent = await sendStepsWithWallet(a.steps, a.amount_usdg, streamExpect(job, a), progress);
       }
       remember(job.id, a.stream_key, sent);
     }
@@ -190,9 +166,7 @@ export async function cancelPending(job: ApiJob, progress: Progress) {
     const t = a.transaction;
     if (!me || !t) throw new Error('Connect your wallet first.');
     const CONTRACTS = await paymentContracts();
-    if (!isAddressEqual(t.to as Address, CONTRACTS.bullStreams)) throw new Error('Unexpected cancel transaction. Nothing was sent.');
-    if (t.chainId !== undefined && Number(t.chainId) !== CHAIN.id) throw new Error('This cancel transaction is for another chain. Nothing was sent.');
-    if (BigInt(t.value || 0) !== 0n) throw new Error('This cancel transaction carries ETH. Nothing was sent.');
+    checkCancel(t, a.stream_id!, CONTRACTS, CHAIN);
     if (getConnection(wagmiConfig).chainId !== CHAIN.id) await switchChain(wagmiConfig, { chainId: CHAIN.id });
     const hash = await sendTransaction(wagmiConfig, { account: me, chainId: CHAIN.id, to: t.to as Address, data: t.data as Hex, value: 0n });
     const r = await waitForTransactionReceipt(wagmiConfig, { hash, chainId: CHAIN.id });
