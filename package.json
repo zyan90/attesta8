@@ -10,7 +10,8 @@
     "check:sim": "node scripts/check-sim-isolation.mjs",
     "test:sim": "node --test lib/sim/*.test.ts",
     "test:verifier": "node --test lib/verifier.test.ts",
-    "test:config": "node --test lib/configCheck.test.ts"
+    "test:config": "node --test lib/configCheck.test.ts",
+    "test:headers": "node --test lib/securityHeaders.test.ts"
   },
   "dependencies": {
     "@tanstack/react-query": "5.107.1",
