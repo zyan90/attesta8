@@ -54,7 +54,7 @@ export default function Page() {
           items: [
             'You can stop a job at any time. You then cancel its streams from your wallet and get back every USDG that has not vested, including unused fee.',
             'If an attestation fails, a heartbeat is missed or a usage meter does not check out, payments pause within seconds and the job moves to another provider or closes.',
-            'If a job cannot start, Attesta issues a credit for what you paid, usable on a later job.',
+            'If a job cannot start, or an interval fails verification, what you paid for compute you did not get is recorded as a credit to your wallet. Attesta reviews it and pays it back in USDG from its treasury to that wallet. Credits are not applied to later jobs.',
             'At most the interval in progress is at risk. Intervals the panel has verified are final.',
           ],
         },
