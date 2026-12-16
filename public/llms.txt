@@ -23,6 +23,7 @@ Agents connect over MCP. Reading verdicts and the verifier's configuration needs
 - `preview_spend`, then `reserve_job`, `launch_job`, `extend_job` or `close_job` with `confirm: true`.
 - `launch_job` returns unsigned Bull transactions; the buyer's wallet signs them and `submit_payment` reports the stream.
 - `get_job`, `list_jobs`, `get_receipt`, `get_policy`, `set_policy`, `list_credits`.
+- Price check: offers, quotes, previews and jobs carry `price_check`, the price per GPU-hour compared with the [FLOPX](https://flopx.xyz) GPU price index (`fair`, `above_index`, `unavailable` or `skipped`). `price_check` (tool, free) checks a price or an offer on demand. `set_policy` takes `price_check` (`off`, `flag`, `block`) and `price_tolerance_pct`. It is never part of a verdict.
 
 ## Docs
 

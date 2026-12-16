@@ -1,3 +1,4 @@
+import type { ApiPriceCheck } from './priceCheck';
 // Sample data, shown only when NEXT_PUBLIC_API_MOCK=true and always labelled "Sample data".
 // Offer fields follow the shape of GET /v1/offers so the real API can replace this file's data.
 // `label`, `subtitle`, `city`, `verifiers` and `available` are display extras that the API does not return.
@@ -20,6 +21,7 @@ export interface Offer {
   verifiers: string;
   verifiersOk: boolean;
   available: boolean;
+  price_check?: ApiPriceCheck | null;
 }
 
 const o = (

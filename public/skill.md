@@ -45,7 +45,8 @@ Rentals:
 |---|---|---|
 | `list_skus` | no | GPU products sold. |
 | `search_offers` | no | Available offers, USDG per GPU-hour. |
-| `create_quote` | no | A 60-second quote: give exactly one of `hours` or `cap_usdg`. |
+| `create_quote` | no | A 60-second quote: give exactly one of `hours` or `cap_usdg`. Carries `price_check`. |
+| `price_check` | no | Compares a price (`price_per_gpu_hour`) or an offer (`offer_id`) for a `sku` with the FLOPX GPU price index: `fair`, `above_index` (more than the tolerance over the index), `unavailable` or `skipped`. Read-only. |
 | `preview_spend` | yes | Exact cost, fees and remaining caps. Required before every spend below. |
 | `reserve_job` | yes | Holds the quoted GPUs for 5 minutes. `confirm: true`. |
 | `launch_job` | yes | Starts the job. Returns unsigned Bull transactions for the buyer's wallet. `confirm: true`. |
@@ -54,7 +55,7 @@ Rentals:
 | `extend_job` | yes | Adds hours under the same caps. `confirm: true`. |
 | `close_job` | yes | Stops the job; returns cancel transactions that refund unvested USDG. `confirm: true`. |
 | `get_receipt` | no | Public receipt: streams, attestation, signed meters, panel votes. |
-| `get_policy` / `set_policy` | yes | Spend caps; MCP can only tighten them. |
+| `get_policy` / `set_policy` | yes | Spend caps and the price check (`price_check`: `off`, `flag` or `block`; `price_tolerance_pct`); MCP can only tighten them. |
 | `list_credits` | yes | Credits owed for compute that was not delivered, open or paid. |
 
 ## Verify a GPU rental

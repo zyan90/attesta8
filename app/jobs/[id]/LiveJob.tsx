@@ -7,6 +7,7 @@ import { ConfirmSpend } from '@/components/ConfirmSpend';
 import { API_BASE, VERIFIER_URL } from '@/lib/config';
 import { ApiError, closeJob, commitJobVerifier, extendJob, getJob, getJobVerifier, preview, useApi, type ApiJob, type ApiPreview } from '@/lib/api';
 import { buyerSignable, verdictUrl, verifierLine } from '@/lib/verifier';
+import { priceLine } from '@/lib/priceCheck';
 import { cancelPending, fundPending } from '@/lib/fund';
 import { useSession } from '@/lib/session';
 
@@ -327,7 +328,7 @@ export function LiveJob({ id }: { id: string }) {
               Public receipt
             </a>
           )}
-          <VerifierCard v={ver.data ?? null} buyer={j.buyer} apiKey={s.apiKey} jobId={id} onDone={ver.reload} />
+          <VerifierCard v={ver.data ?? null} buyer={j.buyer} apiKey={s.apiKey} jobId={id} onDone={ver.reload} price={priceLine(j.price_check)} />
         </aside>
       </div>
     </Shell>
@@ -335,7 +336,7 @@ export function LiveJob({ id }: { id: string }) {
 }
 
 /** The onchain verifier's record of this rental. Log-only: it never changes billing, pauses or refunds. */
-function VerifierCard({ v, buyer, apiKey, jobId, onDone }: { v: Parameters<typeof verifierLine>[0]; buyer: string; apiKey: string | null; jobId: string; onDone: () => void }) {
+function VerifierCard({ v, buyer, apiKey, jobId, onDone, price }: { v: Parameters<typeof verifierLine>[0]; buyer: string; apiKey: string | null; jobId: string; onDone: () => void; price: string | null }) {
   const line = verifierLine(v);
   const sign = buyerSignable(v);
   const [busy, setBusy] = useState(false);
@@ -367,6 +368,7 @@ function VerifierCard({ v, buyer, apiKey, jobId, onDone }: { v: Parameters<typeo
       </div>
       <p style={{ fontSize: 13, opacity: 0.8, margin: '10px 0 0' }}>{line.detail}</p>
       <p style={{ fontSize: 12, opacity: 0.6, margin: '6px 0 0' }}>For information only: it does not change what you pay.</p>
+      {price && <p style={{ fontSize: 13, opacity: 0.8, margin: '10px 0 0' }}>{price}</p>}
       {sign.state !== 'none' && <p style={{ fontSize: 13, margin: '10px 0 0' }}>Your usage report: {sign.state}.</p>}
       {sign.can && apiKey && (
         <>

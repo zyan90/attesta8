@@ -7,6 +7,7 @@ import type { ApiVerifierLink } from './verifier';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { API_BASE } from './config';
 import type { Sku } from './sample';
+import type { ApiPriceCheck, PriceChecks } from './priceCheck';
 
 export type ApiTrustClass = 'aggregated' | 'bonded_attested' | 'confidential';
 
@@ -24,6 +25,8 @@ export interface ApiOffer {
   attesta_fee_bps: number;
   price_usdg_per_gpu_hour: string;
   last_attested_at: string | null;
+  /** FLOPX price check of price_usdg_per_gpu_hour (absent on older APIs) */
+  price_check?: ApiPriceCheck | null;
 }
 
 /** POST /v1/quotes response. */
@@ -47,6 +50,7 @@ export interface ApiQuote {
     bullStreams: number;
   };
   max_exposure_usdg: string;
+  price_check?: ApiPriceCheck | null;
   notes: string[];
 }
 
@@ -195,6 +199,7 @@ export interface ApiJob {
   close_reason: string | null;
   receipt_url: string | null;
   created_at: string | null;
+  price_check?: PriceChecks | null;
 }
 
 export const preview = (key: string, body: { action: 'launch' | 'extend' | 'close'; quote_id?: string; job_id?: string; extra_hours?: number }) =>
