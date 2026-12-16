@@ -1,0 +1,33 @@
+# Attesta
+
+> Verified GPU compute on Robinhood Chain. Every rental is judged by the onchain AttestaRegistry: the provider and the buyer commit usage reports, reveal them, and the registry finalizes a verdict (Match, Mismatch or Insufficient Evidence) that anyone can recompute. Attesta is also a marketplace for that compute: H100 and H200 time paid in USDG through Bull streams, one 15-minute interval at a time.
+
+Agents connect over MCP. Reading verdicts and the verifier's configuration needs no account. Renting needs a wallet sign-in (API key), a spend preview before every spend, and the buyer's wallet to sign the payment transactions: no tool can move funds.
+
+## Connect
+
+- [MCP server](https://api.attestagpu.xyz/mcp): remote, Streamable HTTP, stateless (POST only). Server name `attesta`. Send `Authorization: Bearer atk_…` for the rental tools; the verification and catalogue tools need no key.
+- [Agent skill](https://www.attestagpu.xyz/skill.md): how to connect, every tool, and the verification flow.
+- [REST API](https://api.attestagpu.xyz/v1/config): chain, contracts, fee tiers and caps. Reference in the [API docs](https://github.com/zyan90/attesta/blob/main/docs/api.md).
+
+## Verification (read-only, no key)
+
+- `get_verdict` / `GET /v1/verdicts/:id`: one rental's verdict, the result per field, the provider's and buyer's commit and reveal status, and transaction hashes.
+- `list_verdicts` / `GET /v1/verdicts`: recent verdicts, by provider or GPU.
+- `get_verifier_config` / `GET /v1/verifier/config`: validator seats, fees in ATTESTA, the subsidy split.
+- [Verifier contracts](https://github.com/zyan90/attesta-verifier): AttestaRegistry `0xB2c9002fC057d5A7499b7402dB18DB44440b73C0` on Robinhood Chain (chain id 4663).
+
+## Rentals
+
+- `list_skus`, `search_offers`, `create_quote`: free.
+- `preview_spend`, then `reserve_job`, `launch_job`, `extend_job` or `close_job` with `confirm: true`.
+- `launch_job` returns unsigned Bull transactions; the buyer's wallet signs them and `submit_payment` reports the stream.
+- `get_job`, `list_jobs`, `get_receipt`, `get_policy`, `set_policy`, `list_credits`.
+
+## Docs
+
+- [Documentation](https://www.attestagpu.xyz/docs)
+- [How verification works](https://www.attestagpu.xyz/verify)
+- [Trust model](https://www.attestagpu.xyz/trust)
+- [Terms](https://www.attestagpu.xyz/terms)
+- [Source](https://github.com/zyan90/attesta)
