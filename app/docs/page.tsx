@@ -25,8 +25,8 @@ const PUBLIC = [
   ['GET', '/v1/health', 'Is the API up, and are payments live or simulated'],
   ['GET', '/v1/config', 'Chain, contracts, fees, job limits and the verifier panel'],
   ['GET', '/v1/skus', 'GPU types on offer, with how many offers each has now'],
-  ['GET', '/v1/offers', 'Offers: sku, gpus (exact), region, trust_class, max_usd_per_hour (incl. fee)'],
-  ['POST', '/v1/quotes', 'A 60-second quote for a job'],
+  ['GET', '/v1/offers', 'Offers: sku, gpus (exact), region, trust_class, max_usd_per_hour (incl. fee); each with price_check'],
+  ['POST', '/v1/quotes', 'A 60-second quote for a job, with price_check'],
   ['GET', '/v1/providers/:id', 'One provider'],
   ['GET', '/v1/receipts/:id', 'A job receipt, public'],
   ['POST', '/v1/auth/challenge', 'Get a message to sign: to sign in, or to approve loosening your spend policy'],
@@ -61,7 +61,8 @@ const MCP_TOOLS: [string, string, ReactNode][] = [
   ['extend_job', 'preview_id, job_id, extra_hours, confirm: true', 'Adds hours under the same caps'],
   ['get_receipt', 'job_id', 'Public receipt. No key needed'],
   ['get_policy', '', 'Your spend policy'],
-  ['set_policy', 'optional hourly_cap_usdg, session_cap_usdg, daily_cap_usdg, max_hours_per_job, allow_trust_classes', 'Tightens caps only; loosening needs a fresh wallet signature on PUT /v1/policy (reauth)'],
+  ['set_policy', 'optional hourly_cap_usdg, session_cap_usdg, daily_cap_usdg, max_hours_per_job, allow_trust_classes, price_check (off | flag | block), price_tolerance_pct (0-100)', 'Tightens caps only; loosening needs a fresh wallet signature on PUT /v1/policy (reauth)'],
+  ['price_check', 'sku; price_per_gpu_hour or offer_id', 'A price compared with the FLOPX GPU price index. Read-only'],
   ['list_credits', '', 'Credits owed to your wallet after a failed provision or a failed interval, open or paid'],
 ];
 
@@ -78,6 +79,7 @@ const TOC: Toc = [
   ['practice', 'Practice mode', []],
   ['mcp', 'MCP', [['mcp-connect', 'Connecting'], ['mcp-tools', 'Tools']]],
   ['sdks', 'SDKs', [['python', 'Python'], ['typescript', 'TypeScript']]],
+  ['integrations', 'Integrations', [['flopx', 'FLOPX price index']]],
   ['errors', 'Limits and errors', [['rate', 'Rate limits'], ['expiry', 'Expiry'], ['error-format', 'Errors']]],
   ['reference', 'Endpoint reference', [['open', 'Open endpoints'], ['signed', 'Signed-in endpoints']]],
 ];
@@ -376,6 +378,24 @@ await attesta.auth.login(ch.nonce, await account.signMessage({ message: ch.messa
 const quote = await attesta.quotes.create({ sku: 'H100', gpus: 1, trust_class: 'aggregated', hours: 2 });
 const preview = await attesta.spend.preview({ action: 'launch', quote_id: quote.quote_id });
 const job = await attesta.jobs.launch({ preview_id: preview.preview_id, quote_id: quote.quote_id });`}</div>
+            </Sub>
+          </Section>
+
+          <Section id="integrations">
+            <Sub id="flopx">
+              <p>
+                Every offer, quote, spend preview and job carries <code>price_check</code>: the price per GPU-hour, Attesta fee included, compared with the{' '}
+                <a href="https://flopx.xyz" target="_blank" rel="noreferrer">
+                  FLOPX
+                </a>{' '}
+                GPU price index (1 USDG counted as 1 USD). <code>status</code> is <code>fair</code>, or <code>above_index</code> when the price is more than your tolerance above the index (default 10%). It is <code>unavailable</code> when FLOPX does not answer within 1.5 seconds or its index is older than 30 minutes, and <code>skipped</code> when the check is off. FLOPX&apos;s own ranking among listed offers is kept as <code>flopx_verdict</code>, for information.
+              </p>
+              <p>
+                Your spend policy sets <code>price_check</code>: <code>off</code>, <code>flag</code> (default: checked and recorded, never blocks) or <code>block</code> (a launch above the index, or with no reading, is refused with <code>price_above_index</code> or <code>price_check_unavailable</code>), and <code>price_tolerance_pct</code>. The launch checks again right before your payment streams are prepared; both checks are stored on the job and in its receipt.
+              </p>
+              <p>
+                The price check is shown next to the onchain verifier&apos;s record, never inside it: it does not change a verdict, billing or refunds.
+              </p>
             </Sub>
           </Section>
 

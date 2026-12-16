@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import { ChipIcon, WalletIcon } from '@/components/icons';
+import { PricePill } from '@/components/PricePill';
+import type { ApiPriceCheck } from '@/lib/priceCheck';
 import { ConfirmSpend } from '@/components/ConfirmSpend';
 import { CantReach, SampleNote } from '@/components/Chrome';
 import { MOCK } from '@/lib/config';
@@ -38,6 +40,8 @@ interface View {
   title: string;
   subtitle: string;
   trust: string;
+  /** FLOPX price check from the live quote (none in sample mode) */
+  priceCheck?: ApiPriceCheck | null;
   vram: string;
   gpusNote: string;
   canChangeGpus: boolean;
@@ -235,6 +239,7 @@ function LiveBook() {
     feeLabel: `Attesta fee · ${(li?.attestaFeeBps ?? offer.attesta_fee_bps) / 100}%`,
     fee: li?.attestaFeeUsdg ?? dash,
     perInterval: quote.data?.max_exposure_usdg ?? dash,
+    priceCheck: quote.data?.price_check ?? null,
     streams: li ? String(li.bullStreams) : dash,
     total: li?.totalUsdg ?? dash,
     totalNum: li ? Number(li.totalUsdg) : null,
@@ -372,6 +377,7 @@ function Screen(props: {
                 <div className="s">{v.subtitle}</div>
               </div>
               <span className="pill">{v.trust}</span>
+              <PricePill check={v.priceCheck} />
             </div>
 
             <div className="two">

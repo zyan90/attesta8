@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { ChipIcon } from '@/components/icons';
+import { PricePill } from '@/components/PricePill';
 import { CantReach, Loading, SampleNote } from '@/components/Chrome';
 import { getOffers, offersPath, shortId, useApi, type ApiOffer, type ApiTrustClass, type OfferQuery } from '@/lib/api';
 import { MOCK } from '@/lib/config';
@@ -222,6 +223,7 @@ export function Marketplace() {
                   </div>
                   <div>
                     <span className={`pill${o.trust_class === 'aggregated' ? '' : ' pill-red'}`}>{o.trust_class}</span>
+                    <PricePill check={o.price_check} />
                   </div>
                   <div className="ver">
                     <span className={`dot${o.verifiersOk && o.available ? '' : ' dim'}`}></span>
@@ -285,6 +287,7 @@ function fromApi(o: ApiOffer): Offer {
     verifiers: '2 of 3',
     verifiersOk: true,
     available: true,
+    price_check: o.price_check ?? null,
   };
 }
 
