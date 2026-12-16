@@ -96,8 +96,9 @@ export async function paymentContracts(): Promise<Contracts> {
   return r.contracts;
 }
 
-/** Job limits when the API's config is off or unavailable: zyan90/attesta's defaults (src/config.ts). */
-export const BUILD_CAPS: NonNullable<PublicConfig['caps']> = { interval_seconds: 900, min_job_usdg: '10', max_job_usdg: '1000', max_gpus: 8 };
+/** Job limits for the first render and when the API's config is off or unavailable: production's values (GET /v1/config;
+ * MIN_JOB_USDG is 2 on the live API, the code default in zyan90/attesta src/config.ts is 10). */
+export const BUILD_CAPS: NonNullable<PublicConfig['caps']> = { interval_seconds: 900, min_job_usdg: '2', max_job_usdg: '1000', max_gpus: 8 };
 
 /** React: the job minimum and cap in USDG, as the API enforces them (GET /v1/config), else the build values. */
 export function useJobLimits(): { min: number; cap: number } {
