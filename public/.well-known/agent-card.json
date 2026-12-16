@@ -1,0 +1,17 @@
+{
+  "type": "https://eips.ethereum.org/EIPS/eip-8004#registration-v1",
+  "name": "Attesta",
+  "description": "Verified GPU compute on Robinhood Chain. Every rental is judged by the onchain AttestaRegistry (0xB2c9002fC057d5A7499b7402dB18DB44440b73C0): the provider and buyer commit and reveal usage reports and the registry finalizes a verdict (Match, Mismatch or Insufficient Evidence) anyone can recompute. Agents read verdicts and quote, rent and pay for H100/H200 time in USDG over MCP.",
+  "image": "https://www.attestagpu.xyz/logo-400.jpg",
+  "services": [
+    { "name": "web", "endpoint": "https://www.attestagpu.xyz" },
+    { "name": "MCP", "endpoint": "https://api.attestagpu.xyz/mcp", "version": "2025-06-18" },
+    { "name": "x402", "endpoint": "https://api.attestagpu.xyz/x402/discovery/resources", "version": "2" },
+    { "name": "agent-skill", "endpoint": "https://www.attestagpu.xyz/skill.md" },
+    { "name": "llms.txt", "endpoint": "https://www.attestagpu.xyz/llms.txt" }
+  ],
+  "x402Support": false,
+  "active": true,
+  "registrations": [],
+  "supportedTrust": ["crypto-economic"]
+}
