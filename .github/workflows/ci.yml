@@ -30,6 +30,10 @@ jobs:
         run: npm run test:fund
       - name: Security header unit tests
         run: npm run test:headers
+      - name: API config check unit tests
+        run: npm run test:config
+      - name: Price check pill unit tests
+        run: npm run test:price
       - name: Build (mainnet)
         run: npm run build
         env:
