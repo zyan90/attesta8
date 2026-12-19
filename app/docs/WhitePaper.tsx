@@ -188,7 +188,7 @@ export function WhitePaper({ Section, Sub }: { Section: Block; Sub: Block }) {
             An agent card at <code>/.well-known/agent-card.json</code>, and <code>llms.txt</code> and <code>skill.md</code> for agents reading the site.
           </li>
           <li>
-            <Link href="/simulate">Simulate</Link>: the real verifier contracts judging four rentals on Attesta Testnet, a recorded test chain, with every transaction on <Link href="/scan">Attesta Scan</Link>.
+            <Link href="/simulate">Simulate</Link>: run your own rental, bend the provider&apos;s report and see the verdict, in your browser; four rentals recorded on the real contracts are on <Link href="/scan">Attesta Scan</Link>.
           </li>
         </ul>
       </Sub>

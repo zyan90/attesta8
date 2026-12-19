@@ -1,188 +1,214 @@
 'use client';
 
-// Replays the Attesta Testnet recording (lib/demo): pick a scenario, send each step, inspect each transaction on
-// Attesta Scan, then read the verdict. No wallet, no network: every value comes from the recorded chain.
+// The visitor's own rental on Attesta Testnet. They choose how the provider behaves and whether each side reports;
+// lib/demo/engine builds the calls and judges the reports with the verifier's compare twin, in this browser. Nothing
+// is sent anywhere. The four presets are the rentals recorded on the real contracts, so their verdicts can be
+// checked against the chain on Attesta Scan.
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { DEMO, FIELD_TEXT, VERDICT_TEXT, setupSteps, short, stepsOf, tx, utc, type DemoStep } from '@/lib/demo';
+import { FACTS } from '@/lib/demo/facts';
+import { FIELD_TEXT, VERDICT_TEXT, short, utc } from '@/lib/demo/format';
+import { HONEST, PRESETS, STATE_NAME, fieldsOf, loadRuns, runRental, saveRun, type Choice, type Run } from '@/lib/demo/engine';
 
 const STEP_MS = 450;
+const usdg = (micro: bigint) => (Number(micro) / 1e6).toFixed(2);
 
-function TxLine({ hash }: { hash: string }) {
-  const t = tx(hash);
-  if (!t) return null;
+function Seg<T extends string | number | bigint | boolean>({ label, value, options, onChange, disabled }: { label: string; value: T; options: [T, string][]; onChange: (v: T) => void; disabled?: boolean }) {
   return (
-    <span className="demo-tx">
-      <Link href={`/scan/tx/${t.hash}`} className="mono">
-        {short(t.hash, 8, 6)}
-      </Link>{' '}
-      · block{' '}
-      <Link href={`/scan/block/${t.block}`} className="mono">
-        {t.block}
-      </Link>{' '}
-      · {Number(t.gasUsed).toLocaleString('en-US')} gas
-    </span>
-  );
-}
-
-function StepRow({ s, state }: { s: DemoStep; state: 'pending' | 'running' | 'done' }) {
-  const last = s.txs.length ? tx(s.txs[s.txs.length - 1]!) : undefined;
-  return (
-    <li className={`sim-step ${state}`}>
-      <span className="sim-mark" aria-hidden="true" />
-      <span className="sim-name">
-        {s.label}
-        <span className="sim-key">{s.actor.toLowerCase()}</span>
-      </span>
-      <span className="sim-detail">
-        {state === 'done' ? (
-          <>
-            {s.txs.map((h) => (
-              <TxLine key={h} hash={h} />
-            ))}
-            {last && <span className="demo-time">{utc(last.timestamp)}</span>}
-          </>
-        ) : state === 'running' ? (
-          'sending…'
-        ) : (
-          'not sent'
-        )}
-      </span>
-    </li>
+    <div className="sim-group">
+      <span className="label">{label}</span>
+      <div className="seg demo-seg" role="group" aria-label={label}>
+        {options.map(([v, text]) => (
+          <button key={String(v)} type="button" className={v === value ? 'on' : ''} aria-pressed={v === value} disabled={disabled} onClick={() => onChange(v)}>
+            {text}
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }
 
 export function Demo() {
-  const [id, setId] = useState(DEMO.scenarios[0]!.id);
+  const [choice, setChoice] = useState<Choice>(HONEST);
+  const [run, setRun] = useState<Run | null>(null);
   const [sent, setSent] = useState(0);
   const [running, setRunning] = useState(false);
   const [auto, setAuto] = useState(false);
-  const sc = DEMO.scenarios.find((s) => s.id === id)!;
-  const steps = stepsOf(id);
-  const done = sent >= steps.length;
+  const set = <K extends keyof Choice>(k: K) => (v: Choice[K]) => {
+    setChoice((c) => ({ ...c, [k]: v }));
+    setRun(null);
+  };
+  const preset = Object.entries(PRESETS).find(([, p]) => (Object.keys(p) as (keyof Choice)[]).every((k) => p[k] === choice[k]))?.[0] ?? null;
+  const steps = run?.calls ?? [];
+  const done = !!run && sent >= steps.length;
 
+  const start = () => {
+    const r = runRental(choice, loadRuns().length + 1);
+    saveRun(r);
+    setRun(r);
+    setSent(0);
+    setRunning(false);
+    setAuto(true);
+  };
   const sendNext = () => {
-    if (running || done) return;
+    if (running || done || !run) return;
     setRunning(true);
     setTimeout(() => {
       setSent((n) => n + 1);
       setRunning(false);
     }, STEP_MS);
   };
-
-  // "send all": one step after another, so each is seen landing
   useEffect(() => {
     if (!auto) return;
-    if (done) {
-      setAuto(false);
-      return;
-    }
-    if (!running) sendNext();
+    if (done) setAuto(false);
+    else if (!running) sendNext();
   });
 
-  const pick = (next: string) => {
-    setId(next);
-    setSent(0);
-    setRunning(false);
-    setAuto(false);
-  };
-
-  const v = sc.verdict;
-  const finalTx = steps[steps.length - 1]?.txs.at(-1);
+  const v = run?.verdict;
+  const state = v ? STATE_NAME[v.state] : null;
+  const recordedVerdictTx = run?.preset ? FACTS.scenarios.find((s) => s.id === run.preset)?.verdictTx : undefined;
 
   return (
     <section className="sim-frame demo">
       <div className="sim-group">
-        <span className="label">scenario</span>
-        <div className="seg demo-seg" role="group" aria-label="Scenario">
-          {DEMO.scenarios.map((s) => (
-            <button key={s.id} type="button" className={s.id === id ? 'on' : ''} aria-pressed={s.id === id} onClick={() => pick(s.id)}>
+        <span className="label">start from a recorded rental</span>
+        <div className="seg demo-seg" role="group" aria-label="Recorded rentals">
+          {FACTS.scenarios.map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              className={preset === s.id ? 'on' : ''}
+              aria-pressed={preset === s.id}
+              onClick={() => {
+                setChoice(PRESETS[s.id]!);
+                setRun(null);
+              }}
+            >
               {s.title.toLowerCase()}
             </button>
           ))}
         </div>
-        <p className="body-sm sim-hint">{sc.summary}</p>
+        <p className="body-sm sim-hint">or change anything below to make your own. the node is a registered H100 listed at 2.00 usdg per GPU-hour.</p>
       </div>
 
-      <details className="demo-setup">
-        <summary>
-          <span className="label">already on the chain</span> marketplace registered with its deposit, fees prepaid, subsidy vault funded, one H100 node
-        </summary>
-        <ol className="sim-steps">
-          {setupSteps().map((s) => (
-            <StepRow key={s.label} s={s} state="done" />
-          ))}
-        </ol>
-      </details>
-
-      <ol className="sim-steps" aria-live="polite">
-        {steps.map((s, i) => (
-          <StepRow key={s.label + i} s={s} state={i < sent ? 'done' : i === sent && running ? 'running' : 'pending'} />
-        ))}
-      </ol>
+      <div className="demo-knobs">
+        <Seg label="rental length" value={choice.hours} options={[[1, '1 h'], [2, '2 h'], [4, '4 h']]} onChange={set('hours')} />
+        <Seg label="provider charges per GPU-hour" value={choice.providerPriceMicro} options={[[2_000_000n, '2.00'], [2_500_000n, '2.50'], [3_000_000n, '3.00']]} onChange={set('providerPriceMicro')} disabled={!choice.providerReports} />
+        <Seg label="provider bills extra" value={choice.providerExtraMin} options={[[0, 'none'], [1, '1 min'], [30, '30 min']]} onChange={set('providerExtraMin')} disabled={!choice.providerReports} />
+        <Seg label="GPU in the provider's report" value={choice.providerGpu} options={[['registered', 'the registered one'], ['other', 'a different one']]} onChange={set('providerGpu')} disabled={!choice.providerReports} />
+        <Seg label="model in the provider's report" value={choice.providerModel} options={[['H100', 'H100'], ['H200', 'H200'], ['RTX 4090', 'RTX 4090']]} onChange={set('providerModel')} disabled={!choice.providerReports} />
+        <Seg label="uptime the buyer measured" value={choice.buyerUptimeBps} options={[[10_000, '100%'], [9_900, '99%'], [9_000, '90%']]} onChange={set('buyerUptimeBps')} disabled={!choice.buyerReports} />
+        <Seg label="provider sends a report" value={choice.providerReports} options={[[true, 'yes'], [false, 'no']]} onChange={set('providerReports')} />
+        <Seg label="buyer sends a report" value={choice.buyerReports} options={[[true, 'yes'], [false, 'no']]} onChange={set('buyerReports')} />
+      </div>
 
       <div className="sim-actions">
-        <button type="button" className="btn btn-primary" onClick={sendNext} disabled={running || done}>
-          {done ? 'all steps sent' : sent === 0 ? 'send the first step' : 'send the next step'}
+        <button type="button" className="btn btn-primary" onClick={start} disabled={running || (!!run && !done)}>
+          {run ? 'run it again' : 'run this rental'}
         </button>
-        <button type="button" className="btn" onClick={() => setAuto(true)} disabled={auto || done}>
-          send all
-        </button>
-        <button type="button" className="btn" onClick={() => pick(id)} disabled={sent === 0 && !running}>
-          start over
-        </button>
+        {run && !done && (
+          <button type="button" className="btn" onClick={() => setAuto(false)} disabled={!auto}>
+            pause
+          </button>
+        )}
+        {run && !done && !auto && (
+          <button type="button" className="btn" onClick={sendNext} disabled={running}>
+            next step
+          </button>
+        )}
       </div>
 
-      {done && (
-        <div className={`sim-card demo-verdict ${v.state}`}>
-          <span className="label">verdict, stored by AttestaRegistry</span>
-          <div className="sim-big">{VERDICT_TEXT[v.state]}</div>
+      {run && (
+        <ol className="sim-steps" aria-live="polite">
+          {steps.map((c, i) => {
+            const st = i < sent ? 'done' : i === sent && running ? 'running' : 'pending';
+            return (
+              <li key={c.id} className={`sim-step ${st}`}>
+                <span className="sim-mark" aria-hidden="true" />
+                <span className="sim-name">
+                  {c.note}
+                  <span className="sim-key">{c.actor.toLowerCase()}</span>
+                </span>
+                <span className="sim-detail">
+                  {st === 'done' ? (
+                    <>
+                      <span className="demo-tx">
+                        <Link href={`/scan/yours#${c.id}`} className="mono">
+                          AttestaRegistry.{c.fn}
+                        </Link>
+                      </span>
+                      <span className="demo-time">{utc(c.at)}</span>
+                    </>
+                  ) : st === 'running' ? (
+                    'sending…'
+                  ) : (
+                    'waiting'
+                  )}
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+
+      {done && v && state && (
+        <div className={`sim-card demo-verdict ${state}`}>
+          <span className="label">verdict</span>
+          <div className="sim-big">{VERDICT_TEXT[state]}</div>
           <div className="v-scroll">
             <table className="v-table demo-fields">
               <tbody>
-                {v.fields.map((f) => (
+                {fieldsOf(v).map((f) => (
                   <tr key={f.field} className={f.result}>
                     <th scope="row">{FIELD_TEXT[f.field] ?? f.field}</th>
                     <td>{VERDICT_TEXT[f.result]}</td>
-                    <td>{[f.deviating.provider && 'provider', f.deviating.buyer && 'buyer'].filter(Boolean).join(' and ') || ''}</td>
+                    <td>{[f.deviating.provider && 'provider', f.deviating.buyer && 'buyer'].filter(Boolean).join(' and ')}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
           <p className="body-sm">
-            {v.state === 'match' && 'Both reports agree on every field the verifier compares.'}
-            {v.state === 'mismatch' && 'The reports disagree, and the verifier names the side whose report broke the rule.'}
-            {v.state === 'insufficient_evidence' && `No ${v.missing.buyer ? 'buyer' : 'provider'} report arrived before the reveal window closed, so nothing it would have reported can be judged.`}{' '}
-            The same verdict was recomputed from the chain logs.
+            {state === 'match' && 'Both reports agree, and both fit the listing and the policy.'}
+            {state === 'mismatch' && 'At least one field fails, and the verifier names the side whose report broke the rule.'}
+            {state === 'insufficient_evidence' && 'A report is missing, so the fields only that side would report cannot be judged.'}
           </p>
-          <p className="body-sm">
-            Job <Link href={`/scan/tx/${steps[0]?.txs[0]}`} className="mono">{short(v.jobKey, 10, 6)}</Link>
-            {finalTx && (
-              <>
-                {' '}
-                · verdict in <Link href={`/scan/tx/${finalTx}`} className="mono">{short(finalTx, 8, 6)}</Link>
-              </>
-            )}
-          </p>
+          {fieldsOf(v).some((f) => f.deviating.provider && f.deviating.buyer) && (
+            <p className="body-sm">
+              Where a row names both sides, the two reports disagree but neither breaks a rule on its own (time billed has no outside reference), so the verifier cannot tell who is right and names both.
+            </p>
+          )}
+          {run.preset && recordedVerdictTx ? (
+            <p className="body-sm">
+              This exact rental also ran on the real contracts, which stored the same verdict: <Link href={`/scan/tx/${recordedVerdictTx}`} className="mono">{short(recordedVerdictTx, 8, 6)}</Link> on Attesta Scan.
+            </p>
+          ) : (
+            <p className="body-sm">
+              Job <span className="mono">{short(run.jobKey, 10, 6)}</span>, worked out in your browser.{' '}
+              <Link href="/scan/yours">See every call and both reports</Link>.
+            </p>
+          )}
+          {run.choice.providerReports && (
+            <p className="sim-why mono">
+              provider report: {usdg(run.choice.providerPriceMicro)} usdg/h · {run.choice.providerModel} · {run.choice.providerGpu} gpu · +{run.choice.providerExtraMin} min
+            </p>
+          )}
         </div>
       )}
 
       <div className="sim-card demo-proof">
-        <span className="label">check it yourself</span>
+        <span className="label">how this works</span>
         <p className="body-sm">
-          This is a recording, not a live chain. The real Attesta contracts were deployed to a blank test chain and run once, with fixed keys and times, so anyone can rerun it and get the same transaction hashes. You need Foundry 1.10.1 and Node 24, and a clone of the verifier repository:
+          Your rental runs in this browser; nothing is sent to any chain or server. The verdict comes from the verifier&apos;s compare code, the TypeScript copy of the comparison the AttestaRegistry contract runs. The verifier&apos;s CI checks it against the contract on 5,000 random cases. The four recorded rentals were run once on the real contracts on Attesta Testnet, a blank test chain with test tokens. Every one of those transactions is on <Link href="/scan">Attesta Scan</Link>.
         </p>
+        <p className="body-sm">To rerun the recording yourself, you need Foundry 1.10.1, Node 24 and a clone of the verifier repository:</p>
         <div className="code">{`npm ci && forge build
 npm run demo:record
 node --conditions=@attesta/source scripts/record-demo.ts --check`}</div>
-        <p className="body-sm">
-          Every transaction, block and address is on <Link href="/scan">Attesta Scan</Link>.
-        </p>
       </div>
 
       <div className="sim-foot">
-        <span className="pill pill-dim">{DEMO.chain.name.toLowerCase()} · chain {DEMO.chain.id}</span>
+        <span className="pill pill-dim">{FACTS.chain.name.toLowerCase()} · chain {FACTS.chain.id}</span>
         <span className="pill pill-dim">test tokens only</span>
       </div>
     </section>

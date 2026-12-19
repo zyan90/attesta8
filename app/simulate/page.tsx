@@ -4,7 +4,7 @@ import { Demo } from './Demo';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Attesta: Simulate a verified rental',
-  description: 'Watch the real Attesta contracts verify a GPU rental on Attesta Testnet: every step is a transaction you can inspect on Attesta Scan. Test tokens only.',
+  description: 'Run your own GPU rental on Attesta Testnet: make the provider overcharge, swap the GPU or skip a report, and see the verdict Attesta stores. Test tokens only.',
   path: '/simulate',
 });
 
@@ -12,9 +12,9 @@ export default function Page() {
   return (
     <div className="page-simulate">
       <main className="sim-main">
-        <span className="pill pill-eyebrow sim-practice">attesta testnet · recorded run · test tokens only</span>
-        <h1 className="h-display">watch a rental get verified</h1>
-        <p className="subline">the real attesta contracts, on a test chain. every step is a transaction you can inspect.</p>
+        <span className="pill pill-eyebrow sim-practice">attesta testnet · nothing is sent</span>
+        <h1 className="h-display">try to cheat the verifier</h1>
+        <p className="subline">set up a gpu rental, bend the provider&apos;s report, and see the verdict attesta would store.</p>
         <Demo />
       </main>
     </div>

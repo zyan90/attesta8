@@ -1374,6 +1374,16 @@
   gap: 2px;
   justify-items: end;
 }
+.page-simulate .demo-knobs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: var(--s3);
+}
+.page-simulate .demo-knobs .seg button {
+  height: 32px;
+  padding: 0 12px;
+  font-size: 13.5px;
+}
 .page-simulate .demo-tx a,
 .page-simulate .demo-verdict a,
 .page-simulate .demo-proof a {

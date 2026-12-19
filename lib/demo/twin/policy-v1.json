@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "policy": {
+    "version": 1,
+    "commitWindowS": 600,
+    "revealWindowS": 600,
+    "billedAbsS": 60,
+    "billedRelBps": 200,
+    "priceAbsMicro": 1000,
+    "priceRelBps": 50,
+    "uptimeMinBps": 9800,
+    "uptimeAgreeBps": 200,
+    "vramMinBps": 9500,
+    "vramAgreeBps": 500,
+    "tflopsAgreeBps": 2000,
+    "startS": 60,
+    "coverageMinBps": 8000,
+    "voiceUptimeBps": 300,
+    "canaryRateBps": 500,
+    "t1Min": 60,
+    "t2Min": 120,
+    "maxOpenJobsPerMarket": 200
+  },
+  "throughputFloorBps": 6000,
+  "skus": [
+    { "skuId": 1, "sku": "H100", "gpuName": "H100", "vramGb": 80, "nominalVramMib": 81920, "peakDenseFp16TflopsMilli": 835500, "floorTflopsMilli": 501300, "testOnly": false },
+    { "skuId": 2, "sku": "H200", "gpuName": "H200", "vramGb": 141, "nominalVramMib": 144384, "peakDenseFp16TflopsMilli": 835500, "floorTflopsMilli": 501300, "testOnly": false },
+    { "skuId": 3, "sku": "RTX4090", "gpuName": "RTX 4090", "vramGb": 24, "nominalVramMib": 24576, "peakDenseFp16TflopsMilli": 165200, "floorTflopsMilli": 99120, "testOnly": true }
+  ],
+  "aliases": [
+    { "name": "h100", "skuId": 1 },
+    { "name": "h200", "skuId": 2 },
+    { "name": "rtx 4090", "skuId": 3 }
+  ],
+  "offchain": {
+    "meterWindowTolS": 30
+  }
+}

@@ -3,8 +3,9 @@
 // reruns it and checks the file is unchanged. Copy demo/attesta-testnet.json from there to update this one.
 // Nothing here talks to a network or a wallet: the Simulate page and the Attesta Scan pages replay this file.
 import recording from './attesta-testnet.json' with { type: 'json' };
+import { short, utc, type FieldResult, type Hex, type VerdictState } from './format.ts';
 
-export type Hex = `0x${string}`;
+export * from './format.ts';
 
 export interface DemoLog {
   address: Hex;
@@ -44,9 +45,6 @@ export interface DemoStep {
   actor: string;
   txs: Hex[];
 }
-
-export type VerdictState = 'match' | 'mismatch' | 'insufficient_evidence';
-export type FieldResult = 'match' | 'mismatch' | 'insufficient_evidence';
 
 export interface DemoScenario {
   id: string;
@@ -106,11 +104,6 @@ export const txsOf = (a: string): DemoTx[] => {
   return DEMO.transactions.filter((t) => t.from.toLowerCase() === l || t.to?.toLowerCase() === l || t.created?.toLowerCase() === l);
 };
 
-export const short = (h: string, head = 6, tail = 4) => (h.length > head + tail + 1 ? `${h.slice(0, head)}…${h.slice(-tail)}` : h);
-
-/** UTC date and time of a block, like 2026-12-20 01:00:36 UTC. */
-export const utc = (ts: number) => `${new Date(ts * 1000).toISOString().replace('T', ' ').slice(0, 19)} UTC`;
-
 const E18 = 10n ** 18n;
 /** 18-decimal token amount as whole tokens with thousands separators, e.g. 3,000,000 ATTESTA. */
 export function attesta(raw: unknown): string {
@@ -160,22 +153,3 @@ export function describe(l: DemoLog): string | null {
   }
 }
 
-export const VERDICT_TEXT: Record<VerdictState, string> = {
-  match: 'match',
-  mismatch: 'mismatch',
-  insufficient_evidence: 'insufficient evidence',
-};
-
-/** What a field means in a report, for the verdict table. */
-export const FIELD_TEXT: Record<string, string> = {
-  gpu_uuid_set: 'the exact GPUs',
-  gpu_model: 'GPU model',
-  gpu_count: 'GPU count',
-  vram: 'memory',
-  throughput: 'measured throughput',
-  output_hash: 'output hash',
-  billed_seconds: 'time billed',
-  price: 'price',
-  uptime: 'uptime',
-  start_time: 'start time',
-};

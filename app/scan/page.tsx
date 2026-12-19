@@ -38,6 +38,13 @@ export default function Page() {
       </section>
 
       <section className="card docs-card">
+        <span className="label">Your rentals</span>
+        <p className="body-sm">
+          Rentals you run on <Link href="/simulate">Simulate</Link> are worked out in your browser and listed on <Link href="/scan/yours">your rentals</Link>, for as long as the tab is open. The pages below are the recorded chain.
+        </p>
+      </section>
+
+      <section className="card docs-card">
         <span className="label">Contracts</span>
         <div className="v-scroll">
           <table className="v-table scan-table">

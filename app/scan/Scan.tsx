@@ -3,19 +3,23 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { DEMO, describe, labelOf, short, utc, type DemoTx } from '@/lib/demo';
 
-export function ScanPage({ title, sub, children }: { title: string; sub?: ReactNode; children: ReactNode }) {
+export function ScanPage({ title, sub, local, children }: { title: string; sub?: ReactNode; local?: boolean; children: ReactNode }) {
   return (
     <main className="docs scan">
       <nav className="scan-crumbs" aria-label="Attesta Scan">
         <Link href="/scan">Attesta Scan</Link>
         <span aria-hidden="true">/</span>
+        <Link href="/scan/yours">Your rentals</Link>
+        <span aria-hidden="true">/</span>
         <Link href="/simulate">Simulate</Link>
       </nav>
       <h1 className="h-page">{title}</h1>
       {sub && <p className="scan-sub mono">{sub}</p>}
+      {!local && (
       <p className="scan-banner">
         <span className="pill pill-dim">{DEMO.chain.name} · chain {DEMO.chain.id}</span> A recorded test chain: the real Attesta contracts, test tokens only. Nothing here is on a public network.
       </p>
+      )}
       {children}
     </main>
   );

@@ -61,3 +61,18 @@ test('amounts and event lines read in whole tokens', () => {
   const deposit = DEMO.transactions.flatMap((t) => t.logs).find((l) => l.event === 'DepositLocked')!;
   assert.equal(describe(deposit), '3,000,000 ATTESTA locked as the marketplace deposit (refundable)');
 });
+
+test('the slim facts the browser loads match the recording', async () => {
+  const { FACTS } = await import('./facts.ts');
+  assert.deepEqual(FACTS.chain, { id: DEMO.chain.id, name: DEMO.chain.name });
+  assert.equal(FACTS.registry, DEMO.contracts.AttestaRegistry);
+  assert.equal(FACTS.marketplace, DEMO.accounts.deployer);
+  assert.equal(FACTS.buyer, DEMO.accounts.buyer);
+  assert.equal(FACTS.agent, DEMO.accounts.agent);
+  assert.equal(FACTS.headTimestamp, DEMO.blocks.at(-1)!.timestamp);
+  assert.deepEqual(FACTS.node, DEMO.transactions.find((t) => t.call.fn === 'registerNode')!.call.args![0]);
+  assert.deepEqual(
+    FACTS.scenarios.map((s) => ({ ...s })),
+    DEMO.scenarios.map((s) => ({ id: s.id, title: s.title, verdictTx: stepsOf(s.id).at(-1)!.txs.at(-1) })),
+  );
+});

@@ -311,10 +311,10 @@ GET ${BASE}/v1/credits               → your credits, open or paid (signed in)`
 
           <Section id="practice">
             <p>
-              <Link href="/simulate">Simulate</Link> replays the real Attesta verifier contracts judging four GPU rentals on Attesta Testnet, a blank test chain recorded once with test tokens. Each rental is registered, closed, and reported on by the provider agent and the buyer, who first commit a hash of their reports and then reveal them. The four verdicts: an honest rental (<code>match</code>), an overcharged price and a swapped set of GPUs (both <code>mismatch</code>, with the provider named), and a rental with no buyer report (<code>insufficient_evidence</code>).
+              On <Link href="/simulate">Simulate</Link> you set up your own GPU rental and choose what goes in the reports: the price the provider charges, extra billed time, the GPU and model it reports, the uptime the buyer measured, and whether each side reports at all. The rental is registered, closed, committed and revealed as on chain, and the verdict comes from the verifier&apos;s compare code, the TypeScript copy of the comparison <code>AttestaRegistry</code> runs, checked against the contract on 5,000 random cases in the verifier&apos;s CI. It all runs in your browser; nothing is sent.
             </p>
             <p>
-              Every step links to its transaction, block and addresses on <Link href="/scan">Attesta Scan</Link>. The recording is reproducible: fixed keys, times and report salts give the same transaction hashes on every run, and the verifier repository&apos;s CI reruns it to check the file is unchanged. Nothing in it is on a public network, and the page never connects a wallet.
+              Four rentals were also run once on the real contracts, on Attesta Testnet, a blank test chain with test tokens: an honest rental (<code>match</code>), an overcharged price and a swapped GPU (both <code>mismatch</code>, with the provider named), and a missing buyer report (<code>insufficient_evidence</code>). Each is a preset on Simulate, and every transaction is on <Link href="/scan">Attesta Scan</Link>. The recording is reproducible, and the verifier repository&apos;s CI reruns it to check it is unchanged. The page never connects a wallet.
             </p>
           </Section>
 
