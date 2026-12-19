@@ -66,8 +66,8 @@ export function Header() {
       window.removeEventListener('keydown', onKey);
     };
   }, [menu]);
-  // /simulate is practice only: it never connects a wallet, so no wallet chip there
-  const practice = path === '/simulate' || path.startsWith('/simulate/');
+  // /simulate and /scan replay the Attesta Testnet recording: they never connect a wallet, so no wallet chip there
+  const practice = ['/simulate', '/scan'].some((p) => path === p || path.startsWith(`${p}/`));
   return (
     <header className={`site-header${home ? ' over-hero' : ''}`}>
       <Link className="brand" href="/" aria-label="Attesta home">

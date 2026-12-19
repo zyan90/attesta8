@@ -1,6 +1,6 @@
 // Security headers for every page (next.config.ts). The Content-Security-Policy lists each origin
-// the browser talks to: the Attesta API, the Robinhood Chain RPC (wallet reads), the practice engine
-// on /simulate, and WalletConnect for phone wallets.
+// the browser talks to: the Attesta API, the Robinhood Chain RPC (wallet reads) and WalletConnect for
+// phone wallets.
 //
 // Scripts keep 'unsafe-inline': Next.js streams its page data in inline scripts and the theme is set by
 // an inline script before paint, so a stricter rule would need a per-request nonce, which would turn
@@ -29,13 +29,12 @@ export function originOf(raw: string | undefined): string | null {
 export interface CspInput {
   apiBase?: string | undefined;
   rpcUrls: readonly string[];
-  simEngineBase?: string | undefined;
   dev?: boolean;
 }
 
 export function contentSecurityPolicy(i: CspInput): string {
   const uniq = (xs: (string | null)[]) => [...new Set(xs.filter((x): x is string => !!x))];
-  const connect = uniq(["'self'", originOf(i.apiBase), ...i.rpcUrls.map(originOf), originOf(i.simEngineBase) ?? 'https://stuntmanhq.xyz', ...WALLETCONNECT.connect, ...(i.dev ? ['ws:', 'wss:'] : [])]);
+  const connect = uniq(["'self'", originOf(i.apiBase), ...i.rpcUrls.map(originOf), ...WALLETCONNECT.connect, ...(i.dev ? ['ws:', 'wss:'] : [])]);
   const directives: [string, string[]][] = [
     ['default-src', ["'self'"]],
     // 'unsafe-eval' only for the dev server's hot reload, never in a production build

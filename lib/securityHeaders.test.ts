@@ -13,10 +13,10 @@ test('the four headers the security checks look for are all set', () => {
   assert.equal(h['Referrer-Policy'], 'strict-origin-when-cross-origin');
 });
 
-test('production CSP: API, RPC and practice engine origins, no framing, no eval', () => {
-  const csp = contentSecurityPolicy({ apiBase: 'https://api.attestagpu.xyz/', rpcUrls: RPC, simEngineBase: undefined });
+test('production CSP: API and RPC origins, no framing, no eval', () => {
+  const csp = contentSecurityPolicy({ apiBase: 'https://api.attestagpu.xyz/', rpcUrls: RPC});
   const connect = directive(csp, 'connect-src');
-  for (const o of ["'self'", 'https://api.attestagpu.xyz', 'https://rpc.mainnet.chain.robinhood.com', 'https://stuntmanhq.xyz', 'wss://relay.walletconnect.org']) assert.ok(connect.split(' ').includes(o), `connect-src has ${o}`);
+  for (const o of ["'self'", 'https://api.attestagpu.xyz', 'https://rpc.mainnet.chain.robinhood.com', 'wss://relay.walletconnect.org']) assert.ok(connect.split(' ').includes(o), `connect-src has ${o}`);
   assert.equal(directive(csp, 'frame-ancestors'), "frame-ancestors 'none'");
   assert.equal(directive(csp, 'object-src'), "object-src 'none'");
   assert.ok(!csp.includes('unsafe-eval'));

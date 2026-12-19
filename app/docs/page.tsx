@@ -93,7 +93,7 @@ const TOC: Toc = [
   ['running', 'Running a job', [['watch', 'Watching it'], ['extend', 'Extending'], ['close', 'Closing and refunds'], ['receipts', 'Receipts and credits']]],
   ['policy', 'Spend policy', [['policy-defaults', 'The defaults'], ['loosen', 'Tightening and loosening']]],
   ['fees', 'Fees and trust classes', [['classes', 'Trust classes'], ['cost', 'What you pay']]],
-  ['practice', 'Practice mode', []],
+  ['practice', 'Attesta Testnet demo', []],
   ['mcp', 'MCP', [['mcp-connect', 'Connecting'], ['mcp-tools', 'Tools']]],
   ['sdks', 'SDKs', [['python', 'Python'], ['typescript', 'TypeScript']]],
   ['integrations', 'Integrations', [['flopx', 'FLOPX price index']]],
@@ -311,10 +311,10 @@ GET ${BASE}/v1/credits               → your credits, open or paid (signed in)`
 
           <Section id="practice">
             <p>
-              <Link href="/simulate">Simulate a rental</Link> runs the whole flow with practice money on Stuntman&apos;s hosted engine: a real quote from this API, then sign-in, the spend preview, launch, the Bull <code>approve</code> and <code>createStream</code>, the funded report, an extend and a close. The transactions are played out at the latest block and never broadcast; no real USDG or ETH moves.
+              <Link href="/simulate">Simulate</Link> replays the real Attesta verifier contracts judging four GPU rentals on Attesta Testnet, a blank test chain recorded once with test tokens. Each rental is registered, closed, and reported on by the provider agent and the buyer, who first commit a hash of their reports and then reveal them. The four verdicts: an honest rental (<code>match</code>), an overcharged price and a swapped set of GPUs (both <code>mismatch</code>, with the provider named), and a rental with no buyer report (<code>insufficient_evidence</code>).
             </p>
             <p>
-              It proves the payment path works: the quote, the preview, the Bull steps and Attesta matching each stream from its <code>StreamCreated</code> event. It does not prove Attesta&apos;s launch, the verifier panel or a GPU starting, because practice jobs start no GPU. Every practice run is on Stuntman&apos;s public record.
+              Every step links to its transaction, block and addresses on <Link href="/scan">Attesta Scan</Link>. The recording is reproducible: fixed keys, times and report salts give the same transaction hashes on every run, and the verifier repository&apos;s CI reruns it to check the file is unchanged. Nothing in it is on a public network, and the page never connects a wallet.
             </p>
           </Section>
 

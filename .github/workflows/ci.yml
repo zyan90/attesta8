@@ -20,10 +20,10 @@ jobs:
       - run: npm ci
       - name: Typecheck
         run: npm run typecheck
-      - name: Practice code stays off the real payment path
+      - name: Demo code stays off the real payment path
         run: npm run check:sim
-      - name: Practice flow unit tests
-        run: npm run test:sim
+      - name: Attesta Testnet demo unit tests
+        run: npm run test:demo
       - name: Verifier card unit tests
         run: npm run test:verifier
       - name: Payment pre-signing check unit tests

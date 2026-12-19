@@ -17,7 +17,6 @@ const nextConfig: NextConfig = {
         headers: securityHeaders({
           apiBase: process.env.NEXT_PUBLIC_API_BASE,
           rpcUrls: chain.rpcUrls.default.http,
-          simEngineBase: process.env.NEXT_PUBLIC_SIM_ENGINE_BASE,
           dev: process.env.NODE_ENV !== 'production',
         }),
       },
