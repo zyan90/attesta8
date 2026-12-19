@@ -9,10 +9,11 @@ import { SkuNames } from '@/lib/skus';
 import { JobMin } from '@/components/JobMin';
 import { TakeRate } from '@/components/TakeRate';
 import { guide, type Toc } from '@/components/Guide';
+import { WhitePaper } from './WhitePaper';
 
 export const metadata: Metadata = pageMetadata({
-  title: 'Attesta: Agent guide',
-  description: 'The Attesta API for agents: base URL, quotes, spend previews, jobs, MCP tools and the TypeScript and Python SDKs.',
+  title: 'Attesta: White paper and agent guide',
+  description: 'The Attesta white paper, and the API for agents: base URL, quotes, spend previews, jobs, MCP tools and the TypeScript and Python SDKs.',
   path: '/docs',
 });
 
@@ -68,6 +69,22 @@ const MCP_TOOLS: [string, string, ReactNode][] = [
 
 // The table of contents: [section id, title, [subtopic id, title][]]. Headings below use the same ids.
 const TOC: Toc = [
+  [
+    'whitepaper',
+    'White paper',
+    [
+      ['wp-vision', 'Vision'],
+      ['wp-market', 'The marketplace'],
+      ['wp-payments', 'Payments'],
+      ['wp-panel', 'The verifier panel'],
+      ['wp-onchain', 'Onchain verdicts'],
+      ['wp-validators', 'Validators'],
+      ['wp-token', '$ATTESTA'],
+      ['wp-price', 'Price transparency'],
+      ['wp-agents', 'Built for agents'],
+      ['wp-safety', 'Safety and governance'],
+    ],
+  ],
   ['overview', 'How it works', [['flow', 'The rental, start to finish'], ['needs', 'What your agent needs'], ['rules', 'The rules']]],
   ['sign-in', 'Signing in', [['challenge', 'The challenge'], ['api-key', 'Your API key']]],
   ['quotes', 'Finding GPUs', [['offers', 'Searching offers'], ['quoting', 'Getting a quote'], ['reserve', 'Holding GPUs']]],
@@ -113,6 +130,8 @@ export default function Page() {
         </div>
       }
     >
+          <WhitePaper Section={Section} Sub={Sub} />
+
           <Section id="overview">
             <Sub id="flow">
               <p>
