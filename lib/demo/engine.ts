@@ -54,6 +54,19 @@ export const PRESETS: Record<string, Choice> = {
   'no-buyer-report': { ...HONEST, buyerReports: false },
 };
 
+/** The simple version for the page: one thing the provider does, and whether the buyer reports. */
+export const BEHAVIORS = [
+  { id: 'fair', label: 'plays fair', choice: HONEST },
+  { id: 'overcharge', label: 'overcharges', choice: PRESETS.overcharge! },
+  { id: 'extra-time', label: 'bills 30 extra minutes', choice: { ...HONEST, providerExtraMin: 30 } },
+  { id: 'gpu-swap', label: 'swaps the GPU', choice: PRESETS['gpu-swap']! },
+  { id: 'fake-model', label: 'claims a better GPU', choice: { ...HONEST, providerModel: 'H200' } },
+  { id: 'downtime', label: 'goes offline mid-rental', choice: { ...HONEST, buyerUptimeBps: 9_000 } },
+] as const satisfies readonly { id: string; label: string; choice: Choice }[];
+
+/** The choice for a provider behaviour, with or without the buyer's report. */
+export const choiceFor = (behavior: string, buyerReports: boolean): Choice => ({ ...(BEHAVIORS.find((b) => b.id === behavior)?.choice ?? HONEST), buyerReports });
+
 export interface Call {
   id: string;
   actor: 'Marketplace' | 'Provider agent' | 'Buyer' | 'Anyone';

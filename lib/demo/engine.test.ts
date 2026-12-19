@@ -49,3 +49,17 @@ test('fresh salts hide the reports: the same rental commits different digests', 
   assert.notEqual(a.calls[2]!.args[2], b.calls[2]!.args[2]);
   assert.deepEqual(a.verdict, b.verdict);
 });
+
+test('the page behaviours: fair matches, each cheat fails on its own field, a silent buyer leaves evidence short', async () => {
+  const { BEHAVIORS, choiceFor } = await import('./engine.ts');
+  const failing = (id: string) => fieldsOf(runRental(choiceFor(id, true), 7).verdict).filter((f) => f.result === 'mismatch').map((f) => f.field);
+  assert.deepEqual(failing('fair'), []);
+  assert.deepEqual(failing('overcharge'), ['price']);
+  assert.deepEqual(failing('gpu-swap'), ['gpu_uuid_set']);
+  assert.deepEqual(failing('fake-model'), ['gpu_model']);
+  assert.deepEqual(failing('downtime'), ['uptime']);
+  assert.ok(failing('extra-time').includes('billed_seconds'));
+  assert.equal(BEHAVIORS.length, 6);
+  assert.equal(runRental(choiceFor('fair', false), 7).preset, 'no-buyer-report');
+  assert.equal(runRental(choiceFor('overcharge', true), 7).preset, 'overcharge');
+});
