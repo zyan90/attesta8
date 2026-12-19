@@ -93,7 +93,7 @@ const TOC: Toc = [
   ['running', 'Running a job', [['watch', 'Watching it'], ['extend', 'Extending'], ['close', 'Closing and refunds'], ['receipts', 'Receipts and credits']]],
   ['policy', 'Spend policy', [['policy-defaults', 'The defaults'], ['loosen', 'Tightening and loosening']]],
   ['fees', 'Fees and trust classes', [['classes', 'Trust classes'], ['cost', 'What you pay']]],
-  ['practice', 'Practice mode', []],
+  ['practice', 'Attesta Testnet demo', []],
   ['mcp', 'MCP', [['mcp-connect', 'Connecting'], ['mcp-tools', 'Tools']]],
   ['sdks', 'SDKs', [['python', 'Python'], ['typescript', 'TypeScript']]],
   ['integrations', 'Integrations', [['flopx', 'FLOPX price index']]],
@@ -311,10 +311,10 @@ GET ${BASE}/v1/credits               → your credits, open or paid (signed in)`
 
           <Section id="practice">
             <p>
-              <Link href="/simulate">Simulate a rental</Link> runs the whole flow with practice money on Stuntman&apos;s hosted engine: a real quote from this API, then sign-in, the spend preview, launch, the Bull <code>approve</code> and <code>createStream</code>, the funded report, an extend and a close. The transactions are played out at the latest block and never broadcast; no real USDG or ETH moves.
+              On <Link href="/simulate">Simulate</Link> you run a one-hour GPU rental and pick two things: what the provider does (plays fair, overcharges, bills extra time, swaps the GPU, claims a better GPU or goes offline) and whether the buyer sends a report. The rental is registered, closed, committed and revealed as on chain, and the verdict comes from the verifier&apos;s compare code, the TypeScript copy of the comparison <code>AttestaRegistry</code> runs, checked against the contract on 5,000 random cases in the verifier&apos;s CI. It all runs in your browser; nothing is sent.
             </p>
             <p>
-              It proves the payment path works: the quote, the preview, the Bull steps and Attesta matching each stream from its <code>StreamCreated</code> event. It does not prove Attesta&apos;s launch, the verifier panel or a GPU starting, because practice jobs start no GPU. Every practice run is on Stuntman&apos;s public record.
+              Four rentals were also run once on the real contracts, on Attesta Testnet, a blank test chain with test tokens: an honest rental (<code>match</code>), an overcharged price and a swapped GPU (both <code>mismatch</code>, with the provider named), and a missing buyer report (<code>insufficient_evidence</code>). Each is a preset on Simulate, and every transaction is on <Link href="/scan">Attesta Scan</Link>. The recording is reproducible, and the verifier repository&apos;s CI reruns it to check it is unchanged. The page never connects a wallet.
             </p>
           </Section>
 

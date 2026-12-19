@@ -1355,3 +1355,180 @@
     padding: 0 12px;
   }
 }
+
+/* ---- /simulate replay of the Attesta Testnet recording (app/simulate/Demo.tsx) */
+.page-simulate .demo-seg {
+  flex-wrap: wrap;
+  height: auto;
+}
+.page-simulate .sim-step {
+  grid-template-columns: 18px minmax(0, 1fr) minmax(0, auto);
+  padding: 8px 0;
+}
+.page-simulate .sim-name {
+  white-space: normal;
+  flex-wrap: wrap;
+}
+.page-simulate .sim-detail {
+  display: grid;
+  gap: 2px;
+  justify-items: end;
+}
+.page-simulate .demo-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+.page-simulate .demo-pick {
+  height: 38px;
+  padding: 0 16px;
+  border-radius: var(--r-pill);
+  border: var(--b1) solid var(--line-2);
+  background: none;
+  color: var(--wtx2);
+  font-size: 14px;
+  cursor: pointer;
+}
+.page-simulate .demo-pick:hover {
+  border-color: var(--wtx3);
+  color: var(--wtx);
+}
+.page-simulate .demo-pick.on {
+  background: var(--panel-2);
+  border-color: var(--wtx3);
+  color: var(--wtx);
+  font-weight: 600;
+  box-shadow: var(--sh-raised);
+}
+.page-simulate .demo-more summary {
+  cursor: pointer;
+  font-size: var(--t-small);
+  color: var(--wtx3);
+}
+.page-simulate .demo-more[open] summary {
+  margin-bottom: var(--s2);
+}
+.page-simulate .demo-more p {
+  margin: 0;
+}
+.page-simulate .demo-links a,
+.page-simulate .demo-more a {
+  color: var(--wtx);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.page-simulate .demo-tx a,
+.page-simulate .demo-verdict a,
+.page-simulate .demo-proof a {
+  color: var(--wtx);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.page-simulate .demo-time {
+  color: var(--wtx3);
+  font-size: 11.5px;
+}
+.page-simulate .demo-setup summary {
+  cursor: pointer;
+  font-size: var(--t-small);
+  color: var(--wtx2);
+}
+.page-simulate .demo-setup[open] summary {
+  margin-bottom: var(--s2);
+}
+.page-simulate .demo-verdict.match {
+  border-color: var(--wtx3);
+}
+.page-simulate .demo-verdict.mismatch {
+  border-color: var(--red-soft);
+}
+.page-simulate .demo-verdict.mismatch .sim-big {
+  color: var(--err);
+}
+.page-simulate .demo-fields tr.mismatch th,
+.page-simulate .demo-fields tr.mismatch td {
+  color: var(--err);
+}
+.page-simulate .demo-fields tr.insufficient_evidence td {
+  color: var(--wtx3);
+}
+.page-simulate .demo-proof .code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 12.5px;
+  padding: var(--s2) var(--s3);
+  background: var(--inset);
+  border-radius: var(--r-md);
+}
+
+/* ---- /scan: Attesta Scan, the explorer for the recording (app/scan) */
+.scan {
+  display: grid;
+  gap: var(--s3);
+}
+.scan .scan-crumbs {
+  display: flex;
+  gap: var(--s2);
+  font-size: var(--t-small);
+  color: var(--wtx3);
+}
+.scan .scan-crumbs a,
+.scan .docs-card a {
+  color: var(--wtx);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.scan .scan-sub {
+  margin: 0;
+  color: var(--wtx3);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.scan .scan-banner {
+  margin: 0;
+  font-size: var(--t-small);
+  color: var(--wtx2);
+}
+.scan .scan-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--s3);
+}
+.scan .scan-table td:last-child {
+  text-align: left;
+}
+.scan .scan-addr span + span {
+  margin-left: 6px;
+  color: var(--wtx3);
+}
+.scan .scan-dim {
+  color: var(--wtx3);
+}
+.scan .scan-events {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: var(--s2);
+}
+.scan pre.code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  max-height: 360px;
+  overflow: auto;
+}
+/* the /verify table hides its second column on phones; these tables need every column */
+.page-simulate .demo-fields td:nth-child(2),
+.scan .scan-table td:nth-child(2) {
+  display: table-cell;
+}
+.scan .scan-nav {
+  display: flex;
+  justify-content: space-between;
+}
+@media (max-width: 640px) {
+  .page-simulate .sim-detail {
+    justify-items: start;
+  }
+}

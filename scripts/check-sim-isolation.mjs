@@ -1,13 +1,13 @@
-// Fails if the practice code (lib/sim, app/simulate, and everything they import from this repo) can reach the
-// real payment path: lib/fund, lib/session, lib/wagmi, @wagmi/core, the wagmi package, or a wagmi
-// sendTransaction call. The practice flow signs with its own throwaway key and sends only to the practice engine.
+// Fails if the demo code (lib/demo, app/simulate, app/scan, and everything they import from this repo) can reach
+// the real payment path: lib/fund, lib/session, lib/wagmi, @wagmi/core, the wagmi package, or a wagmi
+// sendTransaction call. The demo only replays a recording; it never connects a wallet or sends anything.
 // Run: npm run check:sim
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const ROOTS = ['lib/sim', 'app/simulate'];
+const ROOTS = ['lib/demo', 'app/simulate', 'app/scan'];
 const EXT = ['.ts', '.tsx', '.mts', '.js', '.mjs', '.jsx'];
 const FORBIDDEN_FILES = ['lib/fund', 'lib/session', 'lib/wagmi'];
 const FORBIDDEN_PACKAGES = [/^@wagmi\/core(\/|$)/, /^wagmi(\/|$)/];
@@ -47,7 +47,7 @@ function resolveLocal(spec, from) {
 const problems = [];
 const seen = new Set();
 const queue = ROOTS.flatMap(walk);
-if (!queue.length) problems.push('no files found under lib/sim or app/simulate');
+if (!queue.length) problems.push('no files found under lib/demo, app/simulate or app/scan');
 while (queue.length) {
   const file = queue.shift();
   if (seen.has(file)) continue;
