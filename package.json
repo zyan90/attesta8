@@ -12,7 +12,7 @@
     "test:verifier": "node --test lib/verifier.test.ts",
     "test:config": "node --test lib/configCheck.test.ts",
     "test:headers": "node --test lib/securityHeaders.test.ts",
-    "test:fund": "node --test lib/fundChecks.test.ts",
+    "test:fund": "node --test lib/fundChecks.test.ts lib/streamSent.test.ts",
     "test:price": "node --test lib/priceCheck.test.ts"
   },
   "dependencies": {

@@ -48,22 +48,4 @@ export const BUILD_CONTRACTS: Contracts = {
   approveSelector: '0x095ea7b3',
 };
 
-/** Bull Streams event, as proven in zyan90/attesta indexer/abis/bull.ts. The stream id is `id`. */
-export const STREAM_CREATED_ABI = [
-  {
-    type: 'event',
-    name: 'StreamCreated',
-    inputs: [
-      { name: 'id', type: 'uint256', indexed: true },
-      { name: 'payer', type: 'address', indexed: true },
-      { name: 'payee', type: 'address', indexed: true },
-      { name: 'arbiter', type: 'address', indexed: false },
-      { name: 'asset', type: 'address', indexed: false },
-      { name: 'amount', type: 'uint256', indexed: false },
-      { name: 'start', type: 'uint64', indexed: false },
-      { name: 'end', type: 'uint64', indexed: false },
-    ],
-  },
-] as const;
-
 export const explorerTx = (hash: string) => `${CHAIN.blockExplorers.default.url}/tx/${hash}`;
