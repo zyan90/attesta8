@@ -31,7 +31,7 @@ export default function Page() {
           h: 'What is public',
           items: [
             'Each job’s receipt is public: wallet addresses, amounts, stream ids, attestation and meter data, and panel votes. Anyone with the job id can read it.',
-            'Everything you do on chain (USDG approvals, Bull streams, cancellations) is public on Robinhood Chain, as on any blockchain.',
+            'Everything you do on chain (USDG approvals, Timotheia streams, cancellations) is public on Robinhood Chain, as on any blockchain.',
           ],
         },
         {
@@ -52,7 +52,7 @@ export default function Page() {
         {
           h: 'Who else sees data',
           items: [
-            'Bull (escrow streams) and Robinhood Chain, for payments.',
+            'Timotheia (escrow streams) and Robinhood Chain, for payments.',
             'The provider running your job sees the workload you send it.',
             'Our hosting (Railway for the API, Vercel for this site, Cloudflare in front) processes requests to run the service.',
           ],

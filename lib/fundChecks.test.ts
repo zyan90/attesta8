@@ -37,7 +37,7 @@ test('createStream: payee, arbiter, duration and ETH fee are checked', () => {
   refuses(create({ duration: 1800n }), /duration/); // a provider stream is exactly one interval
   refuses(create({ duration: 6300n }), /duration/, fee); // more than the planned 6 intervals
   refuses(create({ duration: 1000n }), /duration/, fee); // not whole intervals
-  refuses(create({ value: FEE + 1n }), /Bull fee the stream states/);
+  refuses(create({ value: FEE + 1n }), /Timotheia fee the stream states/);
   refuses(create({ value: MAX_BULL_FEE_WEI + 1n, feeWord: MAX_BULL_FEE_WEI + 1n }), /far higher/);
   refuses(create({ amount: 2_500_001n }), /amount/);
 });

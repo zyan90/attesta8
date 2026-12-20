@@ -33,7 +33,7 @@ async function paymentMode(): Promise<'simulated' | 'real'> {
   if (h.bullMode === 'fake') return 'simulated';
   if (h.bullMode !== 'http') throw new Error('Attesta reported an unknown payment mode, so nothing was sent.');
   if (Number(h.chainId) !== CHAIN.id) throw new Error(`Attesta runs on chain ${h.chainId}, but this site is set to ${CHAIN.name} (${CHAIN.id}). Nothing was sent.`);
-  if (CHAIN.testnet) throw new Error('Bull is not on Robinhood Chain testnet, so real payments only work on mainnet. Nothing was sent.');
+  if (CHAIN.testnet) throw new Error('Timotheia is not on Robinhood Chain testnet, so real payments only work on mainnet. Nothing was sent.');
   return 'real';
 }
 
@@ -98,7 +98,7 @@ async function sendStepsWithWallet(steps: BullStep[], amountUsdg: string, expect
   const hashes: Hex[] = [];
   let streamId: string | undefined;
   for (const [i, s] of steps.entries()) {
-    progress(`Confirm ${s.name === 'approve' ? 'the USDG approval' : 'the Bull stream'} in your wallet (${i + 1} of ${steps.length})`);
+    progress(`Confirm ${s.name === 'approve' ? 'the USDG approval' : 'the Timotheia stream'} in your wallet (${i + 1} of ${steps.length})`);
     const hash = await sendTransaction(wagmiConfig, {
       account: me,
       chainId: CHAIN.id,

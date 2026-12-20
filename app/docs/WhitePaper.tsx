@@ -33,7 +33,7 @@ const FIELDS: [string, string][] = [
 
 const FAILURE = [
   'A GPU attestation fails, a heartbeat is missed, a usage meter does not check out, or the panel drops below 2 of 3.',
-  'Attesta’s executor pauses the job’s Bull streams within 15 seconds.',
+  'Attesta’s executor pauses the job’s Timotheia streams within 15 seconds.',
   'The job moves to another provider, or it closes.',
   'The buyer cancels the paused streams and gets back every unvested USDG, including unused Attesta fee.',
 ];
@@ -66,7 +66,7 @@ export function WhitePaper({ Section, Sub }: { Section: Block; Sub: Block }) {
             <code>aggregated</code>: pooled capacity from audited Akash providers, run by Attesta. Before a stream starts, every verifier seat re-reads the Akash lease and confirms the GPUs it found. A lost lease fails over to another audited provider. Attesta takes <TakeRate tier="aggregated" />.
           </li>
           <li>
-            <code>bonded_attested</code>: direct GPU hosts who post a Bull bond (500 USDG for single-GPU machines, 2,000 USDG for multi-GPU machines). The host&apos;s agent proves which GPUs it has and what software they run before each job, heartbeats while the job runs, and signs a usage meter for every interval. A host without a valid bond is not listed. Attesta takes <TakeRate tier="bonded_attested" />. Hosts join on the <Link href="/providers">Providers</Link> page.
+            <code>bonded_attested</code>: direct GPU hosts who post a Timotheia (formerly Bull) bond (500 USDG for single-GPU machines, 2,000 USDG for multi-GPU machines). The host&apos;s agent proves which GPUs it has and what software they run before each job, heartbeats while the job runs, and signs a usage meter for every interval. A host without a valid bond is not listed. Attesta takes <TakeRate tier="bonded_attested" />. Hosts join on the <Link href="/providers">Providers</Link> page.
           </li>
         </ul>
         <p>
@@ -76,19 +76,19 @@ export function WhitePaper({ Section, Sub }: { Section: Block; Sub: Block }) {
 
       <Sub id="wp-payments">
         <p>
-          Jobs are paid in USDG through Bull Streams. The buyer&apos;s wallet opens one stream for Attesta&apos;s fee and one per 15-minute interval, and each provider stream pays the provider&apos;s payout wallet directly. Attesta never holds the money and never sends a transaction for the buyer: the API returns unsigned transactions and the buyer&apos;s wallet signs them.
+          Jobs are paid in USDG through Timotheia Streams. The buyer&apos;s wallet opens one stream for Attesta&apos;s fee and one per 15-minute interval, and each provider stream pays the provider&apos;s payout wallet directly. Attesta never holds the money and never sends a transaction for the buyer: the API returns unsigned transactions and the buyer&apos;s wallet signs them.
         </p>
         <ul className="docs-list">
           <li>At most one interval is ever at risk: the next one is paid for only once the previous one holds up.</li>
           <li>Closing a job pauses its streams at once, and cancelling them returns every unvested USDG, including unused fee.</li>
           <li>
-            Attesta&apos;s executor key can only pause and resume streams on the Bull Streams contract. It is held in a key vault whose policy allows nothing else, and it can never move a buyer&apos;s USDG.
+            Attesta&apos;s executor key can only pause and resume streams on the Timotheia Streams contract. It is held in a key vault whose policy allows nothing else, and it can never move a buyer&apos;s USDG.
           </li>
           <li>
             If a provision or an interval fails, what the buyer paid for it is recorded as a credit to its wallet and paid back in USDG from Attesta&apos;s treasury.
           </li>
           <li>
-            Bull charges its own stream fee (0.5% per stream, at least $0.05 and at most $250) in ETH, and the buyer pays gas.
+            The buyer pays only a little ETH on Robinhood Chain for gas (Timotheia charges no stream fee).
           </li>
         </ul>
       </Sub>
@@ -200,12 +200,12 @@ export function WhitePaper({ Section, Sub }: { Section: Block; Sub: Block }) {
           </li>
           <li>Every action that commits money needs a spend preview first, and every signed-in <code>POST</code> an idempotency key, so nothing is spent twice or by surprise.</li>
           <li>Buyer wallets and provider payout wallets are screened against the US Treasury OFAC sanctions list; requests come through Cloudflare, and blocked countries are refused.</li>
-          <li>The $1,000 job cap stays while Bull&apos;s contracts are unaudited, and Attesta re-checks Bull&apos;s published contracts before every release.</li>
+          <li>The $1,000 job cap stays while Timotheia&apos;s contracts are unaudited, and Attesta re-checks Timotheia&apos;s published contracts before every release.</li>
           <li>
             The verifier contracts are owned by a 7-day timelock, controlled by a 2-of-3 Safe (<a href={explorerAddress(SAFE)} target="_blank" rel="noreferrer"><code>{SAFE}</code></a>). Their limits are in the code: the validator deposit moves at most fourfold and the seat cap by at most 4, each once per 30 days; the burn stays between 10% and 50%; the subsidy rate stays at or below 90% and moves at most 20 points per 30 days.
           </li>
           <li>
-            Payments use USDG <code>{CONTRACTS.usdg}</code> and Bull Streams <code>{CONTRACTS.bullStreams}</code>, the same addresses <code>GET /v1/config</code> publishes.
+            Payments use USDG <code>{CONTRACTS.usdg}</code> and Timotheia Streams <code>{CONTRACTS.bullStreams}</code>, the same addresses <code>GET /v1/config</code> publishes.
           </li>
         </ul>
       </Sub>

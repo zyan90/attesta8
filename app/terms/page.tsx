@@ -36,10 +36,10 @@ export default function Page() {
         {
           h: 'How you pay',
           items: [
-            'You pay in USDG on Robinhood Chain, from your own wallet, through Bull escrow streams. Attesta never holds your funds.',
+            'You pay in USDG on Robinhood Chain, from your own wallet, through Timotheia (formerly Bull) escrow streams. Attesta never holds your funds.',
             'Each job is funded one 15-minute interval at a time. A provider is paid for an interval only after a 2-of-3 verifier panel has checked it.',
-            'A single job is capped at $1,000 USDG while Bull’s contracts are unaudited.',
-            'Bull charges its own protocol fee, paid by you in ETH on Robinhood Chain, plus network gas. These are separate from Attesta’s fee.',
+            'A single job is capped at $1,000 USDG while Timotheia’s contracts are unaudited.',
+            'Timotheia charges no protocol fee; you pay only network gas in ETH on Robinhood Chain. Gas is separate from Attesta’s fee.',
           ],
         },
         {
@@ -71,7 +71,7 @@ export default function Page() {
         },
         {
           h: 'No warranty',
-          items: ['Attesta is provided as is. GPUs, networks, blockchains and third-party services (Bull, providers, RPCs) can fail. Attesta’s liability is limited to the fees you paid Attesta for the affected job.'],
+          items: ['Attesta is provided as is. GPUs, networks, blockchains and third-party services (Timotheia, providers, RPCs) can fail. Attesta’s liability is limited to the fees you paid Attesta for the affected job.'],
         },
       ]}
     />

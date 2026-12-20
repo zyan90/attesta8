@@ -128,7 +128,7 @@ export default function Page() {
         <div className="card docs-card">
           <span className="label">USDG</span>
           <h2 className="v-h">Settles compute</h2>
-          <p>Streamed through Bull on {robinhood.name}. Providers are paid directly.</p>
+          <p>Streamed through Timotheia on {robinhood.name}. Providers are paid directly.</p>
         </div>
         <div className="card docs-card">
           <span className="label">$ATTESTA</span>

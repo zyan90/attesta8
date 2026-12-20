@@ -5,7 +5,7 @@ import { Book } from './Book';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Attesta: Book GPUs',
-  description: 'Book attested GPU time paid in USDG through Bull, released interval by interval as the verifier panel signs.',
+  description: 'Book attested GPU time paid in USDG through Timotheia, released interval by interval as the verifier panel signs.',
   path: '/book',
 });
 

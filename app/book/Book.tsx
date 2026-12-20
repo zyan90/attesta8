@@ -150,7 +150,7 @@ function LiveBook() {
   }, []);
   const quote = useApi(offer ? `quote:${offerId}:${intervals}:${tick}` : null, () => createQuote(quoteReq), 350);
 
-  // Funding: sign in -> fresh quote -> spend preview (you confirm) -> launch -> wallet funds the Bull streams.
+  // Funding: sign in -> fresh quote -> spend preview (you confirm) -> launch -> wallet funds the Timotheia streams.
   const session = useSession();
   const router = useRouter();
   const [flow, setFlow] = useState<{ stage: 'idle' | 'preview' | 'working'; pv?: ApiPreview; quoteId?: string; key?: string; note?: string; error?: string }>({ stage: 'idle' });
@@ -243,7 +243,7 @@ function LiveBook() {
     streams: li ? String(li.bullStreams) : dash,
     total: li?.totalUsdg ?? dash,
     totalNum: li ? Number(li.totalUsdg) : null,
-    extra: li ? `Plus about $${li.bullFeeEstimateUsd} Bull fee, paid in ETH, and gas.` : undefined,
+    extra: li ? 'Plus network gas in ETH. Timotheia charges no stream fee.' : undefined,
     problem,
   };
   return (
@@ -284,7 +284,7 @@ function LiveBook() {
         <>
           {session.simulated && (
             <p className="fineprint sim" role="note">
-              Test mode: the Attesta API simulates Bull. Your wallet signs you in, but nothing is sent on chain and no money moves.
+              Test mode: the Attesta API simulates Timotheia. Your wallet signs you in, but nothing is sent on chain and no money moves.
             </p>
           )}
           {flow.error && (
@@ -355,7 +355,7 @@ function Screen(props: {
             </span>
             <span className="bar"></span>
             <span className="step">
-              <span className="n">2</span>Fund via Bull
+              <span className="n">2</span>Fund via Timotheia
             </span>
             <span className="bar"></span>
             <span className="step">
@@ -475,7 +475,7 @@ function Screen(props: {
                 <span className="num">{v.perInterval}</span>
               </div>
               <div className="row" style={{ borderBottom: 0 }}>
-                <span>Bull streams</span>
+                <span>Timotheia streams</span>
                 <span className="num">{v.streams}</span>
               </div>
             </div>
