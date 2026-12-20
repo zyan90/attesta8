@@ -8,7 +8,7 @@ import { TakeRate } from '@/components/TakeRate';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Attesta: Providers',
-  description: 'Rent out H100 and H200 GPUs on Attesta as a bonded direct host: post a Bull bond, run the provider agent, and get paid in USDG every 15 minutes.',
+  description: 'Rent out H100 and H200 GPUs on Attesta as a bonded direct host: post a Timotheia (formerly Bull) bond, run the provider agent, and get paid in USDG every 15 minutes.',
   path: '/providers',
 });
 
@@ -36,7 +36,7 @@ const ENDPOINTS = [
   ['POST', '/v1/auth/challenge', 'A message to sign, with "role": "provider"'],
   ['POST', '/v1/auth/login', 'Send the signature, get a provider API key'],
   ['POST', '/v1/providers/register', 'Register or update your nodes; returns the bond to post'],
-  ['POST', '/v1/providers/me/bond', 'Confirm the bond by its Bull agreement id'],
+  ['POST', '/v1/providers/me/bond', 'Confirm the bond by its Timotheia agreement id'],
   ['POST', '/v1/providers/me/attestation', 'A signed node attestation'],
   ['POST', '/v1/providers/me/heartbeat', 'Liveness, availability and price; returns your assignments'],
   ['POST', '/v1/jobs/:id/attestation', 'A signed attestation for one job, bound to its nonce'],
@@ -60,15 +60,15 @@ export default function Page() {
       <Section id="overview">
         <Sub id="how">
           <p>
-            Direct hosts list in the <code>bonded_attested</code> trust class. You register your machines, post a performance bond through Bull, and run the Attesta provider agent on each host. The agent proves which GPUs you have and what software they run, stays in touch while jobs run, and signs a usage meter for every 15-minute interval.
+            Direct hosts list in the <code>bonded_attested</code> trust class. You register your machines, post a performance bond through Timotheia, and run the Attesta provider agent on each host. The agent proves which GPUs you have and what software they run, stays in touch while jobs run, and signs a usage meter for every 15-minute interval.
           </p>
           <p>
-            Buyers pay each interval through a Bull stream that pays your payout wallet directly; Attesta never holds the money. A 2-of-3 verifier panel checks each interval before the next one is paid, so a host that keeps its checks passing is paid on schedule, and one that fails a check stops being paid within one interval.
+            Buyers pay each interval through a Timotheia stream that pays your payout wallet directly; Attesta never holds the money. A 2-of-3 verifier panel checks each interval before the next one is paid, so a host that keeps its checks passing is paid on schedule, and one that fails a check stops being paid within one interval.
           </p>
         </Sub>
         <Sub id="earn">
           <p>
-            You set your own price per GPU-hour. Attesta&apos;s <TakeRate tier="bonded_attested" /> take on <code>bonded_attested</code> jobs is added on top for the buyer, so the price you list is the price your streams pay you. Buyers also cover Bull&apos;s stream fee and gas; you pay nothing per job.
+            You set your own price per GPU-hour. Attesta&apos;s <TakeRate tier="bonded_attested" /> take on <code>bonded_attested</code> jobs is added on top for the buyer, so the price you list is the price your streams pay you. Buyers also cover network gas; you pay nothing per job.
           </p>
         </Sub>
         <Sub id="akash">
@@ -157,12 +157,12 @@ POST ${BASE}/v1/auth/login
         </Sub>
         <Sub id="bond-send">
           <p>
-            <code>bond_transactions</code> are unsigned Bull transactions that create a 90-day bond agreement: paid by your provider wallet, payable to Attesta&apos;s make-good treasury, and decided by Attesta&apos;s executor on the verifier panel&apos;s verdict. Sign and send them from the provider wallet, then confirm the agreement:
+            <code>bond_transactions</code> are unsigned Timotheia transactions that create a 90-day bond agreement: paid by your provider wallet, payable to Attesta&apos;s make-good treasury, and decided by Attesta&apos;s executor on the verifier panel&apos;s verdict. Sign and send them from the provider wallet, then confirm the agreement:
           </p>
           <div className="code">{`POST ${BASE}/v1/providers/me/bond    (Authorization, Idempotency-Key)
-{"agreement_id": "<your Bull agreement id>"}`}</div>
+{"agreement_id": "<your Timotheia agreement id>"}`}</div>
           <p>
-            Attesta reads the agreement from Bull and checks that it is paid by your provider wallet, in USDG, at or above the floor, payable to the treasury, with Attesta&apos;s executor as arbiter, and not ending within 7 days. A bond can back only one provider. Renew it before it is 7 days from ending, or you will be delisted.
+            Attesta reads the agreement from Timotheia and checks that it is paid by your provider wallet, in USDG, at or above the floor, payable to the treasury, with Attesta&apos;s executor as arbiter, and not ending within 7 days. A bond can back only one provider. Renew it before it is 7 days from ending, or you will be delisted.
           </p>
         </Sub>
         <Sub id="bond-risk">

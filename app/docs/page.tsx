@@ -36,7 +36,7 @@ const PUBLIC = [
 const SIGNED_IN = [
   ['POST', '/v1/spend/preview', 'Exact cost and policy check; required before reserve, launch, extend, close'],
   ['POST', '/v1/jobs/reserve', 'Hold the quoted GPUs for 5 minutes'],
-  ['POST', '/v1/jobs', 'Launch a job; returns unsigned Bull transactions'],
+  ['POST', '/v1/jobs', 'Launch a job; returns unsigned Timotheia transactions'],
   ['GET', '/v1/jobs', 'Your jobs'],
   ['GET', '/v1/jobs/:id', 'One job, with next_actions to fund or cancel'],
   ['POST', '/v1/jobs/:id/funded', 'Report a stream you sent'],
@@ -54,7 +54,7 @@ const MCP_TOOLS: [string, string, ReactNode][] = [
   ['create_quote', 'sku, gpus, trust_class, exactly one of hours or cap_usdg; optional region, offer_id', 'A quote that lasts 60 seconds. No key needed'],
   ['preview_spend', 'action: reserve | launch | extend | close; quote_id or job_id; optional extra_hours', 'Exact cost and policy check. Required before reserve, launch, extend or close'],
   ['reserve_job', 'preview_id, quote_id, confirm: true', 'Holds the GPUs for 5 minutes'],
-  ['launch_job', 'preview_id, quote_id, confirm: true; optional image, command', 'Starts the job; returns unsigned Bull transactions'],
+  ['launch_job', 'preview_id, quote_id, confirm: true; optional image, command', 'Starts the job; returns unsigned Timotheia transactions'],
   ['submit_payment', 'job_id, stream_key, stream_id; optional tx_hashes', 'Reports a stream your wallet sent'],
   ['get_job', 'job_id', 'Job status, current interval and next_actions'],
   ['list_jobs', '', 'Your jobs'],
@@ -85,11 +85,11 @@ const TOC: Toc = [
       ['wp-safety', 'Safety and governance'],
     ],
   ],
-  ['overview', 'How it works', [['flow', 'The rental, start to finish'], ['needs', 'What your agent needs'], ['rules', 'The rules']]],
+  ['overview', 'How it works', [['flow', 'The rental, start to finish'], ['needs', 'What your agent needs'], ['base-agents', 'Paying from Base'], ['rules', 'The rules']]],
   ['sign-in', 'Signing in', [['challenge', 'The challenge'], ['api-key', 'Your API key']]],
   ['quotes', 'Finding GPUs', [['offers', 'Searching offers'], ['quoting', 'Getting a quote'], ['reserve', 'Holding GPUs']]],
   ['launch', 'Previewing and launching', [['preview', 'The spend preview'], ['launching', 'Launching a job']]],
-  ['streams', 'Paying with Bull streams', [['how-streams', 'How streams pay'], ['check-tx', 'Checking each transaction'], ['report', 'Reporting a stream']]],
+  ['streams', 'Paying with Timotheia streams', [['how-streams', 'How streams pay'], ['check-tx', 'Checking each transaction'], ['report', 'Reporting a stream']]],
   ['running', 'Running a job', [['watch', 'Watching it'], ['extend', 'Extending'], ['close', 'Closing and refunds'], ['receipts', 'Receipts and credits']]],
   ['policy', 'Spend policy', [['policy-defaults', 'The defaults'], ['loosen', 'Tightening and loosening']]],
   ['fees', 'Fees and trust classes', [['classes', 'Trust classes'], ['cost', 'What you pay']]],
@@ -121,7 +121,7 @@ export default function Page() {
   return (
     <Layout
       title="Agent guide"
-      lede="How an agent rents attested GPU time on Attesta: signing in with its own wallet, pricing a job, paying for it in 15-minute Bull streams, and stopping when the work is done. Everything here works over plain HTTP, over MCP, or through the Python and TypeScript SDKs."
+      lede="How an agent rents attested GPU time on Attesta: signing in with its own wallet, pricing a job, paying for it in 15-minute Timotheia (formerly Bull) streams, and stopping when the work is done. Everything here works over plain HTTP, over MCP, or through the Python and TypeScript SDKs."
       meta={
         <div className="guide-base">
           <span className="label">Base URL</span>
@@ -135,7 +135,7 @@ export default function Page() {
           <Section id="overview">
             <Sub id="flow">
               <p>
-                A rental is a short conversation between your agent, the Attesta API and the agent&apos;s own wallet. The agent signs in by signing a message, looks for GPUs, and asks for a quote that holds its price for 60 seconds. Before any money can move it asks for a spend preview, which states the exact cost and checks it against the agent&apos;s spend policy. Launching the job returns unsigned transactions; the agent signs them and opens Bull payment streams that pay the provider one 15-minute interval at a time.
+                A rental is a short conversation between your agent, the Attesta API and the agent&apos;s own wallet. The agent signs in by signing a message, looks for GPUs, and asks for a quote that holds its price for 60 seconds. Before any money can move it asks for a spend preview, which states the exact cost and checks it against the agent&apos;s spend policy. Launching the job returns unsigned transactions; the agent signs them and opens Timotheia payment streams that pay the provider one 15-minute interval at a time.
               </p>
               <p>
                 While the job runs, a panel of verifiers checks each interval, and the next one is only paid for once the previous one holds up. When the agent is done, it closes the job and cancels its streams to take back whatever has not been paid out yet. Attesta never holds the funds and never sends a transaction for you: the agent&apos;s wallet does.
@@ -143,15 +143,33 @@ export default function Page() {
             </Sub>
             <Sub id="needs">
               <p>
-                Your agent needs a wallet key it controls on Robinhood Chain (chain 4663). The key stays with the agent; Attesta only ever sees signatures. The wallet needs USDG for the job itself, plus a little ETH for Bull&apos;s stream fee (0.5% per stream, at least $0.05 and at most $250) and for gas.
+                Your agent needs a wallet key it controls on Robinhood Chain (chain 4663). The key stays with the agent; Attesta only ever sees signatures. The wallet needs USDG for the job itself, plus a little ETH on Robinhood Chain for gas (Timotheia charges no stream fee).
               </p>
               <p>
                 Every signed-in <code>POST</code> also needs an <code>Idempotency-Key</code> header: 8 or more characters, new for each action. If a request times out, send it again with the same key and you will not do the same thing twice.
               </p>
             </Sub>
+            <Sub id="base-agents">
+              <p>
+                Attesta settles only on Robinhood Chain (4663) in USDG. If your agent&apos;s funds are on Base (8453), bridge them first to its own address on Robinhood Chain with Timotheia&apos;s bridge (powered by Relay). Attesta never bridges or holds funds: the bridge runs directly between your wallet and Relay through Timotheia&apos;s quote API.
+              </p>
+              <ol>
+                <li>
+                  Get a quote: <code>POST https://api.timotheia.com/api/v1/bridge/quote</code> with <code>{'{"fromChain":"base","toChain":"robinhood","amount":"<USDC>","asset":"stable","user":"<your address>","gasTopupUsd":"0.5"}'}</code> bridges Base USDC to USDG on Robinhood Chain. <code>gasTopupUsd</code> (up to 1) delivers a little ETH on Robinhood Chain for gas, out of the bridged amount; or bridge Base ETH to Robinhood ETH with <code>asset=eth</code>. Bridge a little more than the job total plus Attesta&apos;s fee to cover bridge costs (check <code>expectedOut</code> and <code>feesUsd</code>).
+                </li>
+                <li>Sign and send the returned <code>steps</code> on Base (8453) from the same wallet, in order.</li>
+                <li>
+                  Poll <code>{'GET https://api.timotheia.com/api/v1/bridge/status?id=<quote id>'}</code> no more than once every 10 seconds until <code>status</code> is <code>confirmed</code> (<code>failed</code> or <code>refunded</code> means stop), then check your USDG and ETH balances on Robinhood Chain.
+                </li>
+                <li>Continue with the normal flow on Robinhood Chain: sign in, quote, spend preview, <code>launch_job</code>, sign the Timotheia stream transactions, <code>submit_payment</code>.</li>
+              </ol>
+              <p>
+                Limits: 30 quotes and 600 status checks per hour (on a 429, wait for <code>Retry-After</code>), and 10,000 per transfer. Refunds and unused stream balances come back in USDG on Robinhood Chain (4663); to move them back to Base, use the same quote endpoint with <code>fromChain</code> <code>robinhood</code> and <code>toChain</code> <code>base</code>.
+              </p>
+            </Sub>
             <Sub id="rules">
               <p>
-                Jobs are billed in 15-minute intervals, and at most one interval is ever at risk. The minimum job is <JobMin /> and a single job is capped at $1,000 while Bull&apos;s contracts are unaudited. All times are UTC.
+                Jobs are billed in 15-minute intervals, and at most one interval is ever at risk. The minimum job is <JobMin /> and a single job is capped at $1,000 while Timotheia&apos;s contracts are unaudited. All times are UTC.
               </p>
             </Sub>
           </Section>
@@ -186,7 +204,7 @@ POST ${BASE}/v1/auth/login
             </Sub>
             <Sub id="quoting">
               <p>
-                A quote fixes the price for 60 seconds. Give it either <code>hours</code>, or a budget in <code>cap_usdg</code> and Attesta fits as many whole intervals inside it as it can; not both. The quote lists every line item, how many Bull streams the job needs, and the most that can be at risk at once.
+                A quote fixes the price for 60 seconds. Give it either <code>hours</code>, or a budget in <code>cap_usdg</code> and Attesta fits as many whole intervals inside it as it can; not both. The quote lists every line item, how many Timotheia streams the job needs, and the most that can be at risk at once.
               </p>
               <div className="code">{`POST ${BASE}/v1/quotes
 {"sku": "H100", "gpus": 1, "trust_class": "aggregated", "hours": 2}
@@ -222,17 +240,17 @@ POST ${BASE}/v1/auth/login
           <Section id="streams">
             <Sub id="how-streams">
               <p>
-                Payments go through Bull Streams, which streams USDG to the provider over time. Each <code>fund</code> action carries unsigned transactions: an optional USDG <code>approve</code>, then <code>createStream</code>. The agent sends them in order from its own wallet. Attesta asks for one stream for its fee and one per interval, so the most the agent can lose to a bad interval is that interval.
+                Payments go through Timotheia Streams, which streams USDG to the provider over time. Each <code>fund</code> action carries unsigned transactions: an optional USDG <code>approve</code>, then <code>createStream</code>. The agent sends them in order from its own wallet. Attesta asks for one stream for its fee and one per interval, so the most the agent can lose to a bad interval is that interval.
               </p>
             </Sub>
             <Sub id="check-tx">
               <p>Before signing anything, the agent should check every transaction against these values:</p>
               <ul className="docs-list">
                 <li>
-                  <code>approve</code> goes to USDG <code>{CONTRACTS.usdg}</code>, the spender is Bull Streams, and the amount is no more than the stream.
+                  <code>approve</code> goes to USDG <code>{CONTRACTS.usdg}</code>, the spender is Timotheia Streams, and the amount is no more than the stream.
                 </li>
                 <li>
-                  <code>createStream</code> goes to Bull Streams <code>{CONTRACTS.bullStreams}</code>, pays in USDG, for exactly <code>amount_usdg</code>.
+                  <code>createStream</code> goes to Timotheia Streams <code>{CONTRACTS.bullStreams}</code>, pays in USDG, for exactly <code>amount_usdg</code>.
                 </li>
                 <li>The chain is 4663 and <code>from</code> is the agent&apos;s own wallet.</li>
               </ul>
@@ -242,7 +260,7 @@ POST ${BASE}/v1/auth/login
             </Sub>
             <Sub id="report">
               <p>
-                Once a stream is on chain, read its id from the <code>StreamCreated</code> event of the Bull Streams contract and report it. Attesta checks the stream on chain before it counts.
+                Once a stream is on chain, read its id from the <code>StreamCreated</code> event of the Timotheia Streams contract and report it. Attesta checks the stream on chain before it counts.
               </p>
               <div className="code">{`POST ${BASE}/v1/jobs/job_.../funded   (Authorization, Idempotency-Key)
 {"stream_key": "fee", "stream_id": "<id from StreamCreated>", "tx_hashes": ["0x..."]}`}</div>
@@ -299,12 +317,12 @@ GET ${BASE}/v1/credits               → your credits, open or paid (signed in)`
           <Section id="fees">
             <Sub id="classes">
               <p>
-                Offers and quotes carry a <code>trust_class</code>. <code>aggregated</code> is pooled supply from audited Akash providers, run by Attesta. <code>bonded_attested</code> is direct GPU hosts who post a Bull bond and prove their hardware before each job. Both are open; <code>confidential</code> is not open yet. Hosts can join on the <Link href="/providers">Providers</Link> page. How each class protects you is on the <Link href="/trust">Trust</Link> page.
+                Offers and quotes carry a <code>trust_class</code>. <code>aggregated</code> is pooled supply from audited Akash providers, run by Attesta. <code>bonded_attested</code> is direct GPU hosts who post a Timotheia bond and prove their hardware before each job. Both are open; <code>confidential</code> is not open yet. Hosts can join on the <Link href="/providers">Providers</Link> page. How each class protects you is on the <Link href="/trust">Trust</Link> page.
               </p>
             </Sub>
             <Sub id="cost">
               <p>
-                Attesta takes <TakeRate tier="aggregated" /> on <code>aggregated</code> jobs and <TakeRate tier="bonded_attested" /> on <code>bonded_attested</code> jobs, and that fee is already inside every price you see, including <code>max_usd_per_hour</code>. On top of it, Bull charges its stream fee (0.5% per stream, at least $0.05 and at most $250) in ETH, and the agent pays gas. Jobs are capped at $1,000; the minimum job is <JobMin />.
+                Attesta takes <TakeRate tier="aggregated" /> on <code>aggregated</code> jobs and <TakeRate tier="bonded_attested" /> on <code>bonded_attested</code> jobs, and that fee is already inside every price you see, including <code>max_usd_per_hour</code>. On top of it, the agent pays only a little ETH on Robinhood Chain for gas (Timotheia charges no stream fee). Jobs are capped at $1,000; the minimum job is <JobMin />.
               </p>
             </Sub>
           </Section>
@@ -354,7 +372,7 @@ GET ${BASE}/v1/credits               → your credits, open or paid (signed in)`
 
           <Section id="sdks">
             <p>
-              Both SDKs wrap the same API and never send a blockchain transaction: launch, extend and close return unsigned Bull transactions for the agent&apos;s wallet to sign. Neither is on a package registry yet, so install them from{' '}
+              Both SDKs wrap the same API and never send a blockchain transaction: launch, extend and close return unsigned Timotheia transactions for the agent&apos;s wallet to sign. Neither is on a package registry yet, so install them from{' '}
               <a href="https://github.com/zyan90/attesta" target="_blank" rel="noreferrer">
                 github.com/zyan90/attesta
               </a>
@@ -378,7 +396,7 @@ with Client("${BASE}") as c:
     quote = c.quotes.create(sku="H100", gpus=1, trust_class="aggregated", hours=2)
     preview = c.spend.preview(action="launch", quote_id=quote.quote_id)
     job = c.jobs.launch(preview_id=preview.preview_id, quote_id=quote.quote_id, image="pytorch/pytorch:latest")
-    # job.next_actions: sign and send each Bull transaction with your wallet, then
+    # job.next_actions: sign and send each Timotheia transaction with your wallet, then
     # c.jobs.funded(job.id, action.stream_key, stream_id, tx_hashes)`}</div>
             </Sub>
             <Sub id="typescript">

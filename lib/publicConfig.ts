@@ -51,11 +51,11 @@ export function resolveContracts(cfg: PublicConfig | null, build: Contracts = BU
   if (!isAddress(cfg.usdg?.address ?? '') || !isAddress(cfg.bull?.stream ?? '')) problems.push('the API sent malformed contract addresses');
   else {
     if (!isAddressEqual(cfg.usdg.address as Address, build.usdg)) problems.push(`USDG ${cfg.usdg.address} differs from this build's ${build.usdg}`);
-    if (!isAddressEqual(cfg.bull.stream as Address, build.bullStreams)) problems.push(`Bull Streams ${cfg.bull.stream} differs from this build's ${build.bullStreams}`);
+    if (!isAddressEqual(cfg.bull.stream as Address, build.bullStreams)) problems.push(`Timotheia Streams ${cfg.bull.stream} differs from this build's ${build.bullStreams}`);
   }
   const sel = cfg.bull?.selectors;
   if (!sel || !SELECTOR.test(sel.approve) || !SELECTOR.test(sel.create_stream)) problems.push('the API sent malformed selectors');
-  else if (sel.approve.toLowerCase() !== build.approveSelector || sel.create_stream.toLowerCase() !== build.createStreamSelector) problems.push("the API's Bull selectors differ from this build's");
+  else if (sel.approve.toLowerCase() !== build.approveSelector || sel.create_stream.toLowerCase() !== build.createStreamSelector) problems.push("the API's Timotheia selectors differ from this build's");
   if (problems.length) return { contracts: build, source: 'build', mismatch: `${problems.join('; ')}. Payments are paused until this site is rebuilt with the API's values.` };
   return {
     contracts: { usdg: cfg.usdg.address as Address, bullStreams: cfg.bull.stream as Address, approveSelector: sel.approve.toLowerCase(), createStreamSelector: sel.create_stream.toLowerCase() },

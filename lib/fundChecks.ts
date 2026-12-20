@@ -15,8 +15,9 @@ export interface ChainRef {
 /** Bull Streams cancel(uint256), the selector of Bull's own cancelTransaction (zyan90/attesta src/config.ts). */
 export const CANCEL_SELECTOR = '0x40e58ee5';
 /**
- * The most ETH a createStream may carry as Bull's fee: 0.02 ETH. Bull charges 0.5% of the stream (at
- * least $0.05), and an Attesta stream is at most the $1,000 job cap, so its fee is at most $5.
+ * The most ETH a createStream may carry as Timotheia's stream fee: 0.02 ETH. Timotheia (formerly Bull)
+ * charges no stream fee today (feeWei 0, checked 2026-12-20), so the value is normally 0; this cap stays
+ * as a safety bound in case it ever quotes one.
  */
 export const MAX_BULL_FEE_WEI = 20_000_000_000_000_000n;
 
@@ -46,11 +47,11 @@ export function checkStep(step: BullStep, me: Address, amountUsdg: string, CONTR
   const t = step.transaction;
   const no = (why: string) => new Error(`${why} Nothing was sent.`);
   const amountRaw = parseUnits(amountUsdg, USDG_DECIMALS);
-  if (Number(t.chainId) !== CHAIN.id) throw no(`This Bull transaction is for chain ${t.chainId}, not ${CHAIN.name}.`);
-  if (!isAddressEqual(t.from as Address, me)) throw no('This Bull transaction is not from your connected wallet.');
+  if (Number(t.chainId) !== CHAIN.id) throw no(`This Timotheia transaction is for chain ${t.chainId}, not ${CHAIN.name}.`);
+  if (!isAddressEqual(t.from as Address, me)) throw no('This Timotheia transaction is not from your connected wallet.');
   if (step.name === 'approve') {
     if (!isAddressEqual(t.to as Address, CONTRACTS.usdg) || !t.data.startsWith(CONTRACTS.approveSelector)) throw no('Unexpected approve transaction.');
-    if (!isAddressEqual(wordAddr(t.data, 0), CONTRACTS.bullStreams)) throw no('The approval is not for the Bull Streams contract.');
+    if (!isAddressEqual(wordAddr(t.data, 0), CONTRACTS.bullStreams)) throw no('The approval is not for the Timotheia Streams contract.');
     if (wordInt(t.data, 1) > amountRaw) throw no('The approval is larger than this payment.');
     if (BigInt(t.value || 0) !== 0n) throw no('The approval carries ETH.');
   } else if (step.name === 'createStream') {
@@ -70,10 +71,10 @@ export function checkStep(step: BullStep, me: Address, amountUsdg: string, CONTR
       (expect.kind === 'provider' ? duration === interval : duration > 0n && duration % interval === 0n && duration <= interval * BigInt(expect.plannedIntervals));
     if (!okDuration) throw no('The stream duration does not match the job.');
     const value = BigInt(t.value || 0);
-    if (value !== wordInt(t.data, 7)) throw no('The ETH sent is not the Bull fee the stream states.');
-    if (value > MAX_BULL_FEE_WEI) throw no('The Bull fee is far higher than expected.');
+    if (value !== wordInt(t.data, 7)) throw no('The ETH sent is not the Timotheia fee the stream states.');
+    if (value > MAX_BULL_FEE_WEI) throw no('The Timotheia fee is far higher than expected.');
   } else {
-    throw no(`Unexpected Bull step "${step.name}".`);
+    throw no(`Unexpected Timotheia step "${step.name}".`);
   }
 }
 

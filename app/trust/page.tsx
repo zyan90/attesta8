@@ -30,7 +30,7 @@ const CLASSES: { name: string; take: ReactNode; pill: string; text: string }[] =
     name: 'bonded_attested',
     take: <><TakeRate tier="bonded_attested" /> take</>,
     pill: 'pill',
-    text: 'A direct GPU host that posts a Bull bond: 500 USDG for single-GPU machines, 2,000 USDG for multi-GPU machines. Its agent proves the GPUs and their software measurement before each job, and heartbeats while it runs. A host without a valid bond is not listed. Hosts join on the Providers page.',
+    text: 'A direct GPU host that posts a Timotheia (formerly Bull) bond: 500 USDG for single-GPU machines, 2,000 USDG for multi-GPU machines. Its agent proves the GPUs and their software measurement before each job, and heartbeats while it runs. A host without a valid bond is not listed. Hosts join on the Providers page.',
   },
   {
     name: 'confidential',
@@ -42,7 +42,7 @@ const CLASSES: { name: string; take: ReactNode; pill: string; text: string }[] =
 
 const FAILURE = [
   'A GPU attestation fails, a heartbeat is missed, a usage meter does not check out, or the panel drops below 2 of 3.',
-  "Attesta's executor pauses your Bull streams within 15 seconds.",
+  "Attesta's executor pauses your Timotheia streams within 15 seconds.",
   'The job moves to another provider, or it closes.',
   'You cancel the paused streams and get back every unvested USDG, including unused Attesta fee.',
 ];
@@ -93,9 +93,9 @@ export default function Page() {
         <ul className="docs-list">
           <li>Provider streams pay the provider directly. A separate stream pays Attesta&apos;s fee, so an early stop refunds unused fee too.</li>
           <li>
-            Attesta&apos;s executor key can only pause and resume streams on the Bull Streams contract. It is held in a key vault whose policy allows nothing else, and it can never move your USDG.
+            Attesta&apos;s executor key can only pause and resume streams on the Timotheia Streams contract. It is held in a key vault whose policy allows nothing else, and it can never move your USDG.
           </li>
-          <li>Jobs are capped at $1,000 until Bull&apos;s contracts are audited. The minimum job is <JobMin />.</li>
+          <li>Jobs are capped at $1,000 until Timotheia&apos;s contracts are audited. The minimum job is <JobMin />.</li>
         </ul>
       </section>
 
@@ -111,10 +111,10 @@ export default function Page() {
         <span className="label">Check it yourself</span>
         <ul className="docs-list">
           <li>
-            Every job has a public receipt at <code>GET /v1/receipts/&lt;job id&gt;</code>: its Bull streams, the GPU attestation, the signed usage meters and every panel vote.
+            Every job has a public receipt at <code>GET /v1/receipts/&lt;job id&gt;</code>: its Timotheia streams, the GPU attestation, the signed usage meters and every panel vote.
           </li>
           <li>
-            Bull Streams contract:{' '}
+            Timotheia Streams contract:{' '}
             <a href={explorer(CONTRACTS.bullStreams)} target="_blank" rel="noreferrer">
               <code>{CONTRACTS.bullStreams}</code>
             </a>
@@ -132,7 +132,7 @@ export default function Page() {
             </a>{' '}
             (<Link href="/verify">Verify</Link>)
           </li>
-          <li>All on {robinhood.name} (chain {robinhood.id}). Attesta re-checks Bull&apos;s published contracts before every release.</li>
+          <li>All on {robinhood.name} (chain {robinhood.id}). Attesta re-checks Timotheia&apos;s published contracts before every release.</li>
         </ul>
       </section>
     </main>

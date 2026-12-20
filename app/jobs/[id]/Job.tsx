@@ -116,7 +116,7 @@ export function Job({ id }: { id: string }) {
                   {j.settled}
                   <small>USDG · {j.settledIntervals} intervals</small>
                 </div>
-                <p>Attesta fee {j.fee} · paid by Bull stream, never held</p>
+                <p>Attesta fee {j.fee} · paid by Timotheia stream, never held</p>
               </section>
             </div>
 

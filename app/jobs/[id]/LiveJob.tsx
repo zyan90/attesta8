@@ -199,7 +199,7 @@ export function LiveJob({ id }: { id: string }) {
       {head}
       {(act.stage !== 'idle' || act.error || fundActions.length > 0 || cancelActions.length > 0 || s.simulated) && (
         <section className="card job-actions">
-          {s.simulated && <p className="fineprint sim">Test mode: the Attesta API simulates Bull. Nothing is sent on chain and no money moves.</p>}
+          {s.simulated && <p className="fineprint sim">Test mode: the Attesta API simulates Timotheia. Nothing is sent on chain and no money moves.</p>}
           {act.stage === 'working' && <Loading text={`${act.note ?? 'Working'}…`} />}
           {act.stage === 'confirm' && act.pv && <ConfirmSpend pv={act.pv} simulated={s.simulated} confirmText={act.kind === 'close' ? 'Stop the job' : undefined} onConfirm={confirm} onCancel={() => setAct({ stage: 'idle' })} />}
           {act.error && (
@@ -311,7 +311,7 @@ export function LiveJob({ id }: { id: string }) {
             <span>{j.verified_intervals} intervals verified</span>
           </div>
           <div className="label" style={{ marginTop: 30 }}>
-            Bull streams
+            Timotheia streams
           </div>
           <div className="log">
             {j.streams.map((x) => (
