@@ -9,15 +9,17 @@
 //    transactions still name the real mainnet contracts, so they are never sent from a wallet.
 //  - Every transaction is checked (chain, sender, contract, selector, spender, token, exact amount)
 //    before the wallet is asked to sign, against contracts the API's /v1/config and this build agree on.
-//  - A stream created on chain is remembered in this browser until Attesta confirms it, so a retry
-//    confirms that same stream instead of paying for a second one.
+//  - A createStream is remembered in this browser the moment the wallet sends it, before its receipt,
+//    and kept until Attesta confirms the stream (lib/streamSent.ts). A retry reads that same
+//    transaction back instead of sending a second one, so a lost receipt never means paying twice.
 import { getConnection, sendTransaction, switchChain, waitForTransactionReceipt } from '@wagmi/core';
-import { decodeEventLog, isAddressEqual, type Address, type Hex } from 'viem';
-import { CHAIN, STREAM_CREATED_ABI } from './chain';
+import { isAddressEqual, type Address, type Hex } from 'viem';
+import { CHAIN } from './chain';
 import { paymentContracts } from './publicConfig';
 import { wagmiConfig } from './wagmi';
 import { ApiError, confirmFunded, devCancelStream, devSendStream, getHealth, type ApiJob, type BullStep, type JobAction } from './api';
 import { checkCancel, checkStep, streamExpect, type StreamExpect } from './fundChecks';
+import { forget, recall, remember, streamIdFromLogs, type KV } from './streamSent';
 
 export { checkStep } from './fundChecks';
 export type Progress = (text: string) => void;
@@ -37,28 +39,12 @@ async function paymentMode(): Promise<'simulated' | 'real'> {
   return 'real';
 }
 
-
-// ---------------------------------------------------------------- streams waiting for Attesta's confirmation
-const memKey = (jobId: string, streamKey: string) => `attesta.stream.${jobId}.${streamKey}`;
-function remember(jobId: string, streamKey: string, v: { streamId: string; hashes: string[] }) {
+/** This browser's localStorage, or undefined where it is blocked. */
+function kv(): KV | undefined {
   try {
-    localStorage.setItem(memKey(jobId, streamKey), JSON.stringify(v));
+    return typeof localStorage === 'undefined' ? undefined : localStorage;
   } catch {
-    /* storage blocked: the confirm below is retried in place instead */
-  }
-}
-function recall(jobId: string, streamKey: string): { streamId: string; hashes: string[] } | null {
-  try {
-    return JSON.parse(localStorage.getItem(memKey(jobId, streamKey)) ?? 'null');
-  } catch {
-    return null;
-  }
-}
-function forget(jobId: string, streamKey: string) {
-  try {
-    localStorage.removeItem(memKey(jobId, streamKey));
-  } catch {
-    /* nothing stored */
+    return undefined;
   }
 }
 
@@ -69,12 +55,12 @@ async function confirmWithRetry(key: string, jobId: string, a: JobAction, stream
   for (let attempt = 1; ; attempt++) {
     try {
       const v = await confirmFunded(key, jobId, a.stream_key, streamId, hashes);
-      forget(jobId, a.stream_key);
+      forget(kv(), jobId, a.stream_key);
       return v;
     } catch (e) {
       const waiting = e instanceof ApiError && (e.code === 'indexer_lagging' || e.code === 'stream_not_found');
       if (e instanceof ApiError && e.code === 'already_funded') {
-        forget(jobId, a.stream_key);
+        forget(kv(), jobId, a.stream_key);
         throw new Error('This stream was already confirmed. Reload the page.');
       }
       if (!waiting || attempt >= 12) {
@@ -87,10 +73,38 @@ async function confirmWithRetry(key: string, jobId: string, a: JobAction, stream
   }
 }
 
-async function sendStepsWithWallet(steps: BullStep[], amountUsdg: string, expect: StreamExpect, progress: Progress) {
+/** The connected wallet, which must be the job's buyer. */
+function buyerWallet(buyer: Address): Address {
   const me = getConnection(wagmiConfig).address;
   if (!me) throw new Error('Connect your wallet first.');
-  if (!isAddressEqual(expect.buyer, me)) throw new Error('This job belongs to another wallet. Nothing was sent.');
+  if (!isAddressEqual(buyer, me)) throw new Error('This job belongs to another wallet. Nothing was sent.');
+  return me;
+}
+
+/**
+ * Read back a createStream sent earlier whose receipt was never read. Returns its stream id, or null if
+ * it failed on chain (no stream was created, so it is safe to send again). Throws, keeping it
+ * remembered, while it cannot be read yet: nothing new is sent meanwhile.
+ */
+async function readSentStream(pending: Hex, buyer: Address, progress: Progress): Promise<string | null> {
+  const me = buyerWallet(buyer);
+  const CONTRACTS = await paymentContracts();
+  progress('Checking the stream you already sent');
+  let receipt;
+  try {
+    receipt = await waitForTransactionReceipt(wagmiConfig, { hash: pending, chainId: CHAIN.id });
+  } catch {
+    throw new Error(`Your earlier stream transaction ${pending} is not confirmed yet, so nothing new was sent. Press Fund now again in a minute: it checks that same transaction and does not pay twice.`);
+  }
+  if (receipt.status !== 'success') return null;
+  const id = streamIdFromLogs(receipt.logs, CONTRACTS.bullStreams, me);
+  if (!id) throw new Error(`Your earlier stream transaction ${pending} succeeded but created no stream from this wallet. Nothing new was sent.`);
+  return id;
+}
+
+/** `onCreateSent` runs the moment the wallet has sent the createStream, before its receipt is read. */
+async function sendStepsWithWallet(steps: BullStep[], amountUsdg: string, expect: StreamExpect, progress: Progress, onCreateSent: (hash: Hex, hashes: string[]) => void) {
+  const me = buyerWallet(expect.buyer);
   const CONTRACTS = await paymentContracts();
   steps.forEach((s) => checkStep(s, me, amountUsdg, CONTRACTS, expect, CHAIN));
   if (getConnection(wagmiConfig).chainId !== CHAIN.id) await switchChain(wagmiConfig, { chainId: CHAIN.id });
@@ -107,20 +121,11 @@ async function sendStepsWithWallet(steps: BullStep[], amountUsdg: string, expect
       value: BigInt(s.transaction.value || 0),
     });
     hashes.push(hash);
+    if (s.name === 'createStream') onCreateSent(hash, [...hashes]);
     progress('Waiting for Robinhood Chain to confirm');
     const receipt = await waitForTransactionReceipt(wagmiConfig, { hash, chainId: CHAIN.id });
     if (receipt.status !== 'success') throw new Error('The transaction failed on chain. No stream was created.');
-    if (s.name === 'createStream') {
-      for (const log of receipt.logs) {
-        if (!isAddressEqual(log.address, CONTRACTS.bullStreams)) continue;
-        try {
-          const ev = decodeEventLog({ abi: STREAM_CREATED_ABI, data: log.data, topics: log.topics });
-          if (ev.eventName === 'StreamCreated' && isAddressEqual(ev.args.payer, me)) streamId = ev.args.id.toString();
-        } catch {
-          /* another event on the same contract */
-        }
-      }
-    }
+    if (s.name === 'createStream') streamId = streamIdFromLogs(receipt.logs, CONTRACTS.bullStreams, me);
   }
   if (!streamId) throw new Error(`The stream was sent but its id was not found. Transaction: ${hashes.at(-1)}`);
   return { streamId, hashes: hashes as string[] };
@@ -134,16 +139,26 @@ export async function fundPending(key: string, job: ApiJob, progress: Progress):
   let current = job;
   for (const [i, a] of todo.entries()) {
     progress(`Funding ${a.why} (${i + 1} of ${todo.length})`);
-    let sent = recall(job.id, a.stream_key);
+    let sent: { streamId: string; hashes: string[] } | null = null;
+    const mem = recall(kv(), job.id, a.stream_key);
+    if (mem && 'streamId' in mem) sent = mem;
+    else if (mem) {
+      // a createStream was sent before but its receipt was never read: read it, never send another
+      const id = await readSentStream(mem.pending, job.buyer as Address, progress);
+      if (id) {
+        sent = { streamId: id, hashes: mem.hashes };
+        remember(kv(), job.id, a.stream_key, sent);
+      } else forget(kv(), job.id, a.stream_key); // it failed on chain: nothing was paid, send again below
+    }
     if (!sent) {
       if (mode === 'simulated') {
         const r = await devSendStream(a.steps);
         sent = { streamId: r.stream_id, hashes: r.tx_hashes };
       } else {
         if (!a.amount_usdg) throw new Error('Attesta did not say how much this stream is for. Nothing was sent.');
-        sent = await sendStepsWithWallet(a.steps, a.amount_usdg, streamExpect(job, a), progress);
+        sent = await sendStepsWithWallet(a.steps, a.amount_usdg, streamExpect(job, a), progress, (hash, hashes) => remember(kv(), job.id, a.stream_key, { pending: hash, hashes }));
       }
-      remember(job.id, a.stream_key, sent);
+      remember(kv(), job.id, a.stream_key, sent);
     }
     progress('Attesta is checking the stream on chain');
     current = await confirmWithRetry(key, job.id, a, sent.streamId, sent.hashes, progress);
